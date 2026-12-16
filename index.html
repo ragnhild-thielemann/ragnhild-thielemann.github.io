@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="assets/style.css">
 </head><body>
 <header class="top"><div class="in"><a class="brand" href="index.html">Studie<b>logg</b></a>
-<nav><a href="studier.html">Studier</a><a href="mat1125.html">MAT1125</a><a href="stk2100.html">STK2100</a><a href="index.html#om">Om</a></nav></div></header>
+<nav><a href="studier.html">Studier</a><a href="mat1125.html">MAT1125</a><a href="stk2100.html">STK2100</a><a href="econ1310/">ECON1310</a><a href="index.html#om">Om</a></nav></div></header>
 <section class="hero"><div class="in">
   <div>
     <h1>Pensum, skrevet inn med <em>kritt</em> etter hvert som det sitter.</h1>
@@ -23,7 +23,7 @@
 </div></section>
 
 <div class="stats">
-  <div class="stat"><b>2</b><span>fag med egen side</span></div>
+  <div class="stat"><b>3</b><span>fag med egen side</span></div>
   <div class="stat"><b>449</b><span>oppgaver med løsning</span></div>
   <div class="stat"><b>743</b><span>quizspørsmål</span></div>
   <div class="stat"><b>95</b><span>teoremer med bevis</span></div>
@@ -35,6 +35,7 @@
     <p class="lead">Det jeg jobber med nå.</p>
     <div class="cards">
       <a class="card" href="mat1125.html"><span class="code">MAT1125 · Høst 2026</span><h3>Videregående lineær algebra</h3><p>Pensumkart, quiz, eksamensquiz, 100 nye eksamensoppgaver, teoremer med bevis og spill.</p><span class="meta"><span class="tag y">Eksamen 18. desember</span><span id="mprog"></span></span></a>
+      <a class="card" href="econ1310/"><span class="code">ECON1310 · Vår 2027</span><h3>Makroøkonomi 1</h3><p>Studieplan til eksamen 28. mai, 15 moduler med teori og interaktive grafer, 1513 forståelsesspørsmål, regnetrening og eksamensbank.</p><span class="meta"><span class="tag">Forberedelse</span><span id="eprog"></span></span></a>
       <a class="card" href="stk2100.html"><span class="code">STK2100</span><h3>Maskinlæring og statistiske metoder</h3><p>Emnekart for styrt og ikke-styrt læring, med status og notater per tema og en studielogg.</p><span class="meta"><span class="tag">Under oppbygging</span><span id="sprog"></span></span></a>
       <a class="card" href="stk2100/"><span class="code">STK2100 · Vår 2027</span><h3>Studieplattform</h3><p>Moduler, studieplan, eksamensbank, matematisk fundament og repetisjon – alt i én plattform.</p><span class="meta"><span class="tag y">Eksamen 26. mai</span></span></a>
     </div>
@@ -43,6 +44,7 @@
   <section class="sec">
     <h2>Byggelogg</h2>
     <ol class="log">
+      <li><time>16. desember 2026</time>ECON1310 Makroøkonomi 1 får egen side, med studieplan, IS–RR–PK-simulator, begrepsliste, notater og over 1500 forståelsesspørsmål.</li>
       <li><time>16. desember 2026</time>STK2100 får en egen studieplattform under <a href="stk2100/">/stk2100/</a>.</li>
       <li><time>16. desember 2026</time>Studieloggen flyttes til GitHub Pages, med egen side for STK2100. MAT1125 får 100 nye eksamensoppgaver.</li>
       <li><time>15. desember 2026</time>Analysespørsmål, Lagrange-oppgaver og vanskelige quizspørsmål kun fra pensum.</li>
@@ -66,6 +68,8 @@
     Object.keys(sub).forEach(function(k){ if (sub[k] >= 3) filled++; else if (sub[k] >= 1) half++; });
     var t = JSON.parse(localStorage.getItem('stk2100-v1') || '{}').lv || {};
     Object.keys(t).forEach(function(k){ if (t[k] >= 3) filled++; else if (t[k] >= 1) half++; });
+    var e = JSON.parse(localStorage.getItem('econ1310-v1') || '{}').items || {};
+    Object.keys(e).forEach(function(k){ if (e[k] >= 3) filled++; else if (e[k] >= 1) half++; });
   } catch (e) {}
   if (!filled && !half) { filled = 9; half = 7; document.getElementById('gridcap').textContent = 'Eksempel. Når du jobber i fagene, viser rutene din egen progresjon.'; }
   for (var i = 0; i < n; i++) { var c = document.createElement('i'); if (i < filled) c.className = 'f'; else if (i < filled + half) c.className = 'h'; g.appendChild(c); }
@@ -74,8 +78,10 @@
     if (S2 && S2.self) document.getElementById('mprog').textContent = Object.keys(S2.self).length + ' oppgaver vurdert';
     var T = JSON.parse(localStorage.getItem('stk2100-v1') || 'null');
     if (T && T.lv) { var v = Object.values(T.lv).filter(function(x){ return x >= 3; }).length; document.getElementById('sprog').textContent = v + ' temaer sitter'; }
+    var E = JSON.parse(localStorage.getItem('econ1310-v1') || 'null');
+    if (E && E.uq) { var req = E.mreq === 2 ? 2 : 1, m = 0; Object.keys(E.uq).forEach(function(k){ Object.keys(E.uq[k]).forEach(function(i){ if ((E.uq[k][i].s || 0) >= req) m++; }); }); if (m) document.getElementById('eprog').textContent = m + ' spørsmål mestret'; }
   } catch (e) {}
 })();
 </script>
-<footer><div class="in"><span>Studielogg · UiO</span><a href="studier.html">Studier</a><a href="mat1125.html">MAT1125</a><a href="stk2100.html">STK2100</a><span style="margin-left:auto">Progresjon lagres lokalt i nettleseren din</span></div></footer>
+<footer><div class="in"><span>Studielogg · UiO</span><a href="studier.html">Studier</a><a href="mat1125.html">MAT1125</a><a href="stk2100.html">STK2100</a><a href="econ1310/">ECON1310</a><span style="margin-left:auto">Progresjon lagres lokalt i nettleseren din</span></div></footer>
 </body></html>
