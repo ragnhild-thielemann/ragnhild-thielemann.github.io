@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="no"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STK2100 · Studielogg</title>
+<meta name="description" content="Studielogg med interaktive oppgaver, quizer og progresjon for fagene mine ved UiO.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head><body>
+<header class="top"><div class="in"><a class="brand" href="index.html">Studie<b>logg</b></a>
+<nav><a href="studier.html">Studier</a><a href="mat1125.html">MAT1125</a><a href="stk2100.html" aria-current="page">STK2100</a><a href="index.html#om">Om</a></nav></div></header>
+<section class="hero" style="padding:44px 20px 40px"><div class="in" style="grid-template-columns:1fr">
+  <div><p class="cap" style="margin:0 0 6px;opacity:.8">STK2100 · UiO</p>
+  <h1 style="font-size:clamp(30px,4.5vw,46px)">Maskinlæring og statistiske metoder for prediksjon og klassifikasjon</h1>
+  <p>Emnekart over temaene i faget. Marker hvor godt hvert tema sitter, skriv notater og før logg over hva du har jobbet med.</p>
+  <div class="bar" style="background:rgba(244,241,232,.2);max-width:520px"><i id="pbar" style="width:0"></i></div>
+  <p class="cap" id="ptxt" style="margin:0"></p></div>
+</div></section>
+<main>
+  <section class="sec">
+    <h2>Emnekart</h2>
+    <p class="lead">Ikke startet → Lest → Øvd → Sitter. Notatene lagres automatisk.</p>
+    <div class="topics" id="topics"></div>
+  </section>
+  <section class="sec">
+    <h2>Studielogg</h2>
+    <div class="addlog"><input id="logtxt" placeholder="Hva jobbet du med i dag? (f.eks. «Kryssvalidering, oblig 1 oppgave 2»)"><button class="btn" id="logadd">Legg til</button></div>
+    <ol class="log" id="log"></ol>
+  </section>
+  <section class="sec">
+    <h2>Lenker</h2>
+    <p><a href="https://www.uio.no/studier/emner/matnat/math/STK2100/">Emnesiden på uio.no</a> · <a href="https://github.com/ragnhild-thielemann/STK2100">Mitt STK2100-repo med R-kode og obliger</a></p>
+  </section>
+</main>
+<script>
+(function(){
+  var T = [
+    ['grunn','Grunnprinsipper for styrt læring','Regresjon vs. klassifikasjon, trenings- og testfeil, bias–varians-avveiningen.'],
+    ['linreg','Lineær regresjon','Minste kvadrater, inferens for koeffisienter, kvalitative prediktorer, interaksjoner.'],
+    ['klass','Logistisk regresjon og klassifikasjon','Logistisk regresjon, sannsynlighetsprediksjon, forvirringsmatrise og feilrater.'],
+    ['resamp','Resampling: kryssvalidering og bootstrap','Valideringssett, LOOCV, k-fold CV og bootstrap for usikkerhet.'],
+    ['reg','Modellvalg og regularisering','Delmengdeseleksjon, ridge og lasso, valg av straffeparameter.'],
+    ['dim','Dimensjonsreduksjon','Prinsipalkomponenter og regresjon på komponenter.'],
+    ['ikkelin','Utover linearitet','Polynomregresjon, splines og additive modeller.'],
+    ['tre','Trebaserte metoder','Regresjons- og klassifikasjonstrær, beskjæring.'],
+    ['ens','Bagging, random forest og boosting','Ensemblemetoder og variabelviktighet.'],
+    ['svm','Support vector machines','Maksimal margin, myk margin og kjerner.'],
+    ['hoydim','Høydimensjonale data','p > n, overtilpasning og regularisering når p er stor.'],
+    ['ustyrt','Ikke-styrt læring og klustring','PCA, k-means og hierarkisk klustring.'],
+    ['stor','Store datamengder','Beregningsmessige utfordringer og skalerbare metoder.']
+  ];
+  var L = ['Ikke startet','Lest','Øvd','Sitter'], K = 'stk2100-v1', D;
+  try { D = JSON.parse(localStorage.getItem(K) || '{}'); } catch (e) { D = {}; }
+  D.lv = D.lv || {}; D.note = D.note || {}; D.log = D.log || [];
+  function save(){ try { localStorage.setItem(K, JSON.stringify(D)); } catch (e) {} }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function prog(){
+    var tot = 0; T.forEach(function(t){ tot += (D.lv[t[0]] || 0); });
+    var p = Math.round(100 * tot / (3 * T.length));
+    document.getElementById('pbar').style.width = p + '%';
+    var s = T.filter(function(t){ return D.lv[t[0]] === 3; }).length;
+    document.getElementById('ptxt').textContent = p + ' % av pensum · ' + s + ' av ' + T.length + ' temaer sitter';
+  }
+  function render(){
+    document.getElementById('topics').innerHTML = T.map(function(t){
+      var v = D.lv[t[0]] || 0;
+      return '<div class="topic"><div><h3>' + esc(t[1]) + '</h3><p>' + esc(t[2]) + '</p></div><div class="lv">' +
+        L.map(function(l, i){ return '<button data-t="' + t[0] + '" data-v="' + i + '" aria-pressed="' + (v === i) + '">' + l + '</button>'; }).join('') +
+        '</div><textarea data-n="' + t[0] + '" placeholder="Notater …">' + esc(D.note[t[0]] || '') + '</textarea></div>';
+    }).join('');
+    document.getElementById('log').innerHTML = D.log.length ? D.log.map(function(e, i){
+      return '<li><time>' + esc(e.d) + '</time>' + esc(e.t) + ' <button class="btn ghost" data-del="' + i + '" style="padding:1px 7px;font-size:12px">fjern</button></li>';
+    }).join('') : '<li><time>Ingen oppføringer ennå</time>Skriv inn det første du jobber med.</li>';
+    prog();
+  }
+  document.addEventListener('click', function(ev){
+    var b = ev.target.closest('[data-t]');
+    if (b) { D.lv[b.dataset.t] = +b.dataset.v; save(); render(); return; }
+    var d = ev.target.closest('[data-del]');
+    if (d) { D.log.splice(+d.dataset.del, 1); save(); render(); return; }
+    if (ev.target.id === 'logadd') add();
+  });
+  document.addEventListener('input', function(ev){ var n = ev.target.dataset && ev.target.dataset.n; if (n) { D.note[n] = ev.target.value; save(); } });
+  document.getElementById('logtxt').addEventListener('keydown', function(ev){ if (ev.key === 'Enter') add(); });
+  function add(){
+    var i = document.getElementById('logtxt'), t = i.value.trim(); if (!t) return;
+    D.log.unshift({d: new Date().toLocaleDateString('nb-NO', {day:'numeric', month:'long', year:'numeric'}), t: t});
+    i.value = ''; save(); render();
+  }
+  render();
+})();
+</script>
+<footer><div class="in"><span>Studielogg · UiO</span><a href="studier.html">Studier</a><a href="mat1125.html">MAT1125</a><a href="stk2100.html">STK2100</a><span style="margin-left:auto">Progresjon lagres lokalt i nettleseren din</span></div></footer>
+</body></html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="no"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studielogg · UiO</title>
+<meta name="description" content="Studielogg med interaktive oppgaver, quizer og progresjon for fagene mine ved UiO.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head><body>
+<header class="top"><div class="in"><a class="brand" href="index.html">Studie<b>logg</b></a>
+<nav><a href="studier.html">Studier</a><a href="mat1125.html">MAT1125</a><a href="stk2100.html">STK2100</a><a href="index.html#om">Om</a></nav></div></header>
+<section class="hero"><div class="in">
+  <div>
+    <h1>Pensum, skrevet inn med <em>kritt</em> etter hvert som det sitter.</h1>
+    <p>En studielogg for fagene mine ved Universitetet i Oslo: interaktive oppgaver, quizer, teoremer med bevis og et pensumkart som fylles ut mens jeg jobber.</p>
+    <p style="margin-top:22px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="studier.html" style="background:var(--yellow);color:var(--board2);text-decoration:none">Se fagene</a><a class="btn ghost" href="mat1125.html" style="color:var(--chalk);border-color:rgba(244,241,232,.4);text-decoration:none">Åpne MAT1125</a></p>
+  </div>
+  <div>
+    <div class="chalkgrid" id="grid" aria-hidden="true"></div>
+    <p class="cap" id="gridcap">Pensumkartet: én rute per delseksjon, fra krittstrek til gul.</p>
+  </div>
+</div></section>
+
+<div class="stats">
+  <div class="stat"><b>2</b><span>fag med egen side</span></div>
+  <div class="stat"><b>449</b><span>oppgaver med løsning</span></div>
+  <div class="stat"><b>743</b><span>quizspørsmål</span></div>
+  <div class="stat"><b>95</b><span>teoremer med bevis</span></div>
+</div>
+
+<main>
+  <section class="sec">
+    <h2>Oppslagstavla</h2>
+    <p class="lead">Det jeg jobber med nå.</p>
+    <div class="cards">
+      <a class="card" href="mat1125.html"><span class="code">MAT1125 · Høst 2026</span><h3>Videregående lineær algebra</h3><p>Pensumkart, quiz, eksamensquiz, 100 nye eksamensoppgaver, teoremer med bevis og spill.</p><span class="meta"><span class="tag y">Eksamen 18. desember</span><span id="mprog"></span></span></a>
+      <a class="card" href="stk2100.html"><span class="code">STK2100</span><h3>Maskinlæring og statistiske metoder</h3><p>Emnekart for styrt og ikke-styrt læring, med status og notater per tema og en studielogg.</p><span class="meta"><span class="tag">Under oppbygging</span><span id="sprog"></span></span></a>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>Byggelogg</h2>
+    <ol class="log">
+      <li><time>16. desember 2026</time>Studieloggen flyttes til GitHub Pages, med egen side for STK2100. MAT1125 får 100 nye eksamensoppgaver.</li>
+      <li><time>15. desember 2026</time>Analysespørsmål, Lagrange-oppgaver og vanskelige quizspørsmål kun fra pensum.</li>
+      <li><time>14. desember 2026</time>Eksamensquiz med 180 spørsmål, notater og utfyllende forklaringer.</li>
+      <li><time>12. desember 2026</time>Spill-fane, «gjør senere»-knapp og bevis under hvert teorem.</li>
+      <li><time>9. desember 2026</time>MAT1125-logg startet, inspirert av <a href="https://katchimed.no/">katchimed.no</a>.</li>
+    </ol>
+  </section>
+
+  <section class="sec" id="om">
+    <h2>Om siden</h2>
+    <p>Siden er statisk HTML på GitHub Pages. Alt du gjør på sidene (løste oppgaver, quizresultater, notater) lagres bare i nettleseren du bruker, så hver besøkende har sin egen progresjon. Vil du flytte progresjonen til en annen maskin, må du bruke samme nettleser eller starte på nytt.</p>
+  </section>
+</main>
+<script>
+(function(){
+  var g = document.getElementById('grid'), n = 60, filled = 0, half = 0;
+  try {
+    var S = JSON.parse(localStorage.getItem('mat1125-logg-v1') || '{}');
+    var sub = S.sub || {};
+    Object.keys(sub).forEach(function(k){ if (sub[k] >= 3) filled++; else if (sub[k] >= 1) half++; });
+    var t = JSON.parse(localStorage.getItem('stk2100-v1') || '{}').lv || {};
+    Object.keys(t).forEach(function(k){ if (t[k] >= 3) filled++; else if (t[k] >= 1) half++; });
+  } catch (e) {}
+  if (!filled && !half) { filled = 9; half = 7; document.getElementById('gridcap').textContent = 'Eksempel. Når du jobber i fagene, viser rutene din egen progresjon.'; }
+  for (var i = 0; i < n; i++) { var c = document.createElement('i'); if (i < filled) c.className = 'f'; else if (i < filled + half) c.className = 'h'; g.appendChild(c); }
+  try {
+    var S2 = JSON.parse(localStorage.getItem('mat1125-logg-v1') || 'null');
+    if (S2 && S2.self) document.getElementById('mprog').textContent = Object.keys(S2.self).length + ' oppgaver vurdert';
+    var T = JSON.parse(localStorage.getItem('stk2100-v1') || 'null');
+    if (T && T.lv) { var v = Object.values(T.lv).filter(function(x){ return x >= 3; }).length; document.getElementById('sprog').textContent = v + ' temaer sitter'; }
+  } catch (e) {}
+})();
+</script>
+<footer><div class="in"><span>Studielogg · UiO</span><a href="studier.html">Studier</a><a href="mat1125.html">MAT1125</a><a href="stk2100.html">STK2100</a><span style="margin-left:auto">Progresjon lagres lokalt i nettleseren din</span></div></footer>
+</body></html>
