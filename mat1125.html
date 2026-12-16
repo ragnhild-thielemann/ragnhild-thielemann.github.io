@@ -172,6 +172,7 @@ textarea{min-height:92px;resize:vertical}
   </form>
   <ul class="entries" id="entries"></ul>
   <p class="foot" id="sync">Lagring: kobler til …</p>
+  <p class="foot"><button type="button" class="ghost" data-xfer="exp">Eksporter progresjon</button> <button type="button" class="ghost" data-xfer="imp">Importer progresjon</button></p><div id="xferBox" class="foot" hidden></div>
  </div>
 </section>
 </div>
@@ -3117,6 +3118,27 @@ document.addEventListener('keydown', ev => {
 });
 renderX();
 
+document.addEventListener('click', ev => {
+ const b = ev.target.closest('[data-xfer]'); if (!b) return;
+ const m = b.dataset.xfer, box = $('xferBox');
+ if (m === 'exp') {
+  box.hidden = false;
+  box.innerHTML = `<p>Kopier hele teksten og lim den inn under «Importer progresjon» på den andre siden. Teksten inneholder svarene og notatene dine.</p><textarea id="xferTxt" rows="5" style="width:100%;font:12px monospace" readonly>${esc(JSON.stringify(S))}</textarea><p><button type="button" class="ghost" data-xfer="copy">Kopier</button> <button type="button" class="ghost" data-xfer="close">Lukk</button></p>`;
+ } else if (m === 'copy') {
+  const t = $('xferTxt'); t.select();
+  const done = () => { b.textContent = 'Kopiert'; };
+  try { navigator.clipboard.writeText(t.value).then(done, () => { document.execCommand('copy'); done(); }); } catch (e) { document.execCommand('copy'); done(); }
+ } else if (m === 'imp') {
+  box.hidden = false;
+  box.innerHTML = `<p>Lim inn teksten du eksporterte fra den andre siden. Den erstatter progresjonen her.</p><textarea id="xferIn" rows="5" style="width:100%;font:12px monospace"></textarea><p><button type="button" class="ghost" data-xfer="doimp">Importer</button> <button type="button" class="ghost" data-xfer="close">Lukk</button> <span id="xferMsg"></span></p>`;
+ } else if (m === 'doimp') {
+  let o; try { o = JSON.parse($('xferIn').value); } catch (e) { $('xferMsg').textContent = 'Teksten kunne ikke leses. Kopier alt på nytt.'; return; }
+  if (!o || typeof o !== 'object' || !o.sub || !o.quiz) { $('xferMsg').textContent = 'Dette ser ikke ut som en eksport fra MAT1125-loggen.'; return; }
+  Object.keys(o).forEach(k => { S[k] = o[k]; });
+  save(); renderAll(); if (typeof renderX === 'function') renderX(); if (typeof renderLater === 'function') renderLater();
+  $('xferMsg').textContent = 'Importert. Mestringen er oppdatert.';
+ } else if (m === 'close') { box.hidden = true; box.innerHTML = ''; }
+});
 renderCountdown(); renderAll(); route();
 (async () => { try { sample = window.claude && window.claude.use ? await window.claude.use('sample') : null; } catch (e) { sample = null; } renderProbs(); if (typeof renderX === 'function') renderX(); })();
 try {
