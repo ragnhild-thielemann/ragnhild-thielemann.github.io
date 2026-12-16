@@ -679,7 +679,7 @@ V.addEventListener("click", e => {
 // På GitHub Pages (Studielogg): lenke tilbake til hovedsiden
 {
   const gh = /github\.io$/.test(location.hostname), a = $("#homeLink");
-  if (a) { if (gh) a.href = "../index.html"; else { a.target = "_blank"; a.rel = "noopener"; } }
+  if (a) { if (gh) a.href = "../studier.html"; else { a.target = "_blank"; a.rel = "noopener"; } }
   $("#menuBtn").addEventListener("click", () => $("#nav").classList.toggle("open"));
 }
 render();

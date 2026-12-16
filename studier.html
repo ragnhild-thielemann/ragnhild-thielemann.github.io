@@ -1,26 +1,70 @@
 <!DOCTYPE html>
-<html lang="no"><head>
+<html lang="nb"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Studier · Studielogg</title>
-<meta name="description" content="Studielogg med interaktive oppgaver, quizer og progresjon for fagene mine ved UiO.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="description" content="Studielogg fra bachelorprogrammet Matematikk: finans, forsikring og økonomi ved Universitetet i Oslo.">
 <link rel="stylesheet" href="assets/style.css">
-</head><body>
-<header class="top"><div class="in"><a class="brand" href="index.html">Studie<b>logg</b></a>
-<nav><a href="studier.html" aria-current="page">Studier</a><a href="mat1125.html">MAT1125</a><a href="stk2100/">STK2100</a><a href="econ1310/">ECON1310</a><a href="index.html#om">Om</a></nav></div></header>
-<main>
-  <section class="sec">
-    <h1 style="font-size:44px">Studier</h1>
-    <p class="lead" style="color:var(--muted)">Fagene jeg tar, hver med sin egen side for oppgaver og progresjon.</p>
-    <div class="cards" style="margin-top:22px">
-      <a class="card" href="mat1125.html"><span class="code">MAT1125</span><h3>Videregående lineær algebra</h3><p>Vektorrom, lineære avbildninger, normer og analyse, indreproduktrom, spektralteori og SVD, fourieranalyse.</p><span class="meta"><span>449 oppgaver</span><span>743 quizspørsmål</span><span>95 teoremer</span></span></a>
-      <a class="card" href="stk2100/"><span class="code">STK2100 · Vår 2027</span><h3>Maskinlæring og statistiske metoder for prediksjon og klassifikasjon</h3><p>12 moduler med teori, utledninger og eksempler, studieplan fram til eksamen, eksamensbank 2017–2026, matteoppgaver, notater og repetisjon.</p><span class="meta"><span>Eksamen 26. mai 2027</span><span>72 + 28 oppgaver</span></span></a>
-      <a class="card" href="econ1310/"><span class="code">ECON1310 · Vår 2027</span><h3>Makroøkonomi 1</h3><p>Nasjonalregnskap, Keynes-modeller, arbeidsmarkedet, Phillips-kurven, pengepolitikk (IS–RR–PK), finanspolitikk, finansmarkedet, valuta og vekst.</p><span class="meta"><span>15 moduler</span><span>1513 forståelsesspørsmål</span><span>Uendelig regnetrening</span></span></a>
-      <div class="card" style="border-style:dashed"><span class="code">Neste fag</span><h3>Flere fag kommer</h3><p>Hvert nytt fag får en egen side med samme oppsett.</p></div>
-    </div>
-  </section>
-</main>
-<footer><div class="in"><span>Studielogg · UiO</span><a href="studier.html">Studier</a><a href="mat1125.html">MAT1125</a><a href="stk2100/">STK2100</a><a href="econ1310/">ECON1310</a><span style="margin-left:auto">Progresjon lagres lokalt i nettleseren din</span></div></footer>
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Meny">☰</button>
+  <a class="brand" href="index.html"><span class="brand-code">Studielogg</span><span class="brand-sub">Matematikk og økonomi · Universitetet i Oslo</span></a>
+  <div class="countdown" id="countdown"></div>
+</header>
+<div class="layout">
+  <nav class="sidebar" id="sidebar"><a href="index.html" class=""><span>1</span>Forside</a><a href="studier.html" class=" active"><span>2</span>Studier</a><div class="grp">Øvingssider</div><a href="mat1125.html" class="sub">MAT1125</a><a href="stk2100/" class="sub">STK2100</a><a href="econ1310/" class="sub">ECON1310</a><div class="nav-sep"></div><a href="index.html#om" class=""><span>ⓘ</span>Om siden</a><div class="nav-foot">Fremdrift på øvingssidene lagres lokalt i nettleseren (localStorage).</div></nav>
+  <main class="content" id="app">
+<h1 class="hero-h">Studier</h1>
+<p class="lead">Jeg går bachelorprogrammet <b>Matematikk: finans, forsikring og økonomi</b> ved Universitetet i Oslo, med studieretningen <b>Matematikk og økonomi</b>.</p>
+
+<div class="grid g2" style="margin-top:18px">
+  <div class="card">
+    <h3>Om programmet</h3>
+    <p class="prose" style="font-size:1rem;margin:0">Studieretningen kombinerer matematikk og statistikk med økonomi. Matematikken gir verktøyene: analyse, lineær algebra, sannsynlighet, statistikk og programmering. Økonomien gir problemene de brukes på: mikro- og makroøkonomi, markeder, politikk og finans. Programmet er en naturlig vei videre til master i samfunnsøkonomi, finans og forsikring eller statistikk.</p>
+  </div>
+  <div class="card">
+    <h3>Oppbygging</h3>
+    <dl class="kv"><dt>Grad</dt><dd>Bachelor, 180 studiepoeng over tre år</dd><dt>Fellesemner</dt><dd>70 stp obligatoriske emner</dd><dt>Fordypning</dt><dd>80 stp i matematikk, statistikk og økonomi</dd><dt>Frie emner</dt><dd>30 stp, blant annet utviklingssemester</dd><dt>Startet</dt><dd>Høsten 2025</dd></dl>
+    <p class="small muted" style="margin:10px 0 4px">Fullført og påbegynt så langt</p>
+    <div class="bar"><i style="width:61%"></i></div>
+    <p class="small muted" style="margin:4px 0 0">70 stp fullført · 40 stp i gang denne høsten · 110 av 180 stp etter jul</p>
+  </div>
+</div>
+
+<div class="callout">Fagene med <b>øvingsside</b> har egne sider med oppgaver, quiz og progresjon: <a href="mat1125.html">MAT1125</a>, <a href="stk2100/">STK2100</a> og <a href="econ1310/">ECON1310</a>. Fagene jeg har fullført, står bare beskrevet her.</div>
+
+<section class="sem"><div class="sem-head"><h2>Vår 2027</h2><span class="muted small">4. semester · planlagt</span></div><div class="grid g2"><div class="card course"><div class="row"><span class="code">STK2100</span><span class="spacer"></span><span class="tag">10 stp</span><span class="pill-status st-1">Neste semester</span></div>
+<h3>Maskinlæring og statistiske metoder for prediksjon og klassifikasjon</h3><p class="about">Styrt læring (regresjon og klassifikasjon) med både modell- og algoritmebaserte metoder, og en introduksjon til ikke-styrte metoder som klustring.</p><h4>Hva jeg skal lære</h4><ul><li>Grunnprinsipper for styrt læring og evaluering av metoder</li><li>Lineære modeller, logistisk regresjon og regularisering</li><li>Trebaserte metoder, bagging, boosting og support vector machines</li><li>Høydimensjonale data og klustring</li></ul><div class="links"><a class="btn primary sm" href="stk2100/">Åpne øvingssiden</a></div></div><div class="card course"><div class="row"><span class="code">ECON1310</span><span class="spacer"></span><span class="tag">10 stp</span><span class="pill-status st-1">Neste semester</span></div>
+<h3>Makroøkonomi 1</h3><p class="about">Innføring i makroøkonomi: nasjonalregnskap, konjunkturer, arbeidsmarked, inflasjon, penge- og finanspolitikk, valuta og økonomisk vekst.</p><h4>Hva jeg skal lære</h4><ul><li>Nasjonalregnskap og Keynes-modeller</li><li>Arbeidsmarkedet og Phillips-kurven</li><li>Pengepolitikk i IS–RR–PK-modellen og finanspolitikk</li><li>Valuta, finansmarkeder og vekst</li></ul><div class="links"><a class="btn primary sm" href="econ1310/">Åpne øvingssiden</a></div></div></div></section>
+<section class="sem"><div class="sem-head"><h2>Høst 2026</h2><span class="muted small">3. semester · nå</span></div><div class="grid g2"><div class="card course now"><div class="row"><span class="code">MAT1125</span><span class="spacer"></span><span class="tag">10 stp</span><span class="pill-status st-2">Pågår · eksamen i desember</span></div>
+<h3>Videregående lineær algebra</h3><p class="about">Lineær algebra i abstrakte vektorrom over R og C, kombinert med analyse: normer, konvergens og kompakthet, indreproduktrom, spektralteori, singulærverdidekomposisjon og fourieranalyse.</p><h4>Hva jeg lærer</h4><ul><li>Å bevise resultater rett fra definisjonene, ikke bare regne</li><li>Lineære avbildninger, basisskifte og direkte summer</li><li>Normer, kontinuitet og kompakthet, og hvorfor endelig dimensjon er spesielt</li><li>Indreproduktrom, Gram–Schmidt, adjungerte og normale operatorer</li><li>Spektralteoremet, SVD, pseudoinvers og lavrangstilnærming</li><li>Fourierrekker og når de konvergerer i L² og uniformt</li></ul><div class="links"><a class="btn primary sm" href="mat1125.html">Åpne øvingssiden</a></div></div><div class="card course"><div class="row"><span class="code">STK1110</span><span class="spacer"></span><span class="tag">10 stp</span><span class="pill-status st-2">Pågår · eksamen i desember</span></div>
+<h3>Statistiske metoder og dataanalyse</h3><p class="about">Videreføring av STK1100 med vekt på statistisk inferens og praktisk dataanalyse: estimering, konfidensintervaller, hypotesetesting og regresjon, med analyser i R.</p><h4>Hva jeg lærer</h4><ul><li>Punktestimering og egenskaper ved estimatorer</li><li>Konfidensintervaller og hypotesetester for én og to grupper</li><li>Lineær regresjon og tolkning av resultater</li><li>Å gjøre og formidle dataanalyser i R</li></ul><div class="links"><a class="btn sm" href="https://github.com/ragnhild-thielemann/projects_fall2026">Kode og oppgaver på GitHub</a></div></div><div class="card course"><div class="row"><span class="code">ECON3170</span><span class="spacer"></span><span class="tag">10 stp</span><span class="pill-status st-2">Pågår · eksamen i desember</span></div>
+<h3>Data science for economists</h3><p class="about">Programmering og beregningsverktøy for økonomer: datahåndtering, visualisering, dataanalyse med en introduksjon til maskinlæring, og numeriske metoder.</p><h4>Hva jeg lærer</h4><ul><li>Å hente, rydde og kombinere data fra API-er</li><li>Gode visualiseringer og utforskende analyse</li><li>Prediktive modeller og grunnleggende maskinlæring</li><li>Semesteroppgave: sammenhenger mellom norske strømpriser, forbruk, produksjon og vannmagasiner, med data fra ENTSO-E og NVE</li></ul><div class="links"><a class="btn sm" href="https://github.com/ragnhild-thielemann/Termpaper_ECON3170_2026">Semesteroppgaven på GitHub</a></div></div><div class="card course"><div class="row"><span class="code">ECON1210</span><span class="spacer"></span><span class="tag">10 stp</span><span class="pill-status st-2">Pågår · eksamen i desember</span></div>
+<h3>Mikroøkonomi 1</h3><p class="about">Innføring i mikroøkonomisk teori: hvordan konsumenter og bedrifter tar beslutninger, og hvordan markeder fungerer.</p><h4>Hva jeg lærer</h4><ul><li>Konsumentteori: preferanser, budsjett og etterspørsel</li><li>Produsentteori: kostnader og tilbud</li><li>Markedslikevekt, effektivitet og velferd</li><li>Markedsformer som monopol, og hvordan myndighetene kan påvirke markeder</li></ul></div></div></section><section class="sem"><div class="sem-head"><h2>Vår 2026</h2><span class="muted small">2. semester</span></div><div class="grid g2"><div class="card course"><div class="row"><span class="code">MAT1110</span><span class="spacer"></span><span class="tag">10 stp</span><span class="pill-status st-3">Fullført</span></div>
+<h3>Kalkulus og lineær algebra</h3><p class="about">Flervariabel analyse og lineær algebra: funksjoner av flere variable, optimering, multiple integraler og vektoranalyse, knyttet sammen med matriser og egenverdier.</p><h4>Hva jeg har lært</h4><ul><li>Partielle deriverte, gradient og retningsderivert</li><li>Ekstremalpunkter og optimering med bibetingelser (Lagrange)</li><li>Multiple integraler, linje- og flateintegraler</li><li>Egenverdier og egenvektorer brukt på flervariable problemer</li></ul></div><div class="card course"><div class="row"><span class="code">STK1100</span><span class="spacer"></span><span class="tag">10 stp</span><span class="pill-status st-3">Fullført</span></div>
+<h3>Sannsynlighetsregning og statistisk modellering</h3><p class="about">Grunnlaget for sannsynlighetsregning og statistikk: stokastiske variable, fordelinger, forventning og varians, og de viktigste grenseteoremene.</p><h4>Hva jeg har lært</h4><ul><li>Diskrete og kontinuerlige sannsynlighetsfordelinger</li><li>Forventning, varians, kovarians og simultanfordelinger</li><li>Store talls lov og sentralgrenseteoremet</li><li>Eget prosjekt: sammenlignet resultatene fra midtveiseksamenene i STK1100, MAT1100 og MAT1105</li></ul><div class="links"><a class="btn sm" href="https://github.com/ragnhild-thielemann/Resultater-Midveis">Analysen av midtveiseksamen</a></div></div><div class="card course"><div class="row"><span class="code">ECON1410</span><span class="spacer"></span><span class="tag">10 stp</span><span class="pill-status st-3">Fullført</span></div>
+<h3>Internasjonal økonomi</h3><p class="about">Hvorfor land handler med hverandre, hvem som tjener på det, og hvordan handelspolitikk og valutamarkeder virker.</p><h4>Hva jeg har lært</h4><ul><li>Komparative fortrinn og klassiske handelsmodeller</li><li>Gevinster og fordelingsvirkninger av handel</li><li>Handelspolitikk: toll, kvoter og handelsavtaler</li><li>Valutakurser og internasjonale finansmarkeder</li></ul></div><div class="card course"><div class="row"><span class="code">MAT1020</span><span class="spacer"></span><span class="tag">10 stp</span><span class="pill-status st-3">Fullført</span></div>
+<h3>Matematikk og bærekraftig forvaltning</h3><p class="about">Matematiske modeller for bærekraftig forvaltning: innhøsting av fornybare ressurser som fisk og skog, energi og grønn finans, og risiko i investeringer.</p><h4>Hva jeg har lært</h4><ul><li>Dynamisk optimering av innhøsting fra fornybare ressurser</li><li>Porteføljeteori: kovarians og risikominimering med Lagrange</li><li>Prosjekt: optimal plassering av fornybar energi for å minimere risiko i kraftproduksjonen</li><li>Prosjekt: optimal innhøsting av fisk</li></ul><div class="links"><a class="btn sm" href="https://github.com/ragnhild-thielemann/Miminimere-risiko-ved-utbygging-av-kraftverk">Risiko ved utbygging av kraftverk</a><a class="btn sm" href="https://github.com/ragnhild-thielemann/MAT1020">Kode og obliger</a></div></div></div></section><section class="sem"><div class="sem-head"><h2>Høst 2025</h2><span class="muted small">1. semester</span></div><div class="grid g2"><div class="card course"><div class="row"><span class="code">MAT1100</span><span class="spacer"></span><span class="tag">10 stp</span><span class="pill-status st-3">Fullført</span></div>
+<h3>Kalkulus</h3><p class="about">Grunnlaget i matematisk analyse: reelle tall, følger og grenser, kontinuitet, derivasjon, integrasjon, rekker og komplekse tall.</p><h4>Hva jeg har lært</h4><ul><li>Presise grenseargumenter og matematiske bevis</li><li>Derivasjon og integrasjon med anvendelser</li><li>Taylor-polynomer og rekker</li><li>Komplekse tall</li></ul></div><div class="card course"><div class="row"><span class="code">MAT1105</span><span class="spacer"></span><span class="tag">10 stp</span><span class="pill-status st-3">Fullført</span></div>
+<h3>Lineær algebra og numeriske metoder</h3><p class="about">Lineære likningssystemer, matriser og vektorrom, sammen med numeriske metoder som gjør det mulig å løse problemene på datamaskin.</p><h4>Hva jeg har lært</h4><ul><li>Gauss-eliminasjon og matriseregning</li><li>Determinanter, egenverdier og egenvektorer</li><li>Numeriske metoder implementert i Python</li></ul></div><div class="card course"><div class="row"><span class="code">IN1900</span><span class="spacer"></span><span class="tag">10 stp</span><span class="pill-status st-3">Fullført</span></div>
+<h3>Introduksjon i programmering for naturvitenskapelige anvendelser</h3><p class="about">Programmering i Python for naturvitenskap: løkker, funksjoner, klasser, plotting og numerisk løsning av differensialligninger.</p><h4>Hva jeg har lært</h4><ul><li>Strukturert programmering i Python</li><li>Numeriske løsere for ordinære differensialligninger</li><li>Prosjekt: simulerte smittespredning med SEEIIR-modellen som FHI brukte under covid-19</li></ul><div class="links"><a class="btn sm" href="https://github.com/ragnhild-thielemann/Modeling-pandemic">Smittemodellen på GitHub</a></div></div></div></section>
+
+<section class="sem"><div class="sem-head"><h2>Egne prosjekter</h2><span class="muted small">utenom fagene</span></div>
+<div class="grid g2">
+  <div class="card course"><span class="code">Finans</span><h3>Markowitz-porteføljeoptimering</h3><p class="about">Et rammeverk som henter prisdata, beregner forventet avkastning og kovarians, og finner minimum-varians- og maksimal-Sharpe-porteføljer med effektiv rand og dashboard.</p><div class="links"><a class="btn sm" href="https://github.com/ragnhild-thielemann/Markowitz_Portifolio_Optimization">Se på GitHub</a></div></div>
+  <div class="card course"><span class="code">Klima</span><h3>Energibalansemodeller for jordens klima</h3><p class="about">Utledning og simulering av enkle energibalansemodeller basert på strålingsfysikk og Stefan–Boltzmanns lov, med eksperimenter der albedoen varieres.</p><div class="links"><a class="btn sm" href="https://github.com/ragnhild-thielemann/Klimamodeller">Se på GitHub</a></div></div>
+  <div class="card course"><span class="code">Dataanalyse</span><h3>Analyser høsten 2026</h3><p class="about">Strømpriser, dødelighet hos fisk i merder, utviklingen i kronekursen og verdens CO₂-utslipp.</p><div class="links"><a class="btn sm" href="https://github.com/ragnhild-thielemann/Prosjekter_host2026">Se på GitHub</a></div></div>
+</div></section>
+
+  </main>
+</div>
+<script>
+document.getElementById('menuBtn').addEventListener('click', function(){ document.getElementById('sidebar').classList.toggle('open'); });
+(function(){
+  var exams = [['MAT1125', new Date(2026, 11, 18)], ['STK2100', new Date(2027, 4, 26)]], now = new Date(), next = null;
+  exams.forEach(function(e){ if (e[1] >= new Date(now.getFullYear(), now.getMonth(), now.getDate()) && (!next || e[1] < next[1])) next = e; });
+  if (next) { var d = Math.round((next[1] - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5); document.getElementById('countdown').innerHTML = 'Neste eksamen: ' + next[0] + ' · <b>' + (d === 0 ? 'i dag' : d + (d === 1 ? ' dag' : ' dager')) + '</b>'; }
+})();
+</script>
 </body></html>
