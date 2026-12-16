@@ -2279,7 +2279,7 @@ const KN = {'1':'Vektorrom','2':'Lineære avbildninger','3':'Analyse','4':'Indre
 function cnt(list, k){ let n = 0, ok = 0, tr = 0; list.forEach(p => { if (!inKap(p, k)) return; n++; const b = best(p); if (b >= 8) ok++; else if (b >= 0) tr++; }); return {n, ok, tr}; }
 function barRow(lbl, c){ const g = c.n ? 100*c.ok/c.n : 0, y = c.n ? 100*c.tr/c.n : 0; return `<div class="pr"><span>${lbl}</span><div class="bar" role="img" aria-label="${c.ok} løst, ${c.tr} forsøkt, ${c.n - c.ok - c.tr} ikke gjort av ${c.n}"><i class="g" style="width:${g}%"></i><i class="y" style="width:${y}%"></i></div><b>${c.ok}/${c.n}</b></div>`; }
 function renderProg(){
- $('progAll').innerHTML = KAP.map(k => `<div class="pk"><h3>${k}. ${KN[k]} ${mgBadge(k)}</h3>${barRow('Quiz', qcnt(k))}${barRow('Teoremer', tcnt(k))}${barRow('Begreper', dcnt(k))}${barRow('Oppvarming', cnt(EASY, k))}${barRow('Vanskelige', cnt(PROBS, k))}${barRow('Eksamenssett', cnt(CHAL, k))}</div>`).join('') + `<details class="mgx"><summary>Slik regnes mestring per kapittel</summary><p>Mestring = 35 % quiz (andelen riktige sist du ble spurt, med full vekt etter 80 besvarte spørsmål i kapittelet) + 35 % oppgaver (snittet av beste vurdering på det du har prøvd, vektet 1, 2 og 3 for oppvarming, vanskelige og eksamenssett, med full vekt etter 40 vektpoeng) + 20 % teoremer (sitter = 1, underveis = ½) + 10 % begreper (kan den = 1, skrevet = ½). Nye oppgaver i banken senker derfor ikke tallet ditt. Nivåer: under 15 % = ikke startet, 15–40 % = påbegynt, 40–70 % = øvd, over 70 % = sitter. Quizen løfter også rutene i pensumkartet: minst «lest» ved minst 70 % riktig på 25 eller flere spørsmål i kapittelet, og minst «øvd» ved minst 85 % riktig på 65 eller flere.</p></details>`;
+ $('progAll').innerHTML = KAP.map(k => `<div class="pk"><h3>${k}. ${KN[k]} ${mgBadge(k)}</h3>${barRow('Quiz', qcnt(k))}${barRow('Teoremer', tcnt(k))}${barRow('Oppvarming', cnt(EASY, k))}${barRow('Vanskelige', cnt(PROBS, k))}${barRow('Eksamenssett', cnt(CHAL, k))}</div>`).join('') + `<details class="mgx"><summary>Slik regnes mestring per kapittel</summary><p>Mestring = 39 % quiz (andelen riktige sist du ble spurt, med full vekt etter 80 besvarte spørsmål i kapittelet) + 39 % oppgaver (snittet av beste vurdering på det du har prøvd, vektet 1, 2 og 3 for oppvarming, vanskelige og eksamenssett, med full vekt etter 40 vektpoeng) + 22 % teoremer (sitter = 1, underveis = ½). Nye oppgaver i banken senker derfor ikke tallet ditt. Nivåer: under 15 % = ikke startet, 15–40 % = påbegynt, 40–70 % = øvd, over 70 % = sitter. Quizen løfter også rutene i pensumkartet: minst «lest» ved minst 70 % riktig på 25 eller flere spørsmål i kapittelet, og minst «øvd» ved minst 85 % riktig på 65 eller flere.</p></details>`;
  $('progC').innerHTML = KAP.map(k => `<div class="pk">${barRow('Kap. ' + k, cnt(CHAL, k))}</div>`).join('');
  $('progQ').innerHTML = KAP.map(k => `<div class="pk">${barRow('Kap. ' + k, qcnt(k, U.qlv || ''))}</div>`).join('');
  $('progT').innerHTML = KAP.map(k => `<div class="pk">${barRow('Kap. ' + k, tcnt(k))}</div>`).join('');
@@ -2331,8 +2331,8 @@ function probHTML(list, word, k, only, show){
   return `<article class="prob ${st}" id="${p.id}"><h2>${word} ${i+1}. ${esc(p.t)}${badge}${starBtn(p.id)}${laterBtn(p.id)}</h2><p class="tags">${esc(p.ch)} · seksjon ${p.sec.join(', ')}${pre}</p>${bodyHTML(p)}${varHTML(p)}<div class="pnote"><label class="note" for="qn-${p.id}">Mine notater</label><textarea id="qn-${p.id}" data-qnote="${p.id}" rows="3" placeholder="Notater til denne oppgaven. Lagres når du klikker utenfor feltet.">${esc(S.qnote[p.id] || '')}</textarea></div>${chatBlock('p', p.id)}</article>`;
  }).join('');
 }
-const VIEWS = ['oversikt','quiz','teoremer','begreper','lettere','oppgaver','eksamenssett','viktige'];
-function viewOf(id){ if (THM.some(t => t.id === id)) return 'teoremer'; if (allDefs().some(d => d.id === id)) return 'begreper'; const p = findP(id); if (!p) return ''; const r = root(p); return EASY.includes(r) ? 'lettere' : CHAL.includes(r) ? 'eksamenssett' : 'oppgaver'; }
+const VIEWS = ['oversikt','quiz','teoremer','lettere','oppgaver','eksamenssett','viktige'];
+function viewOf(id){ if (THM.some(t => t.id === id)) return 'teoremer';  const p = findP(id); if (!p) return ''; const r = root(p); return EASY.includes(r) ? 'lettere' : CHAL.includes(r) ? 'eksamenssett' : 'oppgaver'; }
 function route(){
  const h = (location.hash||'').slice(1);
  const v = VIEWS.includes(h) ? h : (viewOf(h) || 'oversikt');
@@ -2470,7 +2470,7 @@ function mastery(k){
  const Ta = W ? P / W : 0, Tc = Math.min(1, W / 40);
  const th = THM.filter(t => t.k === k), Ts = th.length ? th.reduce((a, t) => a + (S.thm[t.id] === 1 ? 1 : S.thm[t.id] === 'u' ? 0.5 : 0), 0) / th.length : 0;
  const ds = allDefs().filter(d => d.k === k), Ds = ds.length ? ds.reduce((a, d) => a + (S.defok[d.id] ? 1 : (S.defd[d.id] || '').trim() ? 0.5 : 0), 0) / ds.length : 0;
- const M = 0.35 * Qa * Qc + 0.35 * Ta * Tc + 0.2 * Ts + 0.1 * Ds;
+ const M = (0.35 * Qa * Qc + 0.35 * Ta * Tc + 0.2 * Ts) / 0.9;
  return {M, g: M >= 0.7 ? 3 : M >= 0.4 ? 2 : M >= 0.15 ? 1 : 0};
 }
 function mgBadge(k){ const m = mastery(k); return `<span class="mg mg${m.g}">${GN[m.g]} · ${Math.round(100 * m.M)} %</span>`; }
@@ -2673,7 +2673,7 @@ $('focus').value = S.focus || '';
 {
  const nav = document.querySelector('.tabs'), ref = nav && nav.querySelector('[data-v="teoremer"]');
  if (ref && !$('v-begreper')) {
-  const a = document.createElement('a'); a.href = '#begreper'; a.dataset.v = 'begreper'; a.textContent = 'Begreper'; ref.after(a);
+  const a = document.createElement('a'); a.href = '#begreper'; a.dataset.v = 'begreper'; a.textContent = 'Begreper'; a.style.display = 'none'; ref.after(a);
   const v = document.createElement('div'); v.id = 'v-begreper'; v.hidden = true;
   v.innerHTML = `<header class="band ohead"><div class="wrap"><h1>Begreper og definisjoner</h1><p>Skriv definisjonene med egne ord, men presist nok til eksamen. Ved hvert begrep står nummeret på definisjonen i notatet. «Sjekk med Claude» sier om noe mangler. Huk av «Kan den» når du kan skrive definisjonen uten å se. I øvingsmodus er det du har skrevet skjult til du klikker på feltet.</p><div class="prog small" id="progD"></div><div class="flt" id="fltD"></div><div class="flt" id="dshow"></div></div></header><main class="band"><div class="probs"><form class="dadd" id="dadd"><input type="text" id="dnew" placeholder="Legg til et eget begrep, for eksempel Spekter" aria-label="Nytt begrep"><select id="dnewk" aria-label="Kapittel">${KAP.map(c => `<option value="${c}">Kapittel ${c}</option>`).join('')}</select><button class="btn" type="submit">Legg til</button></form><input type="search" id="dsearch" placeholder="Søk i begreper og i det du har skrevet" aria-label="Søk i begreper"><div id="defBox"></div></div></main>`;
   $('v-viktige').before(v);
