@@ -645,9 +645,12 @@ V.addEventListener("click", e => {
 });
 
 // På GitHub Pages (Studielogg): lenke tilbake til hovedsiden
-if (/github\.io$/.test(location.hostname)) {
+{
+  const gh = /github\.io$/.test(location.hostname);
   const bar = document.querySelector(".bar"), a = document.createElement("a");
-  a.href = "../index.html"; a.className = "home"; a.textContent = "← Studielogg";
+  a.href = gh ? "../index.html" : "https://ragnhild-thielemann.github.io/";
+  if (!gh) { a.target = "_blank"; a.rel = "noopener"; }
+  a.className = "home"; a.textContent = "← Studielogg";
   if (bar) bar.prepend(a);
 }
 render();
