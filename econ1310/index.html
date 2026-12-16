@@ -5,37 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ECON1310 studieplattform</title>
 <meta name="claude:search" content="Personlig studieplattform for et innføringskurs i makroøkonomi, med studieplan, pensumoversikt, læringsmoduler med ligninger og interaktive grafer, oppgaver med løsningsforslag og en eksamensbank. Brukeren krysser av fremdrift, tar kunnskapstester og får forslag til repetisjon. Mørk, minimalistisk layout med rosa aksent, i stil med en digital lærebok eller et studiedashbord.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/katex/katex.min.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header class="top">
-  <div class="wrap bar">
-    <a class="brand" href="#dashboard">ECON1310 <span>Makroøkonomi 1 · vår 2027</span></a>
-    <p class="count"><span id="countdown"></span> <small id="sync" class="mute" style="font-weight:400"></small></p>
-  </div>
-  <nav class="wrap scroll nav" id="nav">
-    <a href="#dashboard">Dashboard</a>
-    <a href="#plan">Studieplan</a>
-    <a href="#pensum">Fullstendig pensum</a>
-    <a href="#modeller">Økonomiske modeller</a>
-    <a href="#begreper">Begreper</a>
-    <a href="#fundament">Matematisk fundament</a>
-    <a href="#oppgaver">Oppgaver</a>
-    <a href="#trening">Trening</a>
-    <a href="#eksamen">Tidligere eksamener</a>
-    <a href="#repetisjon">Repetisjon</a>
-    <a href="#notater">Notater</a>
-    <a href="#progresjon">Progresjon</a>
-  </nav>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" type="button" aria-label="Meny">☰</button>
+  <a class="brand" href="#dashboard"><span class="brand-code">ECON1310</span><span class="brand-sub">Makroøkonomi 1 · vår 2027</span></a>
+  <a class="home-link" id="homeLink" href="https://ragnhild-thielemann.github.io/">← Dominant strategi</a>
+  <div class="countdown" id="countdown"></div>
 </header>
-<main class="wrap" id="view"><p class="mute">Laster …</p></main>
-<footer class="wrap foot">
-  <p>Egne forklaringer bygd på UiOs semestersider, Leganto, forelesninger og seminarer fra V26 og sensorveiledninger V23–V26. Lærebok: Holden, <em>Makroøkonomi</em> (2016). Originaloppgaver og løsningsforslag ligger i Canvas og UiOs eksamensarkiv. På claude.ai lagres fremdriften på kontoen din. Lokalt lagres den i nettleseren, så ta da sikkerhetskopi under Progresjon.</p>
-</footer>
+<div class="layout">
+  <nav class="sidebar" id="nav">
+    <a href="#dashboard"><span>1</span>Dashboard</a>
+    <a href="#plan"><span>2</span>Studieplan</a>
+    <a href="#pensum"><span>3</span>Fullstendig pensum</a>
+    <a href="#modeller"><span>4</span>Økonomiske modeller</a>
+    <a href="#begreper"><span>5</span>Begreper</a>
+    <a href="#fundament"><span>6</span>Matematisk fundament</a>
+    <a href="#oppgaver"><span>7</span>Oppgaver</a>
+    <a href="#trening"><span>8</span>Trening</a>
+    <a href="#eksamen"><span>9</span>Tidligere eksamener</a>
+    <a href="#repetisjon"><span>10</span>Repetisjon</a>
+    <a href="#progresjon"><span>11</span>Progresjon</a>
+    <a href="#notater"><span>★</span>Notater</a>
+    <div class="nav-sep"></div>
+    <div class="nav-foot">Lagring: <small id="sync"></small></div>
+  </nav>
+  <div class="content">
+    <main id="view" tabindex="-1"><p class="muted">Laster …</p></main>
+    <footer class="foot small muted"><p>Egne forklaringer bygd på UiOs semestersider, Leganto, forelesninger og seminarer fra V26 og sensorveiledninger V23–V26. Lærebok: Holden, <em>Makroøkonomi</em> (2016). Originaloppgaver og løsningsforslag ligger i Canvas og UiOs eksamensarkiv. På claude.ai lagres fremdriften på kontoen din. Lokalt lagres den i nettleseren, så ta da sikkerhetskopi under Progresjon.</p></footer>
+  </div>
+</div>
 <script src="data/plan.js"></script>
 <script src="data/pensum.js"></script>
 <script src="data/m0_m5.js"></script>

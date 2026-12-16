@@ -112,16 +112,35 @@ const statusSel = id => `<select data-items="${id}" aria-label="Min status">${ST
 const td = (l, v) => `<td data-l="${l}">${v}</td>`;
 
 // ================= Sider =================
-function weekBlock(w, now) {
-  const end = addDays(w.start, 6);
-  return `<div class="week${now ? " now" : ""}" id="${w.id}">
-    <p class="mute">${dt(w.start)} – ${dt(end)} · ca. ${w.hours} t · ${w.modules.map(modLink).join("")}</p>
-    <h3>${w.title}</h3>
-    ${w.lecture ? `<p><strong>${w.lecture}</strong></p>` : ""}
-    <p><strong>Les:</strong> ${w.read.join(" · ")}</p>
-    <p><strong>Mål:</strong> ${w.goals.join(" · ")}</p>
-    ${w.todo.map(t => check(t.id, t.t, "todo")).join("")}
-  </div>`;
+function isoWeek(str) {
+  const d = parse(str), t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day);
+  return Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7);
+}
+function taskKind(t) {
+  const x = t.replace(/<[^>]+>/g, "").toLowerCase();
+  if (/^(forelesning|seminar|oppgavesamling)/.test(x)) return "Undervisning";
+  if (/^les|^gå gjennom|foil/.test(x)) return "Lesing";
+  if (/kunnskapstest|^test|quiz/.test(x)) return "Test";
+  if (/eksamen|simuler/.test(x)) return "Eksamen";
+  if (/repeter|repetisjon|flashcard|begrep/.test(x)) return "Repetisjon";
+  if (/oppgave|løs|regn|tren|gjør/.test(x)) return "Oppgaver";
+  if (/skriv|utled|tegn|forklar|lag/.test(x)) return "Skriftlig";
+  return "Aktivitet";
+}
+function weekBlock(w, now, open) {
+  const end = addDays(w.start, 6), done = w.todo.filter(t => S.todo[t.id]).length;
+  return `<details class="week${now ? " current" : ""}" id="${w.id}"${open ? " open" : ""}>
+    <summary><b>Uke ${isoWeek(w.start)}</b><span class="mute small">${dt(w.start)}–${dt(end)}</span><span class="wt">${w.title}</span><span class="spacer"></span><span class="small faint">≈ ${w.hours} t · <span data-wc="${w.id}">${done}/${w.todo.length}</span></span></summary>
+    <div class="inner">
+      ${w.lecture ? `<p class="small"><b>Undervisning:</b> ${w.lecture} <span class="tag hist">prognose fra V26</span></p>` : ""}
+      <p class="small"><b>Moduler:</b> ${w.modules.map(modLink).join("")}</p>
+      <p class="small"><b>Les:</b> ${w.read.join(" · ")}</p>
+      ${w.goals.length ? `<p class="small"><b>Etter uken skal du kunne:</b></p><ul class="small goals">${w.goals.map(g => `<li>${g}</li>`).join("")}</ul>` : ""}
+      ${w.todo.map(t => `<label class="check task${S.todo[t.id] ? " done" : ""}"><input type="checkbox" data-todo="${t.id}"${S.todo[t.id] ? " checked" : ""}><span class="k">${taskKind(t.t)}</span><span class="t">${t.t}</span></label>`).join("")}
+      <h4>Egne notater for uken</h4>
+      <textarea class="note-ta" data-note="${w.id}" aria-label="Notater for uke ${isoWeek(w.start)}" placeholder="Hva var vanskelig? Hva må tas opp igjen?">${esc((S.notes || {})[w.id] || "")}</textarea>
+    </div></details>`;
 }
 
 const PAGES = {
@@ -141,7 +160,7 @@ const PAGES = {
         <div class="card"><p class="big">${quizzes}<small>/ ${MODS.filter(m => m.quiz).length}</small></p><p>kunnskapstester tatt</p></div>
       </div>
       <div class="modhead">
-        <section><h2>Denne uken</h2>${weekBlock(w, true)}
+        <section><h2>Denne uken</h2>${weekBlock(w, true, true)}
           ${next ? `<h3 class="mute">Neste uke: ${next.title}</h3><p class="mute">${next.lecture || ""} ${next.read.join(" · ")}</p>` : ""}
         </section>
         <section><h2>Repeter nå</h2>
@@ -153,12 +172,18 @@ const PAGES = {
       ${MODS.map(m => bar(`${m.id} ${m.title}`, modProgress(m.id), "#" + m.id.toLowerCase())).join("")}`;
   },
 
-  plan() {
+  plan(arg) {
     const now = currentWeek();
-    return `<h1>Studieplan</h1>
-      <p>Fra 14. desember 2026 til eksamen <strong>fredag 28. mai 2027 kl. 09–12</strong> (kontroller i Studentweb). Forelesningsrekkefølgen for 2027 er ikke publisert, så planen følger V26 og er merket «antatt». Oppdater <code>data/plan.js</code> når timeplanen kommer.</p>
-      ${PLAN.phases.map(ph => `<section class="phase"><h2>${ph.name}</h2><p class="mute">${dt(ph.from)} – ${dt(ph.to)}. ${ph.goal}</p>
-        ${PLAN.weeks.filter(w => w.phase === ph.id).map(w => weekBlock(w, w === now)).join("")}</section>`).join("")}`;
+    return `<h1>Studieplan desember 2026 – mai 2027</h1>
+      <p class="lead">Fire faser fra 14. desember til eksamen <b>fredag 28. mai 2027 kl. 09–12</b> (Wiseflow, kontroller i Studentweb). Forelesningsrekkefølgen for 2027 er ikke publisert. Hvilket tema som forelesens hvilken uke er derfor <b>en prognose basert på rekkefølgen i V26</b>. Oppdater <code>data/plan.js</code> når timeplanen kommer.</p>
+      <div class="callout warn small">Anbefalt tidsbruk er et utgangspunkt for 10 studiepoeng (ca. 12–15 t/uke i semesteret, inkludert forelesning og seminar). Rundt jul er ukene lettere.</div>
+      ${PLAN.phases.map((ph, i) => {
+        const ws = PLAN.weeks.filter(w => w.phase === ph.id), tt = ws.reduce((a, w) => a + w.todo.length, 0), td = ws.reduce((a, w) => a + w.todo.filter(t => S.todo[t.id]).length, 0);
+        return `<div class="phase-head"><h2>Fase ${i + 1}: ${ph.name.replace(/^Fase \d+ · /, "")}</h2><span class="mute small">${dt(ph.from)} – ${dt(ph.to)} · <span data-pc="${ph.id}">${td}/${tt}</span> aktiviteter</span></div>
+          <p class="small">${ph.goal}</p>
+          <div class="track thin"><div class="fill" data-pf="${ph.id}" style="width:${tt ? pct(td / tt) : 0}%"></div></div>
+          ${ws.map(w => weekBlock(w, w === now, arg ? arg === w.id : w === now)).join("")}`;
+      }).join("")}`;
   },
 
   pensum() {
@@ -548,7 +573,8 @@ function render() {
   const v = $("#view");
   const mod = MODULES[h.toUpperCase()];
   v.innerHTML = PAGES[h] ? PAGES[h]() : mod ? modulePage(mod) : PAGES.dashboard();
-  document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + h || !!(mod && a.getAttribute("href") === "#modeller")));
+  $("#nav").classList.remove("open");
+  document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + h || !!(mod && a.getAttribute("href") === "#modeller")));
   Object.keys(F).forEach(k => { const s = v.querySelector(`[data-filter="${k}"]`); if (s) { if (s.type === "checkbox") s.checked = !!F[k]; else s.value = F[k]; } });
   fillLists();
   WIDGETS.mount(v);
@@ -556,7 +582,7 @@ function render() {
   renderMath(v);
   const left = days(todayStr(), PLAN.examDate);
   setSync(sync.status);
-  $("#countdown").textContent = left > 0 ? `${left} dager til eksamen` : left === 0 ? "Eksamen i dag – lykke til!" : "Eksamen er over";
+  $("#countdown").innerHTML = left > 0 ? `<b>${left}</b> dager til eksamen <span class="cd-long">· fre. 28. mai kl. 09</span>` : left === 0 ? "Eksamen i dag – lykke til!" : "Eksamen er over";
 }
 function rerender(keepScroll) { const y = scrollY; render(); if (keepScroll) scrollTo(0, y); }
 let lastHash = location.hash;
@@ -564,9 +590,15 @@ addEventListener("hashchange", () => { if (location.hash !== lastHash) { lastHas
 
 // ================= Hendelser =================
 const V = $("#view");
+function planCounts() {
+  PLAN.weeks.forEach(w => { const e = document.querySelector(`[data-wc="${w.id}"]`); if (e) e.textContent = `${w.todo.filter(t => S.todo[t.id]).length}/${w.todo.length}`; });
+  PLAN.phases.forEach(ph => { const ts = PLAN.weeks.filter(w => w.phase === ph.id).flatMap(w => w.todo), d = ts.filter(t => S.todo[t.id]).length;
+    const c = document.querySelector(`[data-pc="${ph.id}"]`), f = document.querySelector(`[data-pf="${ph.id}"]`);
+    if (c) c.textContent = `${d}/${ts.length}`; if (f) f.style.width = (ts.length ? pct(d / ts.length) : 0) + "%"; });
+}
 V.addEventListener("change", e => {
   const t = e.target, d = t.dataset;
-  if (d.todo) { S.todo[d.todo] = t.checked; t.closest(".check").classList.toggle("done", t.checked); }
+  if (d.todo) { S.todo[d.todo] = t.checked; t.closest(".check").classList.toggle("done", t.checked); planCounts(); }
   else if (d.items) S.items[d.items] = +t.value;
   else if (d.solved) { S.tasks[d.solved] = Object.assign({}, S.tasks[d.solved], { solved: t.checked }); }
   else if (d.hard) { S.tasks[d.hard] = Object.assign({}, S.tasks[d.hard], { hard: t.checked }); }
@@ -646,12 +678,9 @@ V.addEventListener("click", e => {
 
 // På GitHub Pages (Studielogg): lenke tilbake til hovedsiden
 {
-  const gh = /github\.io$/.test(location.hostname);
-  const bar = document.querySelector(".bar"), a = document.createElement("a");
-  a.href = gh ? "../index.html" : "https://ragnhild-thielemann.github.io/";
-  if (!gh) { a.target = "_blank"; a.rel = "noopener"; }
-  a.className = "home"; a.textContent = "← Studielogg";
-  if (bar) bar.prepend(a);
+  const gh = /github\.io$/.test(location.hostname), a = $("#homeLink");
+  if (a) { if (gh) a.href = "../index.html"; else { a.target = "_blank"; a.rel = "noopener"; } }
+  $("#menuBtn").addEventListener("click", () => $("#nav").classList.toggle("open"));
 }
 render();
 setSync("local");
