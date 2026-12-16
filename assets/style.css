@@ -216,3 +216,9 @@ h1 .star{font-size:1.5rem}
 /* sammenleggbar sidemeny */
 @media (min-width:901px){.menu-btn{display:block}body.navc .sidebar{display:none}}
 .crs-plain{display:flex;gap:14px;align-items:baseline;padding:10px 14px 10px 32px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.crs>summary{align-items:center}
+.crs>summary::before{content:none!important}
+.crs .lm::after{content:"Les mer"}
+.crs[open] .lm::after{content:"Vis mindre"}
+.crs .lm{flex:none}
+@media (max-width:560px){.crs>summary{flex-wrap:wrap}.crs-code{min-width:0}}
