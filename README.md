@@ -8,6 +8,7 @@ Publiseres med GitHub Pages på https://ragnhild-thielemann.github.io
 - `studier.html`: oversikt over fagene
 - `mat1125.html`: MAT1125 Videregående lineær algebra (pensumkart, quiz, eksamensquiz, oppgaver, eksamenssett, teoremer med bevis, spill)
 - `stk2100.html`: STK2100 emnekart og studielogg
+- `stk2100/`: STK2100 studieplattform (moduler, studieplan, eksamensbank, matematisk fundament, repetisjon, notater). Se `stk2100/README.md`. PDF-er til den innebygde leseren lastes ned lokalt til `stk2100/kilder/`, som ikke publiseres.
 
 ## Progresjon
 Alt lagres i `localStorage` i nettleseren til den som bruker siden. Ingen data sendes noe sted, og hver besøkende har sin egen progresjon.
