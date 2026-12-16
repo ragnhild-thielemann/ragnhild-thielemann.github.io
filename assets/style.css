@@ -222,3 +222,8 @@ h1 .star{font-size:1.5rem}
 .crs[open] .lm::after{content:"Vis mindre"}
 .crs .lm{flex:none}
 @media (max-width:560px){.crs>summary{flex-wrap:wrap}.crs-code{min-width:0}}
+.crs>summary{cursor:pointer}
+.crs .chev{flex:none;width:22px;text-align:center;color:var(--muted);transition:transform .15s}
+.crs .chev::after{content:"▾";font-size:1rem}
+.crs[open] .chev{transform:rotate(180deg)}
+.crs>summary:hover .chev{color:var(--accent)}
