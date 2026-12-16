@@ -1,18 +1,14 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;600&family=Inter:wght@400;600&display=swap');
 :root{
-  --bg:#f7f6f2; --panel:#ffffff; --ink:#1d232b; --muted:#5f6873; --faint:#8a929b;
-  --line:#e3e1da; --line2:#d3d0c6; --accent:#1f5c73; --accent-soft:#e6f0f3;
-  --ok:#2f7a4b; --ok-soft:#e5f2e9; --warn:#a2620f; --warn-soft:#fbf0de; --bad:#a33a3a; --bad-soft:#f8e6e6;
-  --uio:#8c1d18; --gen:#4b3f8f; --gen-soft:#ecebf6;
-  --serif: "Charter","Iowan Old Style","Palatino Linotype","Book Antiqua",Georgia,serif;
-  --sans: system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:dark;
+  --bg:#1a0f1f; --panel:#24162a; --ink:#f7f0f8; --muted:#b8a7bf; --faint:#8f7aa8;
+  --line:#3d2a45; --line2:#4a3454; --accent:#ff8fa3; --accent-soft:#3a1f30;
+  --ok:#d3a6ff; --ok-soft:#2e2240; --warn:#ffd27a; --warn-soft:#3a2f1c; --bad:#ff6b8b; --bad-soft:#3b1f2a;
+  --uio:#ff8fa3; --gen:#b0a6ea; --gen-soft:#2a2740;
+  --serif: "Inter Tight",Inter,system-ui,sans-serif;
+  --sans: Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --mono: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --r:10px;
-}
-@media (prefers-color-scheme: dark){
-  :root{ --bg:#15181c; --panel:#1c2026; --ink:#e6e8eb; --muted:#a3abb4; --faint:#7d858e;
-    --line:#2b3038; --line2:#3a4049; --accent:#7fb6c9; --accent-soft:#1f3038;
-    --ok:#7cc595; --ok-soft:#1d3125; --warn:#e2b05e; --warn-soft:#3a2f1c; --bad:#e58b8b; --bad-soft:#3b2222;
-    --uio:#e08a84; --gen:#b0a6ea; --gen-soft:#2a2740; }
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55}
@@ -63,7 +59,7 @@ h4{font-size:.98rem;margin:1.1em 0 .3em}
 .seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
 .seg button{border:0;background:var(--panel);color:var(--muted);padding:5px 10px;font:inherit;font-size:.82rem;cursor:pointer;border-right:1px solid var(--line)}
 .seg button:last-child{border-right:0}
-.seg button.on{background:var(--accent);color:#fff}
+.seg button.on{background:var(--accent);color:#1a0f1f}
 select,input[type=text],textarea{font:inherit;font-size:.9rem;padding:6px 8px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);color:var(--ink)}
 textarea{width:100%;min-height:60px}
 .tag{display:inline-block;font-size:.74rem;padding:1px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--muted);margin:1px 2px;white-space:nowrap}
@@ -149,7 +145,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:
 .pdfview{width:100%;height:calc(100vh - 170px);min-height:480px;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:10px}
 .here{font-size:.8em;margin-left:4px;padding:0 6px;border:1px solid var(--line2);border-radius:99px;text-decoration:none}
 
-.note-btn{position:fixed;right:18px;bottom:18px;z-index:40;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:99px;padding:10px 16px;font:inherit;font-size:.9rem;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.note-btn{position:fixed;right:18px;bottom:18px;z-index:40;border:1px solid var(--accent);background:var(--accent);color:#1a0f1f;border-radius:99px;padding:10px 16px;font:inherit;font-size:.9rem;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 .note-btn.has::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#f3c14b;margin-left:8px;vertical-align:middle}
 .note-panel{position:fixed;right:18px;bottom:70px;z-index:40;width:min(420px,calc(100vw - 36px));background:var(--panel);border:1px solid var(--line2);border-radius:12px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
 .note-panel textarea{width:100%;height:min(46vh,380px);resize:vertical;font-size:.95rem;line-height:1.5}
