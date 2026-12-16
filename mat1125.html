@@ -78,8 +78,8 @@ button[data-gstart],button[data-qstart],button[data-xstart]{background:var(--yel
 .cells{display:flex;flex-wrap:wrap;gap:6px}
 .cell{width:46px;height:44px;border-radius:6px;border:1.5px solid var(--line2);background:transparent;color:var(--chalk);font-size:13px;font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums;transition:background .25s,border-color .25s}
 .cell:hover{border-color:var(--chalk)}
-.cell[data-s="1"]{background:#e6f0f3;border-color:#b9d4de}
-.cell[data-s="2"]{background:#a9cfdc;border-color:#7fb6c9;color:#173f4f}
+.cell[data-s="0"],.cell[data-s="1"],.cell[data-s="2"]{color:#1d232b}.cell[data-s="1"]{background:#e6f0f3;border-color:#b9d4de}
+.cell[data-s="2"]{background:#a9cfdc;border-color:#7fb6c9;color:#1d232b}
 .cell[data-s="3"]{background:var(--yel);border-color:var(--yel);color:#ffffff}
 .pct{text-align:right;font-variant-numeric:tabular-nums;color:var(--mut);white-space:nowrap}
 .legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:18px;font-size:14px;color:var(--mut);align-items:center}
