@@ -1,5 +1,5 @@
 :root{
-  color-scheme:light dark;
+  color-scheme:light;
   --bg:#f7f6f2; --panel:#ffffff; --ink:#1d232b; --muted:#5f6873; --faint:#8a929b;
   --line:#e3e1da; --line2:#d3d0c6; --accent:#1f5c73; --accent-soft:#e6f0f3;
   --ok:#2f7a4b; --ok-soft:#e5f2e9; --warn:#a2620f; --warn-soft:#fbf0de; --bad:#a33a3a; --bad-soft:#f8e6e6;
@@ -10,12 +10,6 @@
   --r:10px;
   /* navn brukt i resten av stilarket */
   --panel2:var(--bg); --mute:var(--muted); --rose:var(--accent); --dusk:var(--faint); --sky:var(--ok);
-}
-@media (prefers-color-scheme: dark){
-  :root{ --bg:#15181c; --panel:#1c2026; --ink:#e6e8eb; --muted:#a3abb4; --faint:#7d858e;
-    --line:#2b3038; --line2:#3a4049; --accent:#7fb6c9; --accent-soft:#1f3038;
-    --ok:#7cc595; --ok-soft:#1d3125; --warn:#e2b05e; --warn-soft:#3a2f1c; --bad:#e58b8b; --bad-soft:#3b2222;
-    --uio:#e08a84; --gen:#b0a6ea; --gen-soft:#2a2740; }
 }
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:70px}

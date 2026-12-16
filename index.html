@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Studielogg · UiO</title>
 <meta name="description" content="Studielogg fra bachelorprogrammet Matematikk: finans, forsikring og økonomi ved Universitetet i Oslo.">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=5">
 </head>
 <body>
 <header class="topbar">
@@ -15,36 +15,49 @@
 <div class="layout">
   <nav class="sidebar" id="sidebar"><a href="index.html" class=" active"><span>1</span>Forside</a><a href="studier.html" class=""><span>2</span>Studier</a><div class="grp">Øvingssider</div><a href="mat1125.html" class="sub">MAT1125</a><a href="stk2100/" class="sub">STK2100</a><a href="econ1310/" class="sub">ECON1310</a><div class="nav-sep"></div><a href="index.html#om" class=""><span>ⓘ</span>Om siden</a><div class="nav-foot">Fremdrift på øvingssidene lagres lokalt i nettleseren (localStorage).</div></nav>
   <main class="content" id="app">
-<h1 class="hero-h">Studielogg</h1>
-<p class="lead">Fagene, oppgavene og progresjonen min fra bachelorprogrammet Matematikk: finans, forsikring og økonomi ved Universitetet i Oslo. Inspirert av <a href="https://katchimed.no/">katchimed.no</a>.</p>
+<h1>God dag!</h1>
+<p class="lead">Oversikt over studiene mine i bachelorprogrammet Matematikk: finans, forsikring og økonomi ved Universitetet i Oslo. Fremdriften på øvingssidene lagres lokalt i denne nettleseren.</p>
 
-<div class="grid g4" style="margin:20px 0">
-  <div class="card stat"><div class="num">11</div><div class="lbl">fag tatt eller i gang</div></div>
-  <div class="card stat"><div class="num">3</div><div class="lbl">øvingssider</div></div>
-  <div class="card stat"><div class="num">449</div><div class="lbl">oppgaver med løsning i MAT1125</div></div>
-  <div class="card stat"><div class="num">743</div><div class="lbl">quizspørsmål i MAT1125</div></div>
+<div class="grid g4">
+  <div class="card stat"><div class="num">110 <span class="small muted">/ 180</span></div><div class="lbl">studiepoeng tatt eller i gang</div><div class="bar" style="margin-top:8px"><i style="width:61%"></i></div></div>
+  <div class="card stat"><div class="num">11</div><div class="lbl">fag tatt eller i gang</div><div class="small muted" style="margin-top:6px">7 fullført · 4 denne høsten</div></div>
+  <div class="card stat"><div class="num">3</div><div class="lbl">øvingssider</div><div class="small muted" style="margin-top:6px">MAT1125 · STK2100 · ECON1310</div></div>
+  <div class="card stat"><div class="num" id="dnext">–</div><div class="lbl">dager til neste eksamen</div><div class="small muted" style="margin-top:6px" id="dname"></div></div>
 </div>
 
-<h2>Oppslagstavle</h2>
+<div class="grid g2" style="margin-top:14px">
+  <div class="card">
+    <h3>Neste eksamener</h3>
+    <table><tbody>
+      <tr><td><a href="mat1125.html">MAT1125</a></td><td>Videregående lineær algebra</td><td class="small muted">18. desember 2026</td></tr>
+      <tr><td><a href="stk2100/">STK2100</a></td><td>Maskinlæring og statistiske metoder</td><td class="small muted">26. mai 2027</td></tr>
+      <tr><td><a href="econ1310/">ECON1310</a></td><td>Makroøkonomi 1</td><td class="small muted">våren 2027</td></tr>
+    </tbody></table>
+    <p class="small" style="margin:8px 0 0"><a href="studier.html">Alle fagene, sortert etter semester →</a></p>
+  </div>
+  <div class="card">
+    <h3>Byggelogg</h3>
+    <ul class="timeline">
+      <li><time>16. desember 2026</time>Siden flyttes til GitHub Pages, med øvingssider for STK2100 og ECON1310 og en studieside med alle fagene.</li>
+      <li><time>15. desember 2026</time>Analysespørsmål, Lagrange-oppgaver og nye quizspørsmål i MAT1125.</li>
+      <li><time>14. desember 2026</time>Eksamensquiz i MAT1125.</li>
+      <li><time>9. desember 2026</time>MAT1125-loggen startet.</li>
+    </ul>
+  </div>
+</div>
+
+<h2>Øvingssider</h2>
 <div class="grid g3">
   <a class="card mod-card" href="mat1125.html"><span class="mod-num">MAT1125 · HØST 2026</span><b>Videregående lineær algebra</b><span class="small muted">Pensumkart, quiz, eksamensquiz, eksamenssett, teoremer med bevis og spill.</span><span class="pill-status st-2" style="align-self:flex-start">Eksamen 18. desember</span></a>
   <a class="card mod-card" href="stk2100/"><span class="mod-num">STK2100 · VÅR 2027</span><b>Maskinlæring og statistiske metoder</b><span class="small muted">Moduler, studieplan, eksamensbank, matematisk fundament og repetisjon.</span><span class="pill-status st-1" style="align-self:flex-start">Eksamen 26. mai</span></a>
   <a class="card mod-card" href="econ1310/"><span class="mod-num">ECON1310 · VÅR 2027</span><b>Makroøkonomi 1</b><span class="small muted">Studieplan, moduler med interaktive grafer, forståelsesspørsmål og eksamensbank.</span><span class="pill-status st-1" style="align-self:flex-start">Forberedelse</span></a>
 </div>
-<p style="margin-top:14px"><a class="btn primary" href="studier.html">Se alle fagene, sortert etter semester →</a></p>
-
-<h2>Byggelogg</h2>
-<ul class="timeline">
-  <li><time>16. desember 2026</time>Siden flyttes til GitHub Pages, får egne øvingssider for STK2100 og ECON1310 og en studieside med alle fagene.</li>
-  <li><time>15. desember 2026</time>Analysespørsmål, Lagrange-oppgaver og nye quizspørsmål i MAT1125.</li>
-  <li><time>14. desember 2026</time>Eksamensquiz i MAT1125 med notater og utfyllende forklaringer.</li>
-  <li><time>12. desember 2026</time>Spill, «gjør senere»-knapp og bevis under hvert teorem.</li>
-  <li><time>9. desember 2026</time>MAT1125-loggen startet.</li>
-</ul>
 
 <h2 id="om">Om siden</h2>
-<p class="prose">Siden er statisk HTML på GitHub Pages. Alt du gjør på øvingssidene (løste oppgaver, quizresultater og notater) lagres bare i nettleseren du bruker, så hver besøkende har sin egen progresjon.</p>
-
+<p class="lead">Siden er statisk HTML på GitHub Pages, inspirert av <a href="https://katchimed.no/">katchimed.no</a>. Alt du gjør på øvingssidene lagres bare i nettleseren du bruker, så hver besøkende har sin egen progresjon.</p>
+<script>
+(function(){ var t = new Date(), d0 = new Date(t.getFullYear(), t.getMonth(), t.getDate()), ex = [["MAT1125", new Date(2026,11,18)], ["STK2100", new Date(2027,4,26)]].filter(function(e){ return e[1] >= d0; })[0]; if (ex) { document.getElementById("dnext").textContent = Math.round((ex[1] - d0) / 864e5); document.getElementById("dname").textContent = ex[0]; } })();
+</script>
   </main>
 </div>
 <script>
