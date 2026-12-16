@@ -212,3 +212,7 @@ h1 .star{font-size:1.5rem}
 .crs[open]>summary{border-bottom:1px solid var(--line)}
 .crs h4{margin:.8em 0 .2em;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 .crs ul{margin:0;padding-left:1.2em}
+
+/* sammenleggbar sidemeny */
+@media (min-width:901px){.menu-btn{display:block}body.navc .sidebar{display:none}}
+.crs-plain{display:flex;gap:14px;align-items:baseline;padding:10px 14px 10px 32px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}

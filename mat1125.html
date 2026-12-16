@@ -42,8 +42,9 @@ h1,h2{font-family:inherit!important;letter-spacing:-.01em!important}
 button[data-gstart],button[data-qstart],button[data-xstart]{background:var(--yel)!important;color:var(--surf)!important;border-color:var(--yel)!important}
 [aria-pressed=true]{background:var(--yel)!important;border-color:var(--yel)!important;color:var(--surf)!important}
 @media (max-width:900px){.stk-sub,.stk-cd{display:none}.tabs{position:sticky!important;top:53px;bottom:auto;width:auto;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:6px 10px!important}body>div[id^=v-]{margin-left:0}}
+.stk-menu{border:1px solid var(--line2);background:none;color:var(--ink);border-radius:8px;padding:4px 10px;font-size:1.1rem;cursor:pointer}body.navc .tabs{display:none!important}body.navc>div[id^=v-]{margin-left:0!important}
 </style></head>
-<body><header class="stk-top"><a class="stk-brand" href="index.html"><span class="stk-code">MAT1125</span><span class="stk-sub">Videregående lineær algebra · høst 2026</span></a><a class="stk-home" href="studier.html">← Studier</a><span class="stk-cd">Progresjonen lagres i denne nettleseren</span></header>
+<body><header class="stk-top"><button class="stk-menu" id="menuBtn" aria-label="Meny">☰</button><a class="stk-brand" href="index.html"><span class="stk-code">MAT1125</span><span class="stk-sub">Videregående lineær algebra · høst 2026</span></a><a class="stk-home" href="studier.html">← Studier</a><span class="stk-cd">Progresjonen lagres i denne nettleseren</span></header>
 
 <style>
 .tabs{background:#ffffff;display:flex;gap:4px;padding:8px max(5vw,16px) 0;overflow-x:auto}
@@ -3179,4 +3180,4 @@ try {
  }
 })();
 }
-</script></body></html>
+</script><script>(function(){var b=document.getElementById("menuBtn");try{if(localStorage.getItem("navc")==="1")document.body.classList.add("navc");}catch(e){}b.addEventListener("click",function(){var c=document.body.classList.toggle("navc");try{localStorage.setItem("navc",c?"1":"0");}catch(e){}});})();</script></body></html>

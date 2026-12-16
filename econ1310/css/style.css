@@ -177,3 +177,6 @@ input[type=search]{min-width:min(100%,260px)}
 .tag[hidden]{display:none}
 .check.task input{width:18px;height:18px;margin-top:3px}
 .check.task .t{font-size:.94rem}
+
+/* sammenleggbar sidemeny */
+@media (min-width:901px){.menu-btn{display:block}body.navc .sidebar{display:none}}

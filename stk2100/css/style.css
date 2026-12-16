@@ -177,3 +177,6 @@ h1 .star{font-size:1.5rem}
 
 .home-link{font-size:.85rem;color:var(--muted);text-decoration:none;margin-left:8px;white-space:nowrap}.home-link:hover{color:var(--accent)}
 @media (max-width:560px){.home-link{display:none}}
+
+/* sammenleggbar sidemeny */
+@media (min-width:901px){.menu-btn{display:block}body.navc .sidebar{display:none}}
