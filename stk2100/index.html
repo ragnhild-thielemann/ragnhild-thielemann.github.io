@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STK2100 – Studieplattform våren 2027</title>
+<meta name="claude:search" content="Personlig studieplattform for universitetsemnet STK2100 (maskinlæring og statistiske metoder). Inneholder dashboard, ukeplan fram til eksamen, tolv fagmoduler med teori, utledninger, eksempler, oppgaver og quiz, en eksamensbank og et repetisjonssystem. Rolig, akademisk design med matematikk satt med KaTeX.">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Meny">☰</button>
+  <a class="brand" href="#/dashboard"><span class="brand-code">STK2100</span><span class="brand-sub">Maskinlæring og statistiske metoder · vår 2027</span></a>
+  <a class="home-link" id="homeLink" href="../index.html" hidden>← Studielogg</a>
+  <div class="countdown" id="countdown"></div>
+</header>
+<div class="layout">
+  <nav class="sidebar" id="sidebar">
+    <a href="#/dashboard" data-nav="dashboard"><span>1</span>Dashboard</a>
+    <a href="#/plan" data-nav="plan"><span>2</span>Studieplan</a>
+    <a href="#/moduler" data-nav="moduler"><span>3</span>Pensum og moduler</a>
+    <a href="#/matte" data-nav="matte"><span>4</span>Matematisk fundament</a>
+    <a href="#/oppgaver" data-nav="oppgaver"><span>5</span>Oppgaver</a>
+    <a href="#/eksamen" data-nav="eksamen"><span>6</span>Tidligere eksamener</a>
+    <a href="#/repetisjon" data-nav="repetisjon"><span>7</span>Repetisjon</a>
+    <a href="#/progresjon" data-nav="progresjon"><span>8</span>Progresjon</a>
+    <a href="#/bibliotek" data-nav="bibliotek"><span>9</span>Forelesninger og bøker</a>
+    <a href="#/notater" data-nav="notater"><span>★</span>Notater og stjerner</a>
+    <div class="nav-sep"></div>
+    <a href="#/kilder" data-nav="kilder"><span>ⓘ</span>Kilder og kartlegging</a>
+    <div class="nav-foot">Fremdrift lagres lokalt i nettleseren (localStorage).</div>
+  </nav>
+  <main id="app" class="content" tabindex="-1"></main>
+</div>
+<button id="pageStar" class="star page-star" data-id="" aria-label="Stjernemerk denne siden">☆</button>
+<button id="noteBtn" class="note-btn" aria-label="Notater for denne siden">✎ Notater</button>
+<div id="selBar" class="selbar" hidden><button data-q="more">Forklar mer</button><button data-q="ask">Spør Claude</button></div>
+<aside id="askPanel" class="ask-panel" hidden aria-label="Spør Claude">
+  <div class="row"><b>Spør Claude</b><span class="spacer"></span><button id="askNew" class="btn sm">Ny samtale</button><button id="askClose" class="btn sm">Lukk</button></div>
+  <details class="ask-ctx"><summary id="askCtx"></summary><div id="askCtxText" class="small muted"></div></details>
+  <div id="askMsgs" class="ask-msgs"></div>
+  <div id="askQuick" class="chip-row" style="margin:6px 0">
+    <button class="btn sm" data-p="Forklar dette mer utfyllende. Bygg opp forståelsen gradvis, forklar intuisjonen i ord, vis alle mellomregninger, og gi et lite gjennomregnet eksempel.">Forklar mer utfyllende</button>
+    <button class="btn sm" data-p="Forklar dette enklere, som til en som ser det for første gang, med en hverdagslig analogi.">Forklar enklere</button>
+    <button class="btn sm" data-p="Gi meg et nytt gjennomregnet talleksempel på dette, med alle mellomregninger.">Nytt eksempel</button>
+    <button class="btn sm" data-p="Gi meg et hint for å komme videre, uten å avsløre hele løsningen.">Gi et hint</button>
+    <button class="btn sm" data-p="Lag én ny øvingsoppgave i eksamensstil om dette. Ikke vis løsningen før jeg ber om den.">Lag en øvingsoppgave</button>
+  </div>
+  <form id="askForm"><textarea id="askInput" rows="2" placeholder="Skriv et spørsmål … (Enter sender, Shift+Enter gir ny linje)"></textarea><div class="row"><button class="btn primary sm" type="submit">Send</button><button id="askStop" class="btn sm" type="button" hidden>Stopp</button><span class="small faint">Svarene kan inneholde feil – sjekk mot læreboka.</span></div></form>
+  <div id="askNoCap" class="callout warn small" hidden>Direkte chat med Claude fungerer bare når plattformen åpnes på claude.ai. Her kan du kopiere spørsmålet med kontekst og lime det inn i en ny samtale på <a href="https://claude.ai/new" target="_blank" rel="noopener">claude.ai</a>.<br><button id="askNoCapBtn" class="btn sm" type="button" style="margin-top:6px">Kopier spørsmål med kontekst</button></div>
+  <div id="askCopyBox" hidden><textarea id="askCopyText" rows="4" readonly></textarea><div id="askCopyMsg" class="small"></div></div>
+</aside>
+<aside id="notePanel" class="note-panel" hidden>
+  <div class="row"><b>Notater</b><span class="spacer"></span><a class="small" href="#/notater">Alle notater</a><button id="noteClose" class="btn sm" aria-label="Lukk">Lukk</button></div>
+  <div id="noteTitle" class="small muted" style="margin:4px 0 8px"></div>
+  <textarea id="noteText" placeholder="Skriv notater til denne siden. Lagres automatisk."></textarea>
+  <div id="noteSaved" class="small faint"></div>
+</aside>
+
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/katex/contrib/auto-render.min.js"></script>
+<script>window.STK = { modules: [], math: [], mathEx: [], deep: {}, exams: [], plan: null, meta: null };</script>
+<script src="data/meta.js"></script>
+<script src="data/modules/m01.js"></script>
+<script src="data/modules/m02.js"></script>
+<script src="data/modules/m03.js"></script>
+<script src="data/modules/m04.js"></script>
+<script src="data/modules/m05.js"></script>
+<script src="data/modules/m06.js"></script>
+<script src="data/modules/m07.js"></script>
+<script src="data/modules/m08.js"></script>
+<script src="data/modules/m09.js"></script>
+<script src="data/modules/m10.js"></script>
+<script src="data/modules/m11.js"></script>
+<script src="data/modules/m12.js"></script>
+<script src="data/math.js"></script>
+<script src="data/mathex.js"></script>
+<script src="data/deep/m01.js"></script>
+<script src="data/deep/m02.js"></script>
+<script src="data/deep/m03.js"></script>
+<script src="data/deep/m04.js"></script>
+<script src="data/exams.js"></script>
+<script src="data/plan.js"></script>
+<script src="data/sources.js"></script>
+<script src="js/app.js"></script>
+<script src="js/claude.js"></script>
+<script>if (/github\.io$/.test(location.hostname)) document.getElementById('homeLink').hidden = false;</script>
+</body>
+</html>
