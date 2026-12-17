@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="nb"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prosjekter · Studielogg</title>
+<meta name="description" content="Studielogg fra bachelorprogrammet Matematikk: finans, forsikring og økonomi ved Universitetet i Oslo.">
+<link rel="stylesheet" href="assets/style.css?v=9">
+<style>
+.hbar{display:grid;grid-template-columns:150px 1fr 64px;gap:10px;align-items:center;margin:5px 0;font-size:.92rem}
+.hbar .track{height:14px;background:var(--line);border-radius:99px;overflow:hidden}
+.hbar .track i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.hbar .track i.gov{background:var(--uio)}
+.hbar .v{text-align:right;font-variant-numeric:tabular-nums}
+.heat td{text-align:center;font-variant-numeric:tabular-nums;font-size:.85rem;padding:5px 4px}
+.heat th{font-size:.8rem;padding:5px 4px;text-align:center}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.tblwrap{overflow-x:auto}
+@media (max-width:560px){.hbar{grid-template-columns:96px 1fr 52px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Meny">☰</button>
+  <a class="brand" href="index.html"><span class="brand-code">Studielogg</span><span class="brand-sub">Matematikk og økonomi · Universitetet i Oslo</span></a>
+  <div class="countdown" id="countdown"></div>
+</header>
+<div class="layout">
+  <nav class="sidebar" id="sidebar"><a href="index.html" class=""><span>1</span>Forside</a><a href="studier.html" class=""><span>2</span>Studier</a><a href="prosjekter.html" class="active"><span>3</span>Prosjekter</a><a href="stortinget/" class="sub ">Statsbudsjettet 2027</a><a href="stortinget/analyse.html" class="sub ">Taler og stemmer</a><div class="grp">Øvingssider</div><a href="mat1125.html" class="sub ">MAT1125</a><a href="stk2100/" class="sub ">STK2100</a><a href="econ1310/" class="sub ">ECON1310</a><div class="nav-sep"></div><a href="index.html#om" class=""><span>ⓘ</span>Om siden</a><div class="nav-foot">Fremdrift på øvingssidene lagres lokalt i nettleseren (localStorage).</div></nav>
+  <main class="content" id="app">
+<h1>Prosjekter</h1>
+<p class="lead">Prosjekter utenom emnene: dataanalyse, modellering og nettsider bygget på åpne data.</p>
+
+<h2>Stortinget og statsbudsjettet 2027</h2>
+<div class="grid g2">
+  <a class="card mod-card" href="stortinget/"><span class="mod-num">NETTSIDE · DESEMBER 2026</span><b>Hvordan Stortinget stemte over statsbudsjettet</b><span class="small muted">Salkart for hver votering, tidslinje for forhandlingene, valgløfter fra partiprogrammene holdt opp mot stemmene, og anmodningsvedtak under flertalls- og mindretallsregjeringer.</span><span class="pill-status st-3" style="align-self:flex-start">Åpne siden</span></a>
+  <a class="card mod-card" href="stortinget/analyse.html"><span class="mod-num">ANALYSE · PYTHON OG PANDAS</span><b>Taler og stemmer i Stortinget</b><span class="small muted">Kobler 14 000 innlegg i stortingsreferatene til 367 000 individuelle stemmer i 2025–26 og 2026–27: partisamhold, avvik, fravær, regjeringsnederlag og retorikk.</span><span class="pill-status st-3" style="align-self:flex-start">Les analysen</span></a>
+</div>
+
+<h2>Andre prosjekter</h2>
+<div class="grid g3">
+  <a class="card mod-card" href="https://github.com/ragnhild-thielemann/Markowitz_Portifolio_Optimization"><span class="mod-num">FINANS</span><b>Markowitz-porteføljeoptimering</b><span class="small muted">Henter prisdata, beregner forventet avkastning og kovarians, og finner minimum-varians- og maksimal-Sharpe-porteføljer, med effektiv rand og dashboard.</span></a>
+  <a class="card mod-card" href="https://github.com/ragnhild-thielemann/Klimamodeller"><span class="mod-num">KLIMA</span><b>Energibalansemodeller for jordens klima</b><span class="small muted">Utledning og simulering av enkle energibalansemodeller basert på Stefan–Boltzmanns lov, med eksperimenter der albedoen varieres.</span></a>
+  <a class="card mod-card" href="https://github.com/ragnhild-thielemann/Prosjekter_host2026"><span class="mod-num">DATA</span><b>Analyser høsten 2026</b><span class="small muted">Strømpriser, dødelighet hos fisk i merder, utviklingen i kronekursen og verdens CO₂-utslipp.</span></a>
+</div>
+
+  </main>
+</div>
+<script>
+(function(){ var b = document.getElementById('menuBtn'), sb = document.getElementById('sidebar'); try { if (localStorage.getItem('navc') === '1' && innerWidth > 900) document.body.classList.add('navc'); } catch (e) {} b.addEventListener('click', function(){ if (innerWidth > 900) { var c = document.body.classList.toggle('navc'); try { localStorage.setItem('navc', c ? '1' : '0'); } catch (e) {} } else sb.classList.toggle('open'); }); })();
+(function(){
+  var exams = [['MAT1125', new Date(2026, 11, 18)], ['STK2100', new Date(2027, 4, 26)]], now = new Date(), next = null;
+  exams.forEach(function(e){ if (e[1] >= new Date(now.getFullYear(), now.getMonth(), now.getDate()) && (!next || e[1] < next[1])) next = e; });
+  if (next) { var d = Math.round((next[1] - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5); document.getElementById('countdown').innerHTML = 'Neste eksamen: ' + next[0] + ' · <b>' + (d === 0 ? 'i dag' : d + (d === 1 ? ' dag' : ' dager')) + '</b>'; }
+})();
+</script>
+</body></html>

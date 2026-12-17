@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Budsjettet for 2027</title>
+<meta name="claude:search" content="En side om hvordan Stortinget stemte over statsbudsjettet for 2027, bygget på Stortingets åpne data-API. Viser et salkart over hver votering, tidslinjen for forhandlingene, partienes valgløfter holdt opp mot vedtakene, og hvordan antallet anmodningsvedtak har vokst under mindretallsregjeringer. Ligner en avisgrafikk om en budsjettavstemning.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p style="margin:0 0 10px;font-size:.85rem;opacity:.8"><a href="../prosjekter.html" style="color:inherit">← Prosjekter</a> · <a href="analyse.html" style="color:inherit">Analyse: taler og stemmer</a></p>
+<h1>Budsjettet for 2027 gikk gjennom med 52 mot 49 stemmer</h1>
+<p class="lede">Ap ble enige med SV, Sp og Rødt den 25. november, men de fire hadde ikke flertall alene. MDG sa nei, og ble med først etter en natt med forhandlinger på statsministerens kontor den 7. desember. Her er hvordan Stortinget stemte, rett fra Stortingets åpne data.</p>
+<div class="figs">
+<div><b>52–49</b><span>rammevedtakene vedtatt</span></div>
+<div><b>5 partier</b><span>stemte for: Ap, SV, Sp, R, MDG</span></div>
+<div><b>16</b><span>voteringer om finansinnstillingen</span></div>
+<div><b>58</b><span>anmodningsvedtak i forliket</span></div>
+</div>
+<div class="hall">
+<div>
+<div class="fig" id="hallfig"><svg id="hall" role="img" aria-label="Salkart for valgt votering"></svg></div>
+<div class="res" aria-live="polite"><div class="t" id="rtema"></div><div class="n" id="rnum"></div></div>
+<div class="legend"><span><i style="background:var(--ink)"></i>Partifarge fylt: for</span><span><i style="border:2px solid var(--mut)"></i>Ring: mot</span><span><i style="background:var(--empty)"></i>Grå: ikke til stede</span></div>
+</div>
+<div>
+<h3>Velg votering</h3>
+<p class="note">Stortinget voterte 7. desember 2026 over alternative forslag først, og flertallets innstilling til slutt.</p>
+<ul class="vlist" id="vlist"></ul>
+</div>
+</div>
+</div></header>
+
+<section class="band"><div class="wrap">
+<h2>Forhandlingene tok en måned, og ble ferdige samme dag som avstemningen</h2>
+<p>Regjeringen la fram budsjettet i oktober. Ap forhandlet deretter med fire partier samtidig, og fristen glapp flere ganger.</p>
+<div class="tl">
+<div><time>7. okt.</time><p>Regjeringen legger fram forslaget: 608,4 mrd. kr fra oljefondet.</p></div>
+<div><time>6. nov.</time><p>Ap starter forhandlinger med Sp, SV, Rødt og MDG.</p></div>
+<div><time>20. nov.</time><p>Første frist. Sp stiller ultimatum om billigere drivstoff.</p></div>
+<div><time>23. nov.</time><p>Møtet varer i 20 minutter. MDG sier de er lenger unna enn noen gang.</p></div>
+<div class="hot"><time>25. nov.</time><p>Ap, SV, Sp og Rødt blir enige. MDG avviser Aps siste tilbud.</p></div>
+<div class="hot"><time>7. des.</time><p>MDG blir med etter en natt på Statsministerens kontor. Vedtatt samme kveld.</p></div>
+</div>
+</div></section>
+
+<section class="band" style="background:var(--pan)"><div class="wrap">
+<h2>Krav underveis, og hva partiene fikk</h2>
+<p>Hva partiene sa offentlig under forhandlingene, sett opp mot sluttavtalen og vedtakene. «Ikke bekreftet» betyr at kildene ikke viser at kravet ble innfridd, ikke at det sikkert falt.</p>
+<div class="parts" id="parts"></div>
+<p class="note" style="margin-top:14px">Fra API-et: Rammevedtaket (forslag nr. 84) ble fremmet av Ap, SV, Sp og Rødt. MDG står ikke som forslagsstiller, men stemte for. MDG står derimot bak forslag 76–83, som er klimadelen av tillegget.</p>
+</div></section>
+
+<section class="band" id="loefter"><div class="wrap">
+<h2>Sp fikk mest igjen for valgløftene sine. Kravet om å stanse oljeletingen falt</h2>
+<p>26 løfter fra partienes programmer for 2025–2029, holdt opp mot hva Stortinget faktisk vedtok i budsjettet for 2027. For budsjettpartiene viser utfallet hva de fikk med i forliket. For opposisjonen viser det hvordan deres egne forslag gikk i salen.</p>
+<div class="lgrid">
+<div>
+<h3>Utfall per parti</h3>
+<div class="lbars" id="lbars"></div>
+<div class="legend lkey" id="lkey"></div>
+</div>
+<div>
+<h3>Partienes egne budsjetter</h3>
+<p class="note">Rammeforslagene i salen, i milliarder kroner. Streken markerer det vedtatte budsjettet. Utenriks dekker mer enn bistand.</p>
+<div class="dots" id="dots"></div>
+</div>
+</div>
+<div class="tools" role="group" aria-label="Filtrer løfter">
+<select id="lparti" aria-label="Velg parti"><option value="">Alle partier</option></select>
+<select id="lstatus" aria-label="Velg utfall"><option value="">Alle utfall</option></select>
+</div>
+<p class="note" id="lcnt"></p>
+<div class="scroll"><table class="lt stack" id="ltab"></table></div>
+<p class="note">Sidetallene viser til PDF-sidene i partienes egne programmer. Løftene er gjengitt med egne ord. Rødts løfter er lest gjennom utdrag på overstortinget.no fordi roedt.no avviste nedlasting, og Høyres nettversjon har ikke sidetall.</p>
+</div></section>
+
+<section class="band" style="background:var(--pan)"><div class="wrap">
+<h2>Blokkene holdt, men de borgerlige stemte ulikt om FrPs forslag</h2>
+<p>Hver rad er én votering. Høyre stemte for FrPs forslag i fire av ni voteringer, og Venstre i tre. FrP støttet ett av Venstres forslag. Ingen andre partier stemte for KrFs, SVs eller Høyres egne forslag.</p>
+<div class="scroll"><table class="mx" id="mx"></table></div>
+<p class="note">Tall i ruten: antall representanter fra partiet. Siste votering (romertall II og LXI) ble vedtatt enstemmig uten registrert stemmetall.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Dette ba Stortinget regjeringen om å gjøre</h2>
+<p>Alle forslagene i den vedtatte voteringen. Mange er løfter flertallet har gitt hverandre, og som regjeringen skal følge opp i revidert budsjett våren 2027 eller i budsjettet for 2028.</p>
+<div class="tools">
+<input type="search" id="q" placeholder="Søk, for eksempel tannhelse, månedskort, iskant" aria-label="Søk i vedtakene">
+<select id="vsel" aria-label="Velg votering"></select>
+</div>
+<p class="note" id="cnt"></p>
+<ul class="items" id="items"></ul>
+</div></section>
+
+<section class="band" id="anmodning" style="background:var(--pan)"><div class="wrap">
+<h2>Under mindretallsregjeringer sender Stortinget langt flere bestillinger til regjeringen</h2>
+<p>Et anmodningsvedtak er et vedtak der Stortinget ber regjeringen gjøre noe. Når regjeringen ikke har flertall alene, kan partiene utenfor regjeringen samle flertall og bestille politikk direkte. Det kalles ofte «stortingsregjereri».</p>
+<ol class="flow" aria-label="Slik virker et anmodningsvedtak">
+<li><b>Forslag</b><span>Et parti eller en komité foreslår: «Stortinget ber regjeringen …»</span></li>
+<li><b>Vedtak</b><span>Et flertall i salen stemmer for. Regjeringspartiene trengs ikke hvis de er i mindretall.</span></li>
+<li><b>Oppfølging</b><span>Regjeringen skal følge opp vedtaket, for eksempel med et lovforslag, en utredning eller penger.</span></li>
+<li><b>Rapport</b><span>Regjeringen rapporterer i budsjettet (Prop. 1 S) og i en årlig melding (Meld. St. 4). Kontrollkomiteen vurderer om saken kan avsluttes.</span></li>
+</ol>
+<div class="afigs" id="afigs"></div>
+<div class="fig afig" id="afig"><svg id="achart" role="img" aria-label="Antall anmodningsvedtak per sesjon fra 2009 til 2025, farget etter om regjeringen hadde flertall"></svg></div>
+<div class="legend akey"><span><i style="background:var(--maj)"></i>Flertallsregjering</span><span><i style="background:var(--acc)"></i>Mindretallsregjering</span></div>
+<div class="acase">
+<div>
+<h3>Budsjettet for 2027 er et eksempel</h3>
+<p>Ap sitter alene i regjering med 53 av 169 seter. Forliket inneholder 58 anmodningsvedtak (romertall III–LX) og 8 forslag fra budsjettpartiene (nr. 76–83). Disse er bestillinger fra partier som ikke sitter i regjeringen. Uten SV, Sp, Rødt og MDG hadde de ikke fått flertall.</p>
+</div>
+<div class="seatbar" id="seatbar" aria-label="Seter bak budsjettforliket"></div>
+</div>
+<p class="note">Tall: tabell 1.1 i Meld. St. 15 (2020–2021) og Meld. St. 4 (2023–2024, 2024–2025, 2025–2026). «Vedtak» er antall vedtak. Noen vedtak har flere underpunkter, som vises i verktøytipset. 2019–20 står som 230 i Meld. St. 15 og 231 i de senere meldingene. Tallene for 2025–26 kommer i Meld. St. 4 (2026–2027). Hvilke partier som satt i regjering, er lagt inn for hånd. I 2018–19 fikk regjeringen flertall først da KrF gikk inn i januar 2019. Kildene sier ikke hvor mange av vedtakene som ble fremmet av opposisjonen.</p>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<h2>Kilder og metode</h2>
+<p>Voteringer, partifordeling og forslagstekster er hentet fra Stortingets åpne data (data.stortinget.no), sak 200449: Finansinnstillingen 2027. Datoene for forhandlingene og partienes krav er fra nyhetsartikler, og bør dobbeltsjekkes før bruk.</p>
+<ul class="note">
+<li><a href="https://data.stortinget.no/eksport/voteringer?sakid=200449">data.stortinget.no: voteringer i sak 200449</a></li>
+<li><a href="https://www.vg.no/nyheter/i/7P0Jr9/siste-frist-i-dag-dette-er-stridstemaene-i-budsjettforhandlingene">VG, 20.11.2026: stridstemaene i forhandlingene</a></li>
+<li><a href="https://www.tv2.no/nyheter/harde-budsjettforhandlinger-vi-er-lenger-unna-enn-noen-gang/19459873/">TV 2, 23.11.2026: harde budsjettforhandlinger</a></li>
+<li><a href="https://www.nettavisen.no/nyheter/statsbudsjettet-2027-mdg-avviser-aps-tilbud-rodt-mener-bare-smating-gjenstar/s/80-95-279359">Nettavisen, 25.11.2026: MDG avviser Aps tilbud</a></li>
+<li><a href="https://www.tv2.no/nyheter/enighet-om-statsbudsjettet-2027/19509510/">TV 2, 07.12.2026: enighet om statsbudsjettet</a></li>
+<li><a href="https://www.arbeiderpartiet.no/aktuelt/enighet-om-budsjett/">Arbeiderpartiet: enighet om budsjett</a></li>
+<li><a href="https://www.overstortinget.no/partier/programmer">Partiprogrammene 2025–2029, samlet på overstortinget.no</a>. Lenkene i tabellen over går til partienes egne dokumenter.</li>
+<li><a href="https://www.regjeringen.no/no/dokumenter/meld.-st.-4-20252026/id3123751/?ch=1">Meld. St. 4 (2025–2026): anmodnings- og utredningsvedtak</a></li>
+<li><a href="https://www.regjeringen.no/no/dokumenter/meld.-st.-15-20202021/id2833773/?ch=1">Meld. St. 15 (2020–2021): anmodnings- og utredningsvedtak</a></li>
+</ul>
+<p class="note">Valgløftene er lagt inn for hånd fra programmene, og utfallene er vurdert mot vedtakene. Se data/loefter.js i prosjektet for alle koblinger.</p>
+</div></footer>
+
+<script src="data/voteringer.js"></script>
+<script src="data/loefter.js"></script>
+<script src="data/anmodningsvedtak.js"></script>
+<script src="js/app.js"></script>
+<script src="js/loefter.js"></script>
+<script src="js/anmodning.js"></script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="nb"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taler og stemmer i Stortinget · Studielogg</title>
+<meta name="description" content="Studielogg fra bachelorprogrammet Matematikk: finans, forsikring og økonomi ved Universitetet i Oslo.">
+<link rel="stylesheet" href="../assets/style.css?v=9">
+<style>
+.hbar{display:grid;grid-template-columns:150px 1fr 64px;gap:10px;align-items:center;margin:5px 0;font-size:.92rem}
+.hbar .track{height:14px;background:var(--line);border-radius:99px;overflow:hidden}
+.hbar .track i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.hbar .track i.gov{background:var(--uio)}
+.hbar .v{text-align:right;font-variant-numeric:tabular-nums}
+.heat td{text-align:center;font-variant-numeric:tabular-nums;font-size:.85rem;padding:5px 4px}
+.heat th{font-size:.8rem;padding:5px 4px;text-align:center}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.tblwrap{overflow-x:auto}
+@media (max-width:560px){.hbar{grid-template-columns:96px 1fr 52px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Meny">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-code">Studielogg</span><span class="brand-sub">Matematikk og økonomi · Universitetet i Oslo</span></a>
+  <div class="countdown" id="countdown"></div>
+</header>
+<div class="layout">
+  <nav class="sidebar" id="sidebar"><a href="../index.html" class=""><span>1</span>Forside</a><a href="../studier.html" class=""><span>2</span>Studier</a><a href="../prosjekter.html" class=""><span>3</span>Prosjekter</a><a href="../stortinget/" class="sub ">Statsbudsjettet 2027</a><a href="../stortinget/analyse.html" class="sub active">Taler og stemmer</a><div class="grp">Øvingssider</div><a href="../mat1125.html" class="sub ">MAT1125</a><a href="../stk2100/" class="sub ">STK2100</a><a href="../econ1310/" class="sub ">ECON1310</a><div class="nav-sep"></div><a href="../index.html#om" class=""><span>ⓘ</span>Om siden</a><div class="nav-foot">Fremdrift på øvingssidene lagres lokalt i nettleseren (localStorage).</div></nav>
+  <main class="content" id="app">
+<p class="small"><a href="../prosjekter.html">← Prosjekter</a></p>
+<h1>Taler og stemmer i Stortinget</h1>
+<p class="lead">Stemmer representantene slik de taler? Analysen kobler hvert innlegg i stortingsreferatene til saken som debatteres, voteringene i saken og hvordan hver enkelt representant stemte. Den dekker sesjonen 2025–26 og 2026–27 fram til 16. desember 2026. Alt bygger på Stortingets åpne data.</p>
+
+<div class="grid g4">
+  <div class="card stat"><div class="num">2,521</div><div class="lbl">voteringer, hvorav 2,171 med stemme per person</div></div>
+  <div class="card stat"><div class="num">37 av 37</div><div class="lbl">talere med tydelig standpunkt stemte i tråd med talen (utvalg fra budsjettdebatten)</div></div>
+  <div class="card stat"><div class="num">205</div><div class="lbl">ganger ble regjeringen nedstemt i en omstridt votering</div></div>
+  <div class="card stat"><div class="num">0,986+</div><div class="lbl">partisamhold (Rice-indeks) for alle partier</div></div>
+</div>
+
+<h2>Hovedfunn</h2>
+<div class="prose">
+<p>I et parti-disiplinert storting er det nesten aldri avstand mellom det en representant sier og hvordan representanten stemmer. Når det er avstand, handler det nesten alltid om at representanten ikke var til stede, ikke om at representanten stemte motsatt. Den interessante variasjonen ligger derfor i <b>hvem som er til stede</b>, i <b>hvordan mindretallsregjeringen taper voteringer</b> og i <b>retorikken</b>: regjeringssiden bruker mer positive ord, mens opposisjonen spør og angriper.</p>
+</div>
+
+<h2>Tale mot stemme i budsjettdebatten</h2>
+<div class="grid g2">
+  <div class="card">
+    <h3>Blind koding av 60 innlegg</h3>
+    <p class="small">Jeg trakk 60 tilfeldige hovedinnlegg fra budsjettdebatten 7. desember 2026 og kodet standpunktet til budsjettvedtaket bare ut fra teksten. Navn, parti og stemme var skjult under kodingen. Hver koding har et ordrett sitat som belegg, og alle sitatene ble kontrollert mot referatet.</p>
+    <dl class="kv"><dt>Samme standpunkt som stemmen</dt><dd><b>37</b></dd><dt>Motsatt standpunkt av stemmen</dt><dd><b>0</b></dd><dt>Ikke til stede ved voteringen</dt><dd><b>19</b></dd><dt>Uten tydelig standpunkt</dt><dd><b>4</b></dd></dl>
+  </div>
+  <div class="card">
+    <h3>Fanger en ordliste tonen?</h3>
+    <p class="small">Sentiment målt med den norske ordlisten NorSentLex (UiO), sammenlignet med den manuelt kodede tonen:</p>
+    <div class="hbar"><span>Kodet positiv</span><span class="track"><i class="" style="width:69.8%"></i></span><span class="v">0,35</span></div>
+    <div class="hbar"><span>Kodet blandet</span><span class="track"><i class="" style="width:45.4%"></i></span><span class="v">0,23</span></div>
+    <div class="hbar"><span>Kodet negativ</span><span class="track"><i class="" style="width:21.6%"></i></span><span class="v">0,11</span></div>
+    <p class="small muted" style="margin-bottom:0">Ordlisten rangerer innleggene riktig, men selv negative innlegg får positiv skår. Den egner seg derfor bare til å sammenligne grupper.</p>
+  </div>
+</div>
+
+<h2>En mindretallsregjering taper voteringer</h2>
+<div class="grid g2">
+  <div class="card">
+    <h3>Gjennomslag i omstridte voteringer</h3>
+    <p class="small muted">Andel voteringer der partiets flertall stemte på det som ble vedtatt (2,150 voteringer).</p>
+    <div class="hbar"><span>Ap (regjering)</span><span class="track"><i class="gov" style="width:90.5%"></i></span><span class="v">90 %</span></div><div class="hbar"><span>Sp</span><span class="track"><i class="" style="width:76.8%"></i></span><span class="v">77 %</span></div><div class="hbar"><span>H</span><span class="track"><i class="" style="width:75.9%"></i></span><span class="v">76 %</span></div><div class="hbar"><span>KrF</span><span class="track"><i class="" style="width:65.1%"></i></span><span class="v">65 %</span></div><div class="hbar"><span>FrP</span><span class="track"><i class="" style="width:62.7%"></i></span><span class="v">63 %</span></div><div class="hbar"><span>MDG</span><span class="track"><i class="" style="width:61.8%"></i></span><span class="v">62 %</span></div><div class="hbar"><span>SV</span><span class="track"><i class="" style="width:60.4%"></i></span><span class="v">60 %</span></div><div class="hbar"><span>V</span><span class="track"><i class="" style="width:58.6%"></i></span><span class="v">59 %</span></div><div class="hbar"><span>R</span><span class="track"><i class="" style="width:58.3%"></i></span><span class="v">58 %</span></div>
+  </div>
+  <div class="card">
+    <h3>Regjeringsnederlag per måned</h3>
+    <p class="small muted">Voteringer der Ap stemte samlet og tapte. Flest var det i mars 2026: 47 av 226 omstridte voteringer.</p>
+    <div class="hbar"><span>oktober 2025</span><span class="track"><i class="gov" style="width:8.5%"></i></span><span class="v">4</span></div><div class="hbar"><span>november 2025</span><span class="track"><i class="gov" style="width:0.0%"></i></span><span class="v">0</span></div><div class="hbar"><span>desember 2025</span><span class="track"><i class="gov" style="width:6.4%"></i></span><span class="v">3</span></div><div class="hbar"><span>januar 2026</span><span class="track"><i class="gov" style="width:4.3%"></i></span><span class="v">2</span></div><div class="hbar"><span>februar 2026</span><span class="track"><i class="gov" style="width:29.8%"></i></span><span class="v">14</span></div><div class="hbar"><span>mars 2026</span><span class="track"><i class="gov" style="width:100.0%"></i></span><span class="v">47</span></div><div class="hbar"><span>april 2026</span><span class="track"><i class="gov" style="width:48.9%"></i></span><span class="v">23</span></div><div class="hbar"><span>mai 2026</span><span class="track"><i class="gov" style="width:72.3%"></i></span><span class="v">34</span></div><div class="hbar"><span>juni 2026</span><span class="track"><i class="gov" style="width:97.9%"></i></span><span class="v">46</span></div><div class="hbar"><span>oktober 2026</span><span class="track"><i class="gov" style="width:17.0%"></i></span><span class="v">8</span></div><div class="hbar"><span>november 2026</span><span class="track"><i class="gov" style="width:14.9%"></i></span><span class="v">7</span></div><div class="hbar"><span>desember 2026</span><span class="track"><i class="gov" style="width:36.2%"></i></span><span class="v">17</span></div>
+  </div>
+</div>
+
+<h2>Partiene stemmer samlet</h2>
+<div class="grid g2">
+  <div class="card tblwrap">
+    <h3>Samhold og fravær</h3>
+    <table><thead><tr><th>Parti</th><th class=num>Rice-indeks</th><th class=num>Helt samlet</th><th class=num>Fravær</th></tr></thead><tbody><tr><td>Ap</td><td class=num>0,998</td><td class=num>96,9 %</td><td class=num>39 %</td></tr><tr><td>Sp</td><td class=num>0,996</td><td class=num>99,3 %</td><td class=num>43 %</td></tr><tr><td>FrP</td><td class=num>0,995</td><td class=num>94,7 %</td><td class=num>38 %</td></tr><tr><td>SV</td><td class=num>0,994</td><td class=num>98,7 %</td><td class=num>44 %</td></tr><tr><td>H</td><td class=num>0,993</td><td class=num>95,6 %</td><td class=num>41 %</td></tr><tr><td>R</td><td class=num>0,992</td><td class=num>98,3 %</td><td class=num>44 %</td></tr><tr><td>MDG</td><td class=num>0,991</td><td class=num>98,0 %</td><td class=num>37 %</td></tr><tr><td>KrF</td><td class=num>0,988</td><td class=num>98,1 %</td><td class=num>43 %</td></tr><tr><td>V</td><td class=num>0,986</td><td class=num>98,6 %</td><td class=num>35 %</td></tr></tbody></table>
+    <p class="small muted" style="margin:0">Rice-indeks = |for − mot| / (for + mot), der 1 betyr at partiet stemte helt samlet. Fravær er andelen av partiets representanter som var registrert som ikke til stede. Fravær skyldes ofte parring mellom partiene, men parring står ikke i dataene.</p>
+  </div>
+  <div class="card tblwrap">
+    <h3>Flest avvik fra partilinjen</h3>
+    <table><thead><tr><th>Representant</th><th>Parti</th><th class=num>Avvik</th><th class=num>Stemmer</th><th class=num>Andel</th></tr></thead><tbody><tr><td>Ove Trellevik</td><td>H</td><td class=num>20</td><td class=num>1304</td><td class=num>1,5 %</td></tr><tr><td>Ingrid Liland</td><td>MDG</td><td class=num>13</td><td class=num>778</td><td class=num>1,7 %</td></tr><tr><td>Mudassar Kapur</td><td>H</td><td class=num>13</td><td class=num>1419</td><td class=num>0,9 %</td></tr><tr><td>Lise Selnes</td><td>Ap</td><td class=num>12</td><td class=num>680</td><td class=num>1,8 %</td></tr><tr><td>Mahmoud Farahmand</td><td>H</td><td class=num>12</td><td class=num>1078</td><td class=num>1,1 %</td></tr><tr><td>Bjørnar Moxnes</td><td>R</td><td class=num>11</td><td class=num>1161</td><td class=num>0,9 %</td></tr><tr><td>Helge André Njåstad</td><td>FrP</td><td class=num>11</td><td class=num>1228</td><td class=num>0,9 %</td></tr><tr><td>Frøya Skjold Sjursæther</td><td>MDG</td><td class=num>10</td><td class=num>1272</td><td class=num>0,8 %</td></tr><tr><td>Liv Gustavsen</td><td>FrP</td><td class=num>10</td><td class=num>1579</td><td class=num>0,6 %</td></tr><tr><td>Stig Even Lillestøl</td><td>FrP</td><td class=num>10</td><td class=num>1591</td><td class=num>0,6 %</td></tr></tbody></table>
+    <p class="small muted" style="margin:0">Frie voteringer er ikke med. Noen avvik kan være feiltrykk.</p>
+  </div>
+</div>
+
+<h2>Hvem stemmer likt?</h2>
+<div class="card tblwrap">
+  <p class="small muted" style="margin-top:0">Prosent av de omstridte voteringene der to partier hadde samme linje.</p>
+  <table class="heat"><tr><th></th><th>Ap</th><th>FrP</th><th>H</th><th>KrF</th><th>MDG</th><th>R</th><th>SV</th><th>Sp</th><th>V</th></tr><tr><th>Ap</th><td class="faint">–</td><td style="background:rgba(31,92,115,0.32);color:inherit">53</td><td style="background:rgba(31,92,115,0.49);color:inherit">70</td><td style="background:rgba(31,92,115,0.35);color:inherit">57</td><td style="background:rgba(31,92,115,0.40);color:inherit">61</td><td style="background:rgba(31,92,115,0.37);color:inherit">58</td><td style="background:rgba(31,92,115,0.40);color:inherit">61</td><td style="background:rgba(31,92,115,0.50);color:inherit">71</td><td style="background:rgba(31,92,115,0.34);color:inherit">56</td></tr><tr><th>FrP</th><td style="background:rgba(31,92,115,0.32);color:inherit">53</td><td class="faint">–</td><td style="background:rgba(31,92,115,0.43);color:inherit">64</td><td style="background:rgba(31,92,115,0.38);color:inherit">59</td><td style="background:rgba(31,92,115,0.10);color:inherit">32</td><td style="background:rgba(31,92,115,0.12);color:inherit">33</td><td style="background:rgba(31,92,115,0.09);color:inherit">31</td><td style="background:rgba(31,92,115,0.36);color:inherit">57</td><td style="background:rgba(31,92,115,0.27);color:inherit">49</td></tr><tr><th>H</th><td style="background:rgba(31,92,115,0.49);color:inherit">70</td><td style="background:rgba(31,92,115,0.43);color:inherit">64</td><td class="faint">–</td><td style="background:rgba(31,92,115,0.45);color:inherit">66</td><td style="background:rgba(31,92,115,0.24);color:inherit">45</td><td style="background:rgba(31,92,115,0.16);color:inherit">38</td><td style="background:rgba(31,92,115,0.18);color:inherit">40</td><td style="background:rgba(31,92,115,0.38);color:inherit">59</td><td style="background:rgba(31,92,115,0.43);color:inherit">64</td></tr><tr><th>KrF</th><td style="background:rgba(31,92,115,0.35);color:inherit">57</td><td style="background:rgba(31,92,115,0.38);color:inherit">59</td><td style="background:rgba(31,92,115,0.45);color:inherit">66</td><td class="faint">–</td><td style="background:rgba(31,92,115,0.29);color:inherit">50</td><td style="background:rgba(31,92,115,0.27);color:inherit">48</td><td style="background:rgba(31,92,115,0.27);color:inherit">48</td><td style="background:rgba(31,92,115,0.40);color:inherit">61</td><td style="background:rgba(31,92,115,0.37);color:inherit">58</td></tr><tr><th>MDG</th><td style="background:rgba(31,92,115,0.40);color:inherit">61</td><td style="background:rgba(31,92,115,0.10);color:inherit">32</td><td style="background:rgba(31,92,115,0.24);color:inherit">45</td><td style="background:rgba(31,92,115,0.29);color:inherit">50</td><td class="faint">–</td><td style="background:rgba(31,92,115,0.52);color:#fff">73</td><td style="background:rgba(31,92,115,0.56);color:#fff">76</td><td style="background:rgba(31,92,115,0.32);color:inherit">54</td><td style="background:rgba(31,92,115,0.42);color:inherit">63</td></tr><tr><th>R</th><td style="background:rgba(31,92,115,0.37);color:inherit">58</td><td style="background:rgba(31,92,115,0.12);color:inherit">33</td><td style="background:rgba(31,92,115,0.16);color:inherit">38</td><td style="background:rgba(31,92,115,0.27);color:inherit">48</td><td style="background:rgba(31,92,115,0.52);color:#fff">73</td><td class="faint">–</td><td style="background:rgba(31,92,115,0.65);color:#fff">85</td><td style="background:rgba(31,92,115,0.39);color:inherit">60</td><td style="background:rgba(31,92,115,0.29);color:inherit">50</td></tr><tr><th>SV</th><td style="background:rgba(31,92,115,0.40);color:inherit">61</td><td style="background:rgba(31,92,115,0.09);color:inherit">31</td><td style="background:rgba(31,92,115,0.18);color:inherit">40</td><td style="background:rgba(31,92,115,0.27);color:inherit">48</td><td style="background:rgba(31,92,115,0.56);color:#fff">76</td><td style="background:rgba(31,92,115,0.65);color:#fff">85</td><td class="faint">–</td><td style="background:rgba(31,92,115,0.37);color:inherit">58</td><td style="background:rgba(31,92,115,0.35);color:inherit">56</td></tr><tr><th>Sp</th><td style="background:rgba(31,92,115,0.50);color:inherit">71</td><td style="background:rgba(31,92,115,0.36);color:inherit">57</td><td style="background:rgba(31,92,115,0.38);color:inherit">59</td><td style="background:rgba(31,92,115,0.40);color:inherit">61</td><td style="background:rgba(31,92,115,0.32);color:inherit">54</td><td style="background:rgba(31,92,115,0.39);color:inherit">60</td><td style="background:rgba(31,92,115,0.37);color:inherit">58</td><td class="faint">–</td><td style="background:rgba(31,92,115,0.27);color:inherit">49</td></tr><tr><th>V</th><td style="background:rgba(31,92,115,0.34);color:inherit">56</td><td style="background:rgba(31,92,115,0.27);color:inherit">49</td><td style="background:rgba(31,92,115,0.43);color:inherit">64</td><td style="background:rgba(31,92,115,0.37);color:inherit">58</td><td style="background:rgba(31,92,115,0.42);color:inherit">63</td><td style="background:rgba(31,92,115,0.29);color:inherit">50</td><td style="background:rgba(31,92,115,0.35);color:inherit">56</td><td style="background:rgba(31,92,115,0.27);color:inherit">49</td><td class="faint">–</td></tr></table>
+</div>
+
+<h2>Retorikk</h2>
+<div class="grid g2">
+  <div class="card">
+    <h3>Ordvalg per parti</h3>
+    <p class="small muted">Ordliste-sentiment fra −1 (negativt) til 1 (positivt). Regjeringssiden er markert i rødt.</p>
+    <div class="hbar"><span>Statsrådene</span><span class="track"><i class="gov" style="width:100.0%"></i></span><span class="v">0,39</span></div><div class="hbar"><span>A</span><span class="track"><i class="gov" style="width:74.6%"></i></span><span class="v">0,29</span></div><div class="hbar"><span>H</span><span class="track"><i class="" style="width:58.6%"></i></span><span class="v">0,23</span></div><div class="hbar"><span>Sp</span><span class="track"><i class="" style="width:57.4%"></i></span><span class="v">0,22</span></div><div class="hbar"><span>KrF</span><span class="track"><i class="" style="width:56.1%"></i></span><span class="v">0,22</span></div><div class="hbar"><span>V</span><span class="track"><i class="" style="width:52.6%"></i></span><span class="v">0,20</span></div><div class="hbar"><span>SV</span><span class="track"><i class="" style="width:47.1%"></i></span><span class="v">0,18</span></div><div class="hbar"><span>MDG</span><span class="track"><i class="" style="width:41.9%"></i></span><span class="v">0,16</span></div><div class="hbar"><span>FrP</span><span class="track"><i class="" style="width:32.8%"></i></span><span class="v">0,13</span></div><div class="hbar"><span>R</span><span class="track"><i class="" style="width:28.0%"></i></span><span class="v">0,11</span></div>
+  </div>
+  <div class="card tblwrap">
+    <h3>Regjering mot opposisjon</h3>
+    <table><thead><tr><th></th><th class=num>Regjering</th><th class=num>Opposisjon</th></tr></thead><tbody>
+    <tr><td>Sentiment, hovedinnlegg</td><td class=num>0,32</td><td class=num>0,18</td></tr>
+    <tr><td>Spørsmål per replikk</td><td class=num>0,13</td><td class=num>0,86</td></tr>
+    <tr><td>Omtale av motparten per 100 ord, replikk</td><td class=num>0,87</td><td class=num>1,93</td></tr>
+    <tr><td>Løfteformuleringer per hovedinnlegg</td><td class=num>1,15</td><td class=num>0,81</td></tr>
+    </tbody></table>
+    <p class="small muted" style="margin:0">Regjeringen er statsrådene og Ap. Løfteformuleringer er setninger som «vi vil» og «vi skal».</p>
+  </div>
+</div>
+
+<h2>Metode</h2>
+<div class="prose">
+<ol>
+<li><b>Data:</b> møter, dagsordener, referater (XML), voteringer, forslag og individuelle stemmer fra <a href="https://data.stortinget.no/">data.stortinget.no</a>. Alt lagres lokalt, og kallene skjer med pauser imellom.</li>
+<li><b>Kobling:</b> taleren i referatet har samme ID som i voteringsresultatet. Saksnummeret i referatet oversettes til en sak via dagsordenen, og saken gir voteringene. Som kontroll er voteringsavsnittene i referatet koblet til API-et på klokkeslett og stemmetall. 94 % av dem ble koblet entydig.</li>
+<li><b>Stemmekoder:</b> API-et har bare for, mot og ikke til stede. «Avholdende» finnes ikke. Fravær regnes aldri som et standpunkt. Enstemmige vedtak har ingen stemmer per person, og statsråder stemmer ikke.</li>
+<li><b>Tekst:</b> ordtelling med en renset utgave av NorSentLex, nøkkelord for temaer og mønstre for løfter og retoriske markører. Ingen språkmodell er brukt.</li>
+</ol>
+<p class="small">Analysen er skrevet i Python med pandas, og koden har tester. Hele metodenotatet med begrensninger ligger i prosjektrepoet.</p>
+</div>
+
+  </main>
+</div>
+<script>
+(function(){ var b = document.getElementById('menuBtn'), sb = document.getElementById('sidebar'); try { if (localStorage.getItem('navc') === '1' && innerWidth > 900) document.body.classList.add('navc'); } catch (e) {} b.addEventListener('click', function(){ if (innerWidth > 900) { var c = document.body.classList.toggle('navc'); try { localStorage.setItem('navc', c ? '1' : '0'); } catch (e) {} } else sb.classList.toggle('open'); }); })();
+(function(){
+  var exams = [['MAT1125', new Date(2026, 11, 18)], ['STK2100', new Date(2027, 4, 26)]], now = new Date(), next = null;
+  exams.forEach(function(e){ if (e[1] >= new Date(now.getFullYear(), now.getMonth(), now.getDate()) && (!next || e[1] < next[1])) next = e; });
+  if (next) { var d = Math.round((next[1] - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5); document.getElementById('countdown').innerHTML = 'Neste eksamen: ' + next[0] + ' · <b>' + (d === 0 ? 'i dag' : d + (d === 1 ? ' dag' : ' dager')) + '</b>'; }
+})();
+</script>
+</body></html>
