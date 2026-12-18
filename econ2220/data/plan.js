@@ -1,0 +1,50 @@
+/* Studieplan fram til eksamen ti. 18.05.2027 kl. 15–18 (TP). Forelesningsdatoer V27 fra TP; temaene er antatt
+   å følge samme rekkefølge som V26 (TP for V27 viser ennå ikke temaer). */
+MIKRO.exam={date:'2027-05-18T15:00:00+02:00',label:'Eksamen ti. 18. mai 2027 kl. 15–18 (Wiseflow, 3 timer)'};
+MIKRO.lectures=[
+{n:1,date:'2027-01-21',who:'Hammersmark',t:'Info, budsjettbetingelse og preferanser',ch:'Kap. 1–3',mod:'m01'},
+{n:2,date:'2027-01-28',who:'Hammersmark',t:'Nyttefunksjoner, tilpasning, etterspørsel',ch:'Kap. 4–6.3',mod:'m02'},
+{n:3,date:'2027-02-04',who:'Hammersmark',t:'Slutsky-likningen',ch:'Kap. 6.4–6.8 + 8',mod:'m03'},
+{n:4,date:'2027-02-11',who:'Hammersmark',t:'Arbeidsmarkedet og intertemporale valg',ch:'Kap. 9–10',mod:'m04'},
+{n:5,date:'2027-02-18',who:'Hammersmark',t:'Teknologi og profittmaksimering',ch:'Kap. 19–20',mod:'m06'},
+{n:6,date:'2027-02-25',who:'Hammersmark',t:'Kostnadsminimering med to faktorer',ch:'Kap. 21–22',mod:'m07'},
+{n:7,date:'2027-03-04',who:'Hammersmark',t:'Tilbudskurver',ch:'Kap. 23–24',mod:'m08'},
+{n:8,date:'2027-03-11',who:'Hammersmark / gjest',t:'Strømmarkedet (kl. 16:15)',ch:'Forelesningsnotat',mod:'m08'},
+{n:9,date:'2027-03-18',who:'Hammersmark',t:'Nåverdier og Slutsky med initialbeholdning',ch:'Kap. 10.5–10.11 + notat',mod:'m05'},
+{n:10,date:'2027-04-01',who:'Brekke',t:'Generell likevekt: bytteboksen',ch:'Kap. 32',mod:'m09'},
+{n:11,date:'2027-04-08',who:'Brekke',t:'Generell likevekt med produksjon',ch:'Kap. 32–33',mod:'m10'},
+{n:12,date:'2027-04-15',who:'Brekke',t:'Forutsetninger og kvasilineær nytte',ch:'GL-notatet',mod:'m11'},
+{n:13,date:'2027-04-22',who:'Brekke',t:'Eksternaliteter',ch:'GL-notatet',mod:'m12'},
+{n:14,date:'2027-04-29',who:'Brekke',t:'Fellesgoder og markedsmakt',ch:'GL-notatet',mod:'m12'},
+{n:15,date:'2027-05-05',who:'Hammersmark',t:'Oppsummering og eksamenstips',ch:'',mod:''}];
+MIKRO.plan={phases:[
+{n:1,name:'Forberedelse før undervisningsstart',period:'14. des. 2026 – 17. jan. 2027',goal:'Matematikken på plass og et forsprang i konsumentteorien (modul 1–2).'},
+{n:2,name:'Konsumentteori',period:'18. jan. – 14. feb.',goal:'Modul 1–5 parallelt med forelesning 1–4. Seminar 1–3.'},
+{n:3,name:'Produsentteori og strøm',period:'15. feb. – 21. mars',goal:'Modul 6–8 og 5. Seminar 4–7. Oblig.'},
+{n:4,name:'Generell likevekt og markedssvikt',period:'22. mars – 9. mai',goal:'Modul 9–12. Seminar 8–11. Start på tidligere eksamener.'},
+{n:5,name:'Eksamensinnspurt',period:'10. – 18. mai',goal:'Hele eksamenssett på tid, repetisjon av svakeste moduler.'}],
+weeks:[
+{id:'w51',label:'Uke 51',start:'2026-12-14',phase:1,title:'Matematikk og oppstart',tasks:[['matte','Matematisk fundament: derivasjon, logaritmer, partiell derivasjon',90,['m01']],['matte','Implisitt derivasjon og Lagrange (les og gjør mx3–mx6)',120,['m02']],['les','Modul 1: Intuisjon og grundig gjennomgang',90,['m01']]]},
+{id:'w52',label:'Uke 52',start:'2026-12-21',phase:1,title:'Budsjett og preferanser',tasks:[['oppg','Modul 1: oppgaver 1–7 og kunnskapstest',90,['m01']],['modell','Lek med modellen «Optimal konsumenttilpasning»',30,['m01']]]},
+{id:'w53',label:'Uke 53',start:'2026-12-28',phase:1,title:'Tilpasning og etterspørsel',tasks:[['les','Modul 2: grundig gjennomgang og eksempler',120,['m02']],['oppg','Modul 2: oppgaver 1–4',90,['m02']]]},
+{id:'w01',label:'Uke 1',start:'2027-01-04',phase:1,title:'Etterspørsel og hjørneløsninger',tasks:[['oppg','Modul 2: oppgaver 5–7 og kunnskapstest',90,['m02']],['oppg','Oppgavebank: konsument nivå 1–2 (minst 6)',60,['m02']],['matte','Hjørneløsninger og elastisiteter',45,['m02']]]},
+{id:'w02',label:'Uke 2',start:'2027-01-11',phase:1,title:'Forsprang Slutsky',tasks:[['les','Modul 3: intuisjon og grundig gjennomgang',90,['m03']],['modell','Slutsky-modellen: tegn alle fire tilfellene selv',45,['m03']],['rep','Repeter modul 1–2 (sjekklister)',45,['m01','m02']]]},
+{id:'w03',label:'Uke 3',start:'2027-01-18',phase:2,title:'Forelesning 1',tasks:[['forel','Forelesning 1 (to. 21.01)',105,['m01']],['oppg','Modul 3: oppgaver 1–3',90,['m03']]]},
+{id:'w04',label:'Uke 4',start:'2027-01-25',phase:2,title:'Forelesning 2, seminar 1',tasks:[['forel','Forelesning 2 (to. 28.01)',105,['m02']],['seminar','Seminar 1-stil: modul 1 oppg. 1–6 og modul 2 oppg. 1–2',120,['m01','m02']],['oppg','Modul 3: oppgaver 4–6 og kunnskapstest',90,['m03']]]},
+{id:'w05',label:'Uke 5',start:'2027-02-01',phase:2,title:'Slutsky, seminar 2',tasks:[['forel','Forelesning 3 (to. 04.02)',105,['m03']],['seminar','Seminar 2-stil: modul 3 oppg. 1–4 og modul 2 oppg. 5',120,['m03']],['les','Modul 4: beholdning og arbeidstilbud',90,['m04']]]},
+{id:'w06',label:'Uke 6',start:'2027-02-08',phase:2,title:'Arbeid og tid, seminar 3',tasks:[['forel','Forelesning 4 (to. 11.02)',105,['m04','m05']],['seminar','Seminar 3-stil: modul 2 oppg. 3–4, modul 4 oppg. 1–2, modul 5 oppg. 6',150,['m04','m05']],['oppg','Modul 4: oppgaver 3–6',90,['m04']]]},
+{id:'w07',label:'Uke 7',start:'2027-02-15',phase:3,title:'Teknologi og profitt',tasks:[['forel','Forelesning 5 (to. 18.02)',105,['m06']],['les','Modul 6: grundig gjennomgang',90,['m06']],['seminar','Seminar 4-stil: modul 6 oppg. 1–3',120,['m06']]]},
+{id:'w08',label:'Uke 8',start:'2027-02-22',phase:3,title:'Kostnadsminimering',tasks:[['forel','Forelesning 6 (to. 25.02)',105,['m07']],['seminar','Seminar 5-stil: modul 7 oppg. 1, 3; modul 6 oppg. 5',120,['m06','m07']],['eksamen','Eksamen V23 oppg. 2 (bedrift)',45,['m06']]]},
+{id:'w09',label:'Uke 9',start:'2027-03-01',phase:3,title:'Tilbudskurver',tasks:[['forel','Forelesning 7 (to. 04.03)',105,['m08']],['seminar','Seminar 6-stil: modul 7 oppg. 2, modul 8 oppg. 2–4',150,['m07','m08']],['oppg','Oblig: les obligen-delen i modul 8 (oppg. 5)',60,['m08']]]},
+{id:'w10',label:'Uke 10',start:'2027-03-08',phase:3,title:'Strømmarkedet',tasks:[['forel','Forelesning 8: strømmarkedet (to. 11.03 kl. 16:15)',105,['m08']],['oppg','Modul 8: oppgaver 1, 5, 6 og kunnskapstest',120,['m08']],['eksamen','Eksamen V25 oppg. 3 (kostnad)',45,['m07']]]},
+{id:'w11',label:'Uke 11',start:'2027-03-15',phase:3,title:'Nåverdi og Slutsky med beholdning',tasks:[['forel','Forelesning 9 (to. 18.03)',105,['m05']],['seminar','Seminar 7-stil: modul 5 oppg. 2–5',120,['m05']],['eksamen','Eksamen V26 oppg. 1 og V24 utsatt oppg. 1',90,['m05']]]},
+{id:'w12',label:'Uke 12',start:'2027-03-22',phase:4,title:'Påskeuke: repetisjon',tasks:[['rep','Repeter modul 1–8 etter repetisjonslisten',180,['m01','m02','m03','m04','m05','m06','m07','m08']],['eksamen','Eksamen V25 utsatt oppg. 1 (Slutsky med beholdning)',60,['m04']]]},
+{id:'w13',label:'Uke 13',start:'2027-03-29',phase:4,title:'Bytteboksen',tasks:[['forel','Forelesning 10 (to. 01.04)',105,['m09']],['les','Modul 9: grundig gjennomgang',90,['m09']],['seminar','Seminar 8-stil: modul 9 oppg. 1',90,['m09']]]},
+{id:'w14',label:'Uke 14',start:'2027-04-05',phase:4,title:'Produksjon i likevekt',tasks:[['forel','Forelesning 11 (to. 08.04)',105,['m10']],['seminar','Seminar 9-stil: modul 9 oppg. 4, modul 10 oppg. 2',120,['m09','m10']],['eksamen','Eksamen V25 oppg. 2 og V25 utsatt oppg. 2',90,['m09','m10']]]},
+{id:'w15',label:'Uke 15',start:'2027-04-12',phase:4,title:'Kvasilineær nytte',tasks:[['forel','Forelesning 12 (to. 15.04)',105,['m11']],['les','Modul 11 + GL-notatet avsnitt 1–4',120,['m11']],['seminar','Seminar 10-stil: modul 9 oppg. 2–3',120,['m09']]]},
+{id:'w16',label:'Uke 16',start:'2027-04-19',phase:4,title:'Eksternaliteter',tasks:[['forel','Forelesning 13 (to. 22.04)',105,['m12']],['oppg','Modul 11 oppg. 1–3 (eksamen V26 oppg. 2)',90,['m11']],['oppg','Modul 12 oppg. 1–2',90,['m12']]]},
+{id:'w17',label:'Uke 17',start:'2027-04-26',phase:4,title:'Fellesgoder og markedsmakt',tasks:[['forel','Forelesning 14 (to. 29.04)',105,['m12']],['seminar','Seminar 11-stil: modul 12 oppg. 3–5',120,['m12']],['eksamen','Eksamen V23 oppg. 3 og V24 utsatt oppg. 3',90,['m09','m10']]]},
+{id:'w18',label:'Uke 18',start:'2027-05-03',phase:4,title:'Oppsummering',tasks:[['forel','Forelesning 15: oppsummering (on. 05.05)',105,[]],['eksamen','Hel eksamen på tid: V26 (3 timer)',180,[]],['rep','Gå gjennom svake moduler fra repetisjonslisten',120,[]]]},
+{id:'w19',label:'Uke 19',start:'2027-05-10',phase:5,title:'Eksamenstrening',tasks:[['eksamen','Hel eksamen på tid: V25 (3 timer)',180,[]],['eksamen','Hel eksamen på tid: V26 utsatt',180,[]],['rep','Formelsamling og eksamenstips',60,[]]]},
+{id:'w20',label:'Uke 20',start:'2027-05-17',phase:5,title:'Eksamen',tasks:[['rep','Lett repetisjon: sjekklister i alle moduler',90,[]],['eksamen','EKSAMEN tirsdag 18. mai kl. 15–18',180,[]]]}
+]};
