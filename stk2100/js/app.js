@@ -11,7 +11,7 @@
 
   /* ---------- tilstand ---------- */
   function blank() {
-    return { v: 1, modules: {}, ex: {}, exam: {}, tasks: {}, quiz: {}, notes: {}, check: {}, sessions: [], log: [], read: {}, settings: {}, pageNotes: {}, itemNotes: {}, stars: {} };
+    return { v: 1, modules: {}, ex: {}, exam: {}, tasks: {}, quiz: {}, notes: {}, check: {}, sessions: [], log: [], read: {}, settings: {}, pageNotes: {}, itemNotes: {}, stars: {}, quizCur: {} };
   }
   let st;
   try { st = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { st = blank(); }
@@ -45,10 +45,12 @@
   }
 
   /* ---------- avledet statistikk ---------- */
-  function allExercises() { const out = []; S.modules.forEach(m => (m.exercises || []).forEach(e => out.push(Object.assign({ mod: m.id }, e)))); (S.mathEx || []).forEach(e => out.push(Object.assign({ mod: 'matte' }, e))); return out; }
+  const bankFor = id => (S.bank || []).filter(e => e.mod === id);
+  function modAllEx(m) { return (m.exercises || []).map(e => Object.assign({ mod: m.id }, e)).concat(bankFor(m.id)); }
+  function allExercises() { const out = []; S.modules.forEach(m => modAllEx(m).forEach(e => out.push(e))); (S.mathEx || []).forEach(e => out.push(Object.assign({ mod: 'matte' }, e))); return out; }
   function planTasks() { const out = []; S.plan.weeks.forEach(w => w.tasks.forEach(t => out.push(Object.assign({ week: w }, t)))); return out; }
   function moduleProgress(m) {
-    const ex = m.exercises || []; const ck = m.checklist || [];
+    const ex = modAllEx(m); const ck = m.checklist || [];
     const exDone = ex.filter(e => (st.ex[e.id] || 0) >= 3).length;
     const ckDone = ck.filter((_, i) => st.check[m.id + ':' + i]).length;
     const q = st.quiz[m.id]; const qs = q ? q.best / q.n : 0;
@@ -106,13 +108,15 @@
     return `<select data-act="exstatus" data-kind="${kind}" data-id="${esc(id)}">${EX_STATES.map((l, i) => `<option value="${i}" ${i === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
   }
   function progressBar(p, ok) { return `<div class="bar ${ok ? 'ok' : ''}"><i style="width:${p}%"></i></div>`; }
+  function srcTag(e) { if (!e.src) return '<span class="tag gen">Generert oppgave</span>'; return `<span class="tag uio">${e.kind === 'uke' ? 'Ukeoppgave' : e.kind === 'ekstra' ? 'Ekstraoppgave' : 'Lærebok'} · ${esc(e.src)}</span>`; }
   function exerciseHTML(e, showMod) {
     const m = modById(e.mod);
     const modTag = e.mod === 'matte' ? `<a class="tag" href="#/matte/oppgaver">Matematisk fundament: ${esc(e.topic)}</a>` : (m ? `<a class="tag" href="#/modul/${m.id}/oppgaver">Modul ${m.num}: ${esc(m.short)}</a>` : '');
     return `<div class="exercise" id="ex-${e.id}">
       <div class="ex-head">${star('ex:' + e.id, (e.mod === 'matte' ? 'Matteoppgave: ' : 'Oppgave: ') + e.title, e.mod === 'matte' ? '#/matte/oppgaver' : '#/modul/' + e.mod + '/oppgaver')}<span class="lvl lvl${e.level}">Nivå ${e.level}</span><b>${e.title}</b>
-        <span class="tag gen">Generert oppgave</span>${showMod ? modTag : ''}
+        ${srcTag(e)}${showMod ? modTag : ''}
         <span class="spacer"></span><button class="btn sm ask" data-askctx="ex:${esc(e.id)}" title="Spør Claude om oppgaven">Spør Claude</button>${exStatusSelect('ex', e.id)}</div>
+      ${e.src ? `<div class="small faint">${e.kind === 'uke' ? `Gitt som ukeoppgave ${esc(e.week || '')} i STK2100 v26. ` : e.kind === 'ekstra' ? (e.week ? `UiOs ekstraoppgave (exer.pdf), gitt ${esc(e.week)} i v26. ` : 'UiOs ekstraoppgave (exer.pdf), ikke gitt som ukeoppgave i v26. ') : 'Lærebokoppgave som ikke var ukeoppgave i v26. '}Oppgaveteksten er omformulert på norsk; originalen står i ${/^ESL/.test(e.src) ? '<a href="https://hastie.su.domains/ElemStatLearn/" target="_blank" rel="noopener">ESL</a>' : /^ISLR/.test(e.src) ? '<a href="https://www.statlearning.com/" target="_blank" rel="noopener">ISLR</a>' : 'kilden'}. Løsningen er skrevet for plattformen${e.data ? '; tallene er regnet ut på de ekte datasettene' : ''}.${e.ext ? ` UiO-løsning: ${e.ext.map(x => `<a href="${x.url}" target="_blank" rel="noopener">${esc(x.t)}</a>`).join(', ')}.` : ''}</div>` : ''}
       <div class="prose">${e.q}</div>
       ${e.hint ? `<details><summary>Hint</summary><div class="inner prose">${e.hint}</div></details>` : ''}
       <details class="solution"><summary>Vis løsning (prøv selv først)</summary><div class="inner prose">${e.sol}</div></details>
@@ -272,15 +276,26 @@
       ${d.sections.map((x, i) => `<section id="d-${i}"><h2>${star('deep:' + m.id + ':' + i, 'Modul ' + m.num + ' grundig: ' + x.title, '#/modul/' + m.id + '/grundig/' + i)} ${i + 1}. ${esc(x.title)}</h2>${askBtns('deep:' + m.id + ':' + i)}<div class="prose">${x.html}</div></section>`).join('')}`;
   }
   function modExercises(m) {
-    const ex = (m.exercises || []).map(e => Object.assign({ mod: m.id }, e));
-    return `<div class="callout gen small">Oppgavene under er <b>generert for denne plattformen</b> og er ikke UiO-oppgaver. UiOs egne oppgaver finner du under «Oversikt» og «Tidligere eksamener».</div>
-      ${[1, 2, 3].map(l => { const xs = ex.filter(e => e.level === l); return xs.length ? `<h2>Nivå ${l}: ${['', 'Grunnleggende forståelse', 'Anvendelse og beregninger', 'Eksamenstilpasset'][l]}</h2>` + xs.map(e => exerciseHTML(e)).join('') : ''; }).join('')}`;
+    const gen = (m.exercises || []).map(e => Object.assign({ mod: m.id }, e)); const bk = bankFor(m.id);
+    const LV = ['', 'Grunnleggende forståelse', 'Anvendelse og beregninger', 'Eksamenstilpasset'];
+    const byLvl = xs => [1, 2, 3].map(l => { const ys = xs.filter(e => e.level === l); return ys.length ? `<h3>Nivå ${l}: ${LV[l]}</h3>` + ys.map(e => exerciseHTML(e)).join('') : ''; }).join('');
+    const uke = bk.filter(e => e.kind === 'uke' || e.kind === 'ekstra'), bok = bk.filter(e => e.kind === 'bok');
+    return `<div class="card small"><b>${gen.length + bk.length} oppgaver i denne modulen</b>: ${uke.length} ukeoppgaver og ekstraoppgaver fra UiO, ${bok.length} flere lærebokoppgaver og ${gen.length} genererte. · <a href="#/modul/${m.id}/oppgaver/uke">Ukeoppgaver</a> · <a href="#/modul/${m.id}/oppgaver/bok">Lærebok</a> · <a href="#/modul/${m.id}/oppgaver/gen">Genererte</a></div>
+      ${uke.length ? `<h2 id="x-uke">Ukeoppgaver og ekstraoppgaver (UiO, v26)</h2><p class="small muted">Oppgavene som ble gitt i STK2100 våren 2026, med fullstendige løsninger her slik at du kan jobbe uavhengig av undervisningen.</p>${byLvl(uke)}` : ''}
+      ${bok.length ? `<h2 id="x-bok">Flere oppgaver fra læreboka</h2><p class="small muted">Oppgaver fra de samme kapitlene i ISLR og ESL som ikke ble gitt som ukeoppgaver.</p>${byLvl(bok)}` : ''}
+      <h2 id="x-gen">Genererte oppgaver</h2><div class="callout gen small">Oppgavene under er <b>laget for denne plattformen</b> og er ikke UiO-oppgaver.</div>${byLvl(gen)}`;
   }
   function quizHTML(m) {
-    const q = st.quiz[m.id];
-    return `<p class="small muted">${m.quiz.length} spørsmål som blander begreper og regning. Klikk et svar for å se forklaringen. ${q ? `Beste resultat: <b>${q.best}/${q.n}</b> (${q.attempts} forsøk).` : ''}</p>
-      <div id="quiz" data-mod="${m.id}">${m.quiz.map((x, i) => `<div class="quiz-q" data-i="${i}"><div><b>${i + 1}.</b> ${x.q}</div>${x.opts.map((o, j) => `<button class="opt" data-act="quizopt" data-i="${i}" data-j="${j}">${o}</button>`).join('')}<div class="expl" hidden></div></div>`).join('')}</div>
-      <div class="row"><button class="btn primary" data-act="quizsave" data-id="${m.id}">Registrer resultat</button><button class="btn" data-act="quizreset">Nullstill</button><span id="quizscore" class="small"></span></div>`;
+    const q = st.quiz[m.id]; const cur = (st.quizCur || {})[m.id] || { ans: {} }; const n = m.quiz.length;
+    const done = Object.keys(cur.ans).length, ok = Object.entries(cur.ans).filter(([i, j]) => m.quiz[+i] && m.quiz[+i].a === j).length;
+    const hist = q && q.history ? q.history.slice().reverse() : [];
+    const status = cur.saved ? `<b>Lagret:</b> ${ok}/${n}. Svarene dine ligger her til du velger «Prøv på nytt».` : done ? `${ok} riktige av ${done} besvarte (${n} totalt). Svarene lagres underveis.` : '';
+    return `<p class="small muted">${n} spørsmål som blander begreper og regning. Klikk et svar for å se forklaringen. Hvert svar lagres med en gang, og resultatet registreres automatisk når alle spørsmålene er besvart. ${q ? `Beste resultat: <b>${q.best}/${q.n}</b> (${q.attempts} forsøk).` : ''}</p>
+      <div id="quiz" data-mod="${m.id}">${m.quiz.map((x, i) => { const j = cur.ans[i]; const has = j !== undefined;
+        return `<div class="quiz-q" data-i="${i}"${has ? ` data-done="1" data-ok="${j === x.a ? 1 : 0}"` : ''}><div><b>${i + 1}.</b> ${x.q}</div>${x.opts.map((o, k) => `<button class="opt${has && k === x.a ? ' right' : ''}${has && k === j && j !== x.a ? ' wrong' : ''}" data-act="quizopt" data-i="${i}" data-j="${k}">${o}</button>`).join('')}<div class="expl"${has ? '' : ' hidden'}>${has ? `<b>${j === x.a ? 'Riktig.' : 'Ikke riktig.'}</b> ${x.expl}` : ''}</div></div>`; }).join('')}</div>
+      <div class="row"><button class="btn primary" data-act="quizretry" data-id="${m.id}">Prøv på nytt</button><span id="quizscore" class="small">${status}</span></div>
+      <p class="small faint">«Prøv på nytt» lagrer først forsøket ditt (også et uferdig ett, merket som delvis) og tømmer deretter svarene.</p>
+      ${hist.length ? `<h3>Tidligere forsøk</h3><table class="tbl small"><thead><tr><th>Tidspunkt</th><th>Resultat</th><th></th></tr></thead><tbody>${hist.slice(0, 15).map(h => `<tr><td>${new Date(h.t).toLocaleString('nb-NO', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td><td><b>${h.ok}/${h.n || n}</b>${h.partial ? ` <span class="faint">(delvis: ${h.done} av ${h.n || n} besvart)</span>` : ''}</td><td>${h.ans ? `<details><summary>Feil svar</summary>${Object.entries(h.ans).filter(([i, j]) => m.quiz[+i] && m.quiz[+i].a !== j).map(([i]) => `<div>Spørsmål ${+i + 1}</div>`).join('') || '<div>Ingen</div>'}</details>` : ''}</td></tr>`).join('')}</tbody></table>` : ''}`;
   }
 
   /* ---------- 4. Matematisk fundament ---------- */
@@ -300,17 +315,18 @@
 
   /* ---------- 5. Oppgaver ---------- */
   function oppgaver() {
-    const f = window.__exFilter || { mod: '', lvl: '', st: '' };
-    let ex = allExercises();
+    const f = window.__exFilter || { mod: '', lvl: '', st: '', src: '' };
+    let ex = allExercises(); if (f.src) ex = ex.filter(e => f.src === 'gen' ? !e.src : f.src === 'uke' ? (e.kind === 'uke' || e.kind === 'ekstra') : e.kind === 'bok');
     if (f.mod) ex = ex.filter(e => e.mod === f.mod); if (f.lvl) ex = ex.filter(e => String(e.level) === f.lvl); if (f.st !== '') ex = ex.filter(e => String(st.ex[e.id] || 0) === f.st);
     const all = allExercises();
     const counts = EX_STATES.map((_, i) => all.filter(e => (st.ex[e.id] || 0) === i).length);
     return `<h1>Oppgaver</h1>
-    <p class="lead">Alle genererte øvingsoppgaver samlet. Løsningen er skjult til du åpner den. Marker status underveis – det styrer fremdriften og repetisjonsforslagene.</p>
-    <div class="callout gen small">Dette er egne oppgaver laget for plattformen, ikke UiO-oppgaver. UiOs ukeoppgaver ligger i hver modul, og eksamensoppgavene under <a href="#/eksamen">Tidligere eksamener</a>.</div>
+    <p class="lead">Alle øvingsoppgaver samlet: UiOs ukeoppgaver og ekstraoppgaver, flere oppgaver fra læreboka og oppgaver laget for plattformen. Løsningen er skjult til du åpner den. Marker status underveis – det styrer fremdriften og repetisjonsforslagene.</p>
+    <div class="callout small">Hver oppgave er merket med hvor den kommer fra: <span class="tag uio">Ukeoppgave</span> / <span class="tag uio">Ekstraoppgave</span> (gitt i STK2100 v26), <span class="tag uio">Lærebok</span> (ISLR/ESL, ikke gitt som ukeoppgave) og <span class="tag gen">Generert oppgave</span>. Eksamensoppgavene ligger under <a href="#/eksamen">Tidligere eksamener</a>.</div>
     <div class="row small">${EX_STATES.map((l, i) => `<span class="pill-status st-${i}">${l}: ${counts[i]}</span>`).join('')}</div>
     <div class="row" style="margin:14px 0">
       <select data-act="exf" data-k="mod"><option value="">Alle moduler</option><option value="matte" ${f.mod === 'matte' ? 'selected' : ''}>Matematisk fundament</option>${S.modules.map(m => `<option value="${m.id}" ${f.mod === m.id ? 'selected' : ''}>${m.num}. ${esc(m.short)}</option>`).join('')}</select>
+      <select data-act="exf" data-k="src"><option value="">Alle kilder</option><option value="uke" ${f.src === 'uke' ? 'selected' : ''}>Uke- og ekstraoppgaver (UiO)</option><option value="bok" ${f.src === 'bok' ? 'selected' : ''}>Lærebok</option><option value="gen" ${f.src === 'gen' ? 'selected' : ''}>Genererte</option></select>
       <select data-act="exf" data-k="lvl"><option value="">Alle nivåer</option>${[1, 2, 3].map(l => `<option ${f.lvl === String(l) ? 'selected' : ''} value="${l}">Nivå ${l}</option>`).join('')}</select>
       <select data-act="exf" data-k="st"><option value="">Alle statuser</option>${EX_STATES.map((l, i) => `<option value="${i}" ${f.st === String(i) ? 'selected' : ''}>${l}</option>`).join('')}</select>
       <span class="small faint">${ex.length} oppgaver</span>
@@ -535,8 +551,7 @@ Windows:     powershell -ExecutionPolicy Bypass -File .\\last-ned-kilder.ps1</pr
       else if (a === 'modstatus') { const m = mod(id); m.status = +b.dataset.v; m.last = new Date().toISOString(); log(`Modul ${modById(id).num} satt til «${MOD_STATES[m.status]}»`); save(); rerender(); }
       else if (a === 'session') { const inp = document.getElementById('sessMin'); const min = inp ? inp.value : '60'; st.sessions.push({ t: new Date().toISOString(), mod: id, min: parseInt(min, 10) || null }); touch(id); log(`Læringsøkt registrert: modul ${modById(id).num} (${parseInt(min, 10) || '?'} min)`); save(); rerender(); }
       else if (a === 'quizopt') { quizAnswer(b); }
-      else if (a === 'quizreset') { rerender(); }
-      else if (a === 'quizsave') { quizSave(id); }
+      else if (a === 'quizretry') { quizRetry(id); }
       else if (a === 'review') { const m = mod(id); if (b.dataset.v === 'good') m.level = Math.min(m.level + 1, INTERVALS.length - 1); else m.level = 0; m.last = new Date().toISOString(); m.reviews.push({ t: m.last, v: b.dataset.v }); log(`Repetert modul ${modById(id).num}: ${b.dataset.v === 'good' ? 'gikk bra' : 'var vanskelig'}`); save(); rerender(); }
       else if (a === 'examsort') { window.__examFilter = Object.assign(window.__examFilter || { topic: '' }, { sort: b.dataset.v }); rerender(); }
       else if (a === 'export') { const box = document.getElementById('exportBox'); if (box) { box.hidden = false; box.querySelector('textarea').value = JSON.stringify(st); } try { const blob = new Blob([JSON.stringify(st, null, 1)], { type: 'application/json' }); const u = URL.createObjectURL(blob); const l = document.createElement('a'); l.href = u; l.download = 'stk2100-fremdrift-' + new Date().toISOString().slice(0, 10) + '.json'; l.click(); URL.revokeObjectURL(u); } catch (err) { } }
@@ -563,6 +578,7 @@ Windows:     powershell -ExecutionPolicy Bypass -File .\\last-ned-kilder.ps1</pr
   }
   function bind(root, name, arg, arg2, arg3) {
     if (name === 'matte' && arg === 'oppgaver' && arg2) { const el = document.getElementById('m-' + arg2); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 30); return; }
+    if (name === 'modul' && arg2 === 'oppgaver' && arg3) { const el = document.getElementById('x-' + arg3); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 30); return; }
     if (name === 'modul' && arg2 === 'grundig' && arg3 !== undefined) { const el = document.getElementById('d-' + arg3); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 30); return; }
     if (name === 'matte' && arg && arg !== 'oppgaver') { const el = document.getElementById('m-' + arg); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 30); }
     if (name === 'plan' && arg) { const el = document.getElementById('w-' + arg); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 30); }
@@ -572,21 +588,30 @@ Windows:     powershell -ExecutionPolicy Bypass -File .\\last-ned-kilder.ps1</pr
     const boxes = w.querySelectorAll('input[data-act=task]'); const d = [...boxes].filter(x => x.checked).length;
     const sp = w.querySelector('summary .small.faint'); if (sp) sp.textContent = sp.textContent.replace(/\d+\/\d+$/, d + '/' + boxes.length);
   }
+  function quizRecord(id, partial) {
+    const m = modById(id); const n = m.quiz.length; const cur = st.quizCur[id]; if (!cur || cur.saved) return;
+    const done = Object.keys(cur.ans).length; if (!done) return;
+    const ok = Object.entries(cur.ans).filter(([i, j]) => m.quiz[+i] && m.quiz[+i].a === j).length;
+    const q = st.quiz[id] || { best: 0, n, attempts: 0, history: [] }; q.n = n; q.history = q.history || [];
+    q.attempts++; if (!partial) q.best = Math.max(q.best, ok);
+    q.history.push({ t: new Date().toISOString(), ok, n, done, partial: !!partial, ans: Object.assign({}, cur.ans) });
+    st.quiz[id] = q; cur.saved = true; touch(id); log(`Kunnskapstest modul ${m.num}: ${ok}/${n}${partial ? ` (delvis, ${done} besvart)` : ''}`);
+  }
   function quizAnswer(btn) {
     const box = btn.closest('.quiz-q'); if (box.dataset.done) return; box.dataset.done = '1';
-    const m = modById($('#quiz').dataset.mod); const q = m.quiz[+btn.dataset.i]; const j = +btn.dataset.j;
+    const id = $('#quiz').dataset.mod; const m = modById(id); const i = +btn.dataset.i; const q = m.quiz[i]; const j = +btn.dataset.j;
+    st.quizCur = st.quizCur || {}; const cur = st.quizCur[id] = st.quizCur[id] || { ans: {}, start: new Date().toISOString() };
+    if (cur.saved) return; cur.ans[i] = j;
     box.querySelectorAll('.opt').forEach((o, k) => { if (k === q.a) o.classList.add('right'); else if (k === j) o.classList.add('wrong'); });
     box.dataset.ok = j === q.a ? '1' : '0';
     const ex = box.querySelector('.expl'); ex.hidden = false;
     ex.innerHTML = `<b>${j === q.a ? 'Riktig.' : 'Ikke riktig.'}</b> ${q.expl}`; renderMath(ex);
-    const n = m.quiz.length, done = document.querySelectorAll('.quiz-q[data-done]').length, ok = document.querySelectorAll('.quiz-q[data-ok="1"]').length;
-    $('#quizscore').textContent = `${ok} riktige av ${done} besvarte (${n} totalt)`;
+    const n = m.quiz.length, done = Object.keys(cur.ans).length, ok = Object.entries(cur.ans).filter(([a, b]) => m.quiz[+a].a === b).length;
+    if (done >= n) { quizRecord(id, false); save(); rerender(); return; }
+    save(); $('#quizscore').textContent = `${ok} riktige av ${done} besvarte (${n} totalt). Svarene lagres underveis.`;
   }
-  function quizSave(id) {
-    const m = modById(id); const n = m.quiz.length; const done = document.querySelectorAll('.quiz-q[data-done]').length; const ok = document.querySelectorAll('.quiz-q[data-ok="1"]').length;
-    if (done < n) { $('#quizscore').textContent = `Svar på alle ${n} spørsmålene før du registrerer.`; return; }
-    const q = st.quiz[id] || { best: 0, n, attempts: 0, history: [] }; q.n = n; q.attempts++; q.best = Math.max(q.best, ok); q.history.push({ t: new Date().toISOString(), ok });
-    st.quiz[id] = q; touch(id); log(`Kunnskapstest modul ${m.num}: ${ok}/${n}`); save(); $('#quizscore').textContent = `Registrert: ${ok}/${n}. Beste: ${q.best}/${n}.`;
+  function quizRetry(id) {
+    st.quizCur = st.quizCur || {}; quizRecord(id, true); delete st.quizCur[id]; save(); rerender();
   }
 
   const strip = h => { const d = document.createElement('div'); d.innerHTML = h || ''; d.querySelectorAll('svg,pre').forEach(n => n.remove()); return d.textContent.replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim(); };

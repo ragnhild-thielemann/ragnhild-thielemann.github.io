@@ -98,6 +98,37 @@ $$\bX^T\bX=\begin{pmatrix}6&2&2\\2&2&0\\2&0&2\end{pmatrix},\qquad \bX^T\by=\begi
 <li><b>Forlengs:</b> steg 1 velger {1} (RSS 60). Steg 2: legg til 2 (55) eller 3 (50) ⇒ {1,3}. Steg 3: {1,2,3}. Forlengs finner aldri {2,3}, selv om den er den beste modellen med to kovariater – fordi kovariat 1 ble valgt først og aldri fjernes.</li>
 <li><b>Baklengs:</b> fra {1,2,3}: fjern den som øker RSS minst: uten 1 → 40, uten 2 → 50, uten 3 → 55. Fjern 1 ⇒ {2,3}. Deretter {2} eller {3}: uten 2 → 80, uten 3 → 62 ⇒ {2}.</li>
 </ul>
+<h4>Forlengs seleksjon steg for steg</h4>
+<p><b>Ideen:</b> I stedet for å prøve alle $2^p$ modeller bygger vi modellen opp én kovariat om gangen. I hvert steg legger vi til den kovariaten som gir størst reduksjon i RSS <i>gitt de som allerede er med</i>, og vi tar aldri ut noe igjen. Det er en <b>grådig</b> algoritme: den gjør det beste valget her og nå, uten å se framover.</p>
+<div class="deriv">
+<p><b>Steg 0 – start.</b> Modellen med bare skjæringsledd: $\hat y_i=\bar y$, RSS $=\mathrm{TSS}=100$.</p>
+<p><b>Steg 1 – prøv hver kovariat alene.</b> Kandidater: {1} gir 60, {2} gir 62, {3} gir 80. Lavest RSS er {1}, så kovariat 1 tas med. Merk at {2} bare er 2 enheter dårligere – valget er knapt, men det låser resten av stien.</p>
+<p><b>Steg 2 – prøv hver gjenværende kovariat i tillegg til 1.</b> Kandidater: {1,2} gir 55, {1,3} gir 50. Vi velger {1,3}. Modellen {2,3} er <i>ikke en kandidat</i> i dette steget, fordi den ikke inneholder kovariat 1.</p>
+<p><b>Steg 3 – legg til den siste.</b> Bare {1,2,3} er igjen, RSS 39.</p>
+<p><b>Resultat – en sti av nestede modeller:</b> $\{\}\subset\{1\}\subset\{1,3\}\subset\{1,2,3\}$, én for hver størrelse.</p>
+</div>
+<p><b>Hvorfor er sammenligningen innad i et steg rettferdig?</b> Alle kandidatene i samme steg har like mange parametre. Da er lavest RSS det samme som høyest likelihood, og også lavest AIC/BIC – straffen er lik for alle. Først når vi sammenligner modeller av <i>ulik</i> størrelse trengs et kriterium som straffer kompleksitet.</p>
+<h4>Hvorfor finner forlengs aldri {2,3}?</h4>
+<p>Beste modell med to kovariater er {2,3} (RSS 40), mye bedre enn {1,3} (RSS 50). Men for å nå {2,3} med forlengs måtte steg 1 ha valgt 2 eller 3, og der vant 1. Siden forlengs aldri fjerner en kovariat, er alle senere modeller tvunget til å inneholde 1.</p>
+<p><b>En tenkbar forklaring i data:</b> Tenk deg at $y$ i hovedsak avhenger av $x_2$ og $x_3$ sammen, og at $x_1$ er korrelert med begge (f.eks. omtrent en blanding av dem). Alene fanger $x_1$ litt av begge effektene og ser derfor best ut. Men $x_2$ og $x_3$ utfyller hverandre: sammen forklarer de det $x_1$ bare forklarer delvis. Dette er typisk når kovariatene er korrelerte – den beste enkeltvariabelen er ikke nødvendigvis med i det beste paret.</p>
+<p><b>Lærdom:</b> Forlengs seleksjon gir ingen garanti for å finne beste delmengde av noen størrelse over 1. Med ukorrelerte (ortogonale) kovariater gir den derimot samme svar som beste delmengde, fordi bidraget fra hver kovariat da ikke avhenger av hvilke andre som er med.</p>
+<h4>Hva koster det?</h4>
+<p>Forlengs tilpasser $1+p+(p-1)+\dots+1=1+\frac{p(p+1)}2$ modeller. For $p=3$ er det 7 mot $2^3=8$ for beste delmengde – ingen gevinst. For $p=20$ er det $1+210=211$ mot $2^{20}=1\,048\,576$. Forlengs virker også når $p>N$ (stopp før modellen har $N$ parametre), mens baklengs må starte i full modell og krever $N>p$.</p>
+<h4>Når skal forlengs stoppe? AIC langs stien</h4>
+<p>Med samme AIC-formel som under ($N=50$):</p>
+<table><thead><tr><th>Steg</th><th>Modell</th><th>RSS</th><th>$50\log(\mathrm{RSS}/50)$</th><th>$+2(k+2)$</th><th>AIC</th></tr></thead><tbody>
+<tr><td>0</td><td>{}</td><td>100</td><td>34,7</td><td>4</td><td>38,7</td></tr>
+<tr><td>1</td><td>{1}</td><td>60</td><td>9,1</td><td>6</td><td>15,1</td></tr>
+<tr><td>2</td><td>{1,3}</td><td>50</td><td>0,0</td><td>8</td><td>8,0</td></tr>
+<tr><td>3</td><td>{1,2,3}</td><td>39</td><td>−12,4</td><td>10</td><td>−2,4</td></tr></tbody></table>
+<p>Langs forlengs-stien er {1,2,3} best (−2,4). Baklengs-stien går {1,2,3} → {2,3} (−3,2) → {2} (16,8) og stopper i {2,3}. Samme data og samme kriterium gir altså ulike sluttmodeller, avhengig av retningen. Beste delmengde med AIC gir {2,3}.</p>
+<p><b>Hybrid (begge retninger):</b> I hvert steg vurderes både å legge til og å fjerne en kovariat. Fra {1,3} kunne en hybrid ha byttet ut 1 med 2 i to trekk og dermed nådd {2,3}. Det er dette <code>step(..., direction = "both")</code> i R gjør.</p>
+<pre>null &lt;- lm(y ~ 1, data = d); full &lt;- lm(y ~ x1 + x2 + x3, data = d)
+step(null, scope = formula(full), direction = "forward")            # AIC
+step(null, scope = formula(full), direction = "forward", k = log(nrow(d)))  # BIC
+step(full, direction = "backward"); step(null, scope = formula(full), direction = "both")
+library(leaps); summary(regsubsets(y ~ ., data = d, method = "forward"))</pre>
+<p><b>Eksamenstips:</b> Når du skal beskrive forlengs seleksjon, nevn (1) start i nullmodellen, (2) legg til den kovariaten som reduserer RSS mest (eller AIC/BIC), (3) aldri fjern, (4) velg størrelse med et kriterium som straffer kompleksitet eller med CV, og (5) at metoden er grådig og ikke garanterer beste delmengde.</p>
 <p>Til slutt velges størrelse med et kriterium som straffer kompleksitet. Med AIC $\approx N\log(\mathrm{RSS}/N)+2(k+2)$ (konstanter droppet; $k$ kovariater, pluss skjæringsledd og $\sigma$): {2,3} gir $50\log0{,}8+8=-11{,}2+8=-3{,}2$; {1,2,3} gir $50\log0{,}78+10=-12{,}4+10=-2{,}4$. Den ekstra kovariaten reduserer RSS for lite til å betale for seg selv, og {2,3} velges.</p>
 <p><b>Hvorfor ikke bare se på p-verdiene i full modell?</b> Med korrelerte kovariater kan to variabler hver for seg være «ikke signifikante» men sammen viktige, og koeffisientene endres når andre fjernes (eksamen 2022 1b, 2023 1c).</p>
 ` },
