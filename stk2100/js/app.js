@@ -11,8 +11,9 @@
 
   /* ---------- tilstand ---------- */
   function blank() {
-    return { v: 1, modules: {}, ex: {}, exam: {}, tasks: {}, quiz: {}, notes: {}, check: {}, sessions: [], log: [], read: {}, settings: {}, pageNotes: {}, itemNotes: {}, stars: {}, quizCur: {} };
+    return { v: 1, modules: {}, ex: {}, exam: {}, tasks: {}, quiz: {}, notes: {}, check: {}, sessions: [], log: [], read: {}, settings: {}, pageNotes: {}, itemNotes: {}, stars: {}, quizCur: {}, quizStat: {} };
   }
+  S.modules.forEach(m => { const more = (S.quizMore || {})[m.id]; if (more && !m.__qm) { m.quiz = m.quiz.concat(more); m.__qm = 1; } });
   let st;
   try { st = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { st = blank(); }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { console.warn('Kunne ikke lagre', e); } }
@@ -285,17 +286,30 @@
       ${bok.length ? `<h2 id="x-bok">Flere oppgaver fra læreboka</h2><p class="small muted">Oppgaver fra de samme kapitlene i ISLR og ESL som ikke ble gitt som ukeoppgaver.</p>${byLvl(bok)}` : ''}
       <h2 id="x-gen">Genererte oppgaver</h2><div class="callout gen small">Oppgavene under er <b>laget for denne plattformen</b> og er ikke UiO-oppgaver.</div>${byLvl(gen)}`;
   }
+  function quizSel(cur, m) { return cur.sel || m.quiz.map((_, i) => i); }
+  function quizStats(m) {
+    const qs = (st.quizStat || {})[m.id] || {}; const n = m.quiz.length;
+    let seen = 0, okOnce = 0, wrongLast = 0; for (let i = 0; i < n; i++) { const x = qs[i]; if (x) { seen++; if (x.ok) okOnce++; if (!x.last) wrongLast++; } }
+    return { n, seen, okOnce, wrongLast, qs };
+  }
   function quizHTML(m) {
-    const q = st.quiz[m.id]; const cur = (st.quizCur || {})[m.id] || { ans: {} }; const n = m.quiz.length;
-    const done = Object.keys(cur.ans).length, ok = Object.entries(cur.ans).filter(([i, j]) => m.quiz[+i] && m.quiz[+i].a === j).length;
+    const q = st.quiz[m.id]; const cur = (st.quizCur || {})[m.id]; const S0 = quizStats(m);
     const hist = q && q.history ? q.history.slice().reverse() : [];
-    const status = cur.saved ? `<b>Lagret:</b> ${ok}/${n}. Svarene dine ligger her til du velger «Prøv på nytt».` : done ? `${ok} riktige av ${done} besvarte (${n} totalt). Svarene lagres underveis.` : '';
-    return `<p class="small muted">${n} spørsmål som blander begreper og regning. Klikk et svar for å se forklaringen. Hvert svar lagres med en gang, og resultatet registreres automatisk når alle spørsmålene er besvart. ${q ? `Beste resultat: <b>${q.best}/${q.n}</b> (${q.attempts} forsøk).` : ''}</p>
-      <div id="quiz" data-mod="${m.id}">${m.quiz.map((x, i) => { const j = cur.ans[i]; const has = j !== undefined;
-        return `<div class="quiz-q" data-i="${i}"${has ? ` data-done="1" data-ok="${j === x.a ? 1 : 0}"` : ''}><div><b>${i + 1}.</b> ${x.q}</div>${x.opts.map((o, k) => `<button class="opt${has && k === x.a ? ' right' : ''}${has && k === j && j !== x.a ? ' wrong' : ''}" data-act="quizopt" data-i="${i}" data-j="${k}">${o}</button>`).join('')}<div class="expl"${has ? '' : ' hidden'}>${has ? `<b>${j === x.a ? 'Riktig.' : 'Ikke riktig.'}</b> ${x.expl}` : ''}</div></div>`; }).join('')}</div>
-      <div class="row"><button class="btn primary" data-act="quizretry" data-id="${m.id}">Prøv på nytt</button><span id="quizscore" class="small">${status}</span></div>
-      <p class="small faint">«Prøv på nytt» lagrer først forsøket ditt (også et uferdig ett, merket som delvis) og tømmer deretter svarene.</p>
-      ${hist.length ? `<h3>Tidligere forsøk</h3><table class="tbl small"><thead><tr><th>Tidspunkt</th><th>Resultat</th><th></th></tr></thead><tbody>${hist.slice(0, 15).map(h => `<tr><td>${new Date(h.t).toLocaleString('nb-NO', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td><td><b>${h.ok}/${h.n || n}</b>${h.partial ? ` <span class="faint">(delvis: ${h.done} av ${h.n || n} besvart)</span>` : ''}</td><td>${h.ans ? `<details><summary>Feil svar</summary>${Object.entries(h.ans).filter(([i, j]) => m.quiz[+i] && m.quiz[+i].a !== j).map(([i]) => `<div>Spørsmål ${+i + 1}</div>`).join('') || '<div>Ingen</div>'}</details>` : ''}</td></tr>`).join('')}</tbody></table>` : ''}`;
+    const stat = `<div class="card small"><b>${S0.n} spørsmål i denne modulen.</b> Du har sett ${S0.seen}, svart riktig minst én gang på ${S0.okOnce}, og ${S0.wrongLast} sto som feil sist du svarte. ${q ? `Beste resultat: <b>${q.best}/${q.n}</b> (${q.attempts} forsøk).` : ''}</div>`;
+    const histHTML = hist.length ? `<h3>Tidligere forsøk</h3><table class="small"><thead><tr><th>Tidspunkt</th><th>Resultat</th><th></th></tr></thead><tbody>${hist.slice(0, 20).map(h => `<tr><td>${new Date(h.t).toLocaleString('nb-NO', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td><td><b>${h.ok}/${h.n}</b>${h.partial ? ` <span class="faint">(delvis: ${h.done} av ${h.n} besvart)</span>` : ''}</td><td>${h.ans ? `<details><summary>Feil svar</summary>${Object.entries(h.ans).filter(([i, j]) => m.quiz[+i] && m.quiz[+i].a !== j).map(([i]) => `<div>${esc(strip(m.quiz[+i].q))}</div>`).join('') || '<div>Ingen</div>'}</details>` : ''}</td></tr>`).join('')}</tbody></table>` : '';
+    if (!cur) {
+      const opt = (k, label, dis) => `<button class="btn${k === 10 ? ' primary' : ''}" data-act="quizstart" data-id="${m.id}" data-k="${k}"${dis ? ' disabled' : ''}>${label}</button>`;
+      return `${stat}<p class="small muted">Hver test trekker spørsmål du ikke har sett eller sist svarte feil på først, deretter tilfeldige. Svarene lagres underveis, og resultatet registreres når alle er besvart.</p>
+        <div class="row">${opt(10, 'Ny test: 10 spørsmål')}${S0.n > 20 ? opt(20, '20 spørsmål') : ''}${opt('all', `Alle ${S0.n}`)}${opt('wrong', `Øv på feil (${S0.wrongLast})`, !S0.wrongLast)}</div>${histHTML}`;
+    }
+    const sel = quizSel(cur, m); const n = sel.length;
+    const done = sel.filter(i => cur.ans[i] !== undefined).length, ok = sel.filter(i => cur.ans[i] === m.quiz[i].a).length;
+    const status = cur.saved ? `<b>Lagret:</b> ${ok}/${n}. Svarene ligger her til du starter en ny test.` : done ? `${ok} riktige av ${done} besvarte (${n} totalt). Svarene lagres underveis.` : '';
+    return `${stat}
+      <div id="quiz" data-mod="${m.id}">${sel.map((i, k) => { const x = m.quiz[i]; const j = cur.ans[i]; const has = j !== undefined;
+        return `<div class="quiz-q" data-i="${i}"${has ? ` data-done="1" data-ok="${j === x.a ? 1 : 0}"` : ''}><div><b>${k + 1}.</b> ${x.q}</div>${x.opts.map((o, l) => `<button class="opt${has && l === x.a ? ' right' : ''}${has && l === j && j !== x.a ? ' wrong' : ''}" data-act="quizopt" data-i="${i}" data-j="${l}">${o}</button>`).join('')}<div class="expl"${has ? '' : ' hidden'}>${has ? `<b>${j === x.a ? 'Riktig.' : 'Ikke riktig.'}</b> ${x.expl}` : ''}</div></div>`; }).join('')}</div>
+      <div class="row"><button class="btn primary" data-act="quizretry" data-id="${m.id}">${cur.saved ? 'Ny test' : 'Avslutt og start ny test'}</button><span id="quizscore" class="small">${status}</span></div>
+      <p class="small faint">Et uferdig forsøk lagres som «delvis» før du starter en ny test.</p>${histHTML}`;
   }
 
   /* ---------- 4. Matematisk fundament ---------- */
@@ -552,6 +566,7 @@ Windows:     powershell -ExecutionPolicy Bypass -File .\\last-ned-kilder.ps1</pr
       else if (a === 'session') { const inp = document.getElementById('sessMin'); const min = inp ? inp.value : '60'; st.sessions.push({ t: new Date().toISOString(), mod: id, min: parseInt(min, 10) || null }); touch(id); log(`Læringsøkt registrert: modul ${modById(id).num} (${parseInt(min, 10) || '?'} min)`); save(); rerender(); }
       else if (a === 'quizopt') { quizAnswer(b); }
       else if (a === 'quizretry') { quizRetry(id); }
+      else if (a === 'quizstart') { quizStart(id, b.dataset.k); }
       else if (a === 'review') { const m = mod(id); if (b.dataset.v === 'good') m.level = Math.min(m.level + 1, INTERVALS.length - 1); else m.level = 0; m.last = new Date().toISOString(); m.reviews.push({ t: m.last, v: b.dataset.v }); log(`Repetert modul ${modById(id).num}: ${b.dataset.v === 'good' ? 'gikk bra' : 'var vanskelig'}`); save(); rerender(); }
       else if (a === 'examsort') { window.__examFilter = Object.assign(window.__examFilter || { topic: '' }, { sort: b.dataset.v }); rerender(); }
       else if (a === 'export') { const box = document.getElementById('exportBox'); if (box) { box.hidden = false; box.querySelector('textarea').value = JSON.stringify(st); } try { const blob = new Blob([JSON.stringify(st, null, 1)], { type: 'application/json' }); const u = URL.createObjectURL(blob); const l = document.createElement('a'); l.href = u; l.download = 'stk2100-fremdrift-' + new Date().toISOString().slice(0, 10) + '.json'; l.click(); URL.revokeObjectURL(u); } catch (err) { } }
@@ -588,25 +603,39 @@ Windows:     powershell -ExecutionPolicy Bypass -File .\\last-ned-kilder.ps1</pr
     const boxes = w.querySelectorAll('input[data-act=task]'); const d = [...boxes].filter(x => x.checked).length;
     const sp = w.querySelector('summary .small.faint'); if (sp) sp.textContent = sp.textContent.replace(/\d+\/\d+$/, d + '/' + boxes.length);
   }
+  function quizStart(id, k) {
+    const m = modById(id); const S0 = quizStats(m); const n = m.quiz.length; const idx = m.quiz.map((_, i) => i);
+    const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    let sel;
+    if (k === 'all') sel = idx;
+    else if (k === 'wrong') sel = shuffle(idx.filter(i => S0.qs[i] && !S0.qs[i].last));
+    else { const kk = Math.min(+k, n); const unseen = shuffle(idx.filter(i => !S0.qs[i])), wrong = shuffle(idx.filter(i => S0.qs[i] && !S0.qs[i].last)), rest = shuffle(idx.filter(i => S0.qs[i] && S0.qs[i].last));
+      sel = unseen.concat(wrong, rest).slice(0, kk).sort((a, b) => a - b); }
+    st.quizCur = st.quizCur || {}; st.quizCur[id] = { ans: {}, sel, start: new Date().toISOString() }; save(); rerender();
+  }
   function quizRecord(id, partial) {
-    const m = modById(id); const n = m.quiz.length; const cur = st.quizCur[id]; if (!cur || cur.saved) return;
-    const done = Object.keys(cur.ans).length; if (!done) return;
-    const ok = Object.entries(cur.ans).filter(([i, j]) => m.quiz[+i] && m.quiz[+i].a === j).length;
-    const q = st.quiz[id] || { best: 0, n, attempts: 0, history: [] }; q.n = n; q.history = q.history || [];
-    q.attempts++; if (!partial) q.best = Math.max(q.best, ok);
+    const m = modById(id); const cur = st.quizCur[id]; if (!cur || cur.saved) return;
+    const sel = quizSel(cur, m); const n = sel.length;
+    const done = sel.filter(i => cur.ans[i] !== undefined).length; if (!done) return;
+    const ok = sel.filter(i => cur.ans[i] === m.quiz[i].a).length;
+    const q = st.quiz[id] || { best: 0, n, attempts: 0, history: [] }; q.history = q.history || [];
+    q.attempts++; if (!partial && (!q.n || ok / n > q.best / q.n || (ok / n === q.best / q.n && n > q.n))) { q.best = ok; q.n = n; }
+    if (!q.n) q.n = n;
     q.history.push({ t: new Date().toISOString(), ok, n, done, partial: !!partial, ans: Object.assign({}, cur.ans) });
     st.quiz[id] = q; cur.saved = true; touch(id); log(`Kunnskapstest modul ${m.num}: ${ok}/${n}${partial ? ` (delvis, ${done} besvart)` : ''}`);
   }
   function quizAnswer(btn) {
-    const box = btn.closest('.quiz-q'); if (box.dataset.done) return; box.dataset.done = '1';
+    const box = btn.closest('.quiz-q'); if (box.dataset.done) return;
     const id = $('#quiz').dataset.mod; const m = modById(id); const i = +btn.dataset.i; const q = m.quiz[i]; const j = +btn.dataset.j;
-    st.quizCur = st.quizCur || {}; const cur = st.quizCur[id] = st.quizCur[id] || { ans: {}, start: new Date().toISOString() };
-    if (cur.saved) return; cur.ans[i] = j;
+    st.quizCur = st.quizCur || {}; const cur = st.quizCur[id] = st.quizCur[id] || { ans: {}, sel: m.quiz.map((_, k) => k), start: new Date().toISOString() };
+    if (cur.saved) return; box.dataset.done = '1'; cur.ans[i] = j;
+    st.quizStat = st.quizStat || {}; const qs = st.quizStat[id] = st.quizStat[id] || {}; const r = qs[i] = qs[i] || { n: 0, ok: 0, last: 0 };
+    r.n++; if (j === q.a) r.ok++; r.last = j === q.a ? 1 : 0;
     box.querySelectorAll('.opt').forEach((o, k) => { if (k === q.a) o.classList.add('right'); else if (k === j) o.classList.add('wrong'); });
     box.dataset.ok = j === q.a ? '1' : '0';
     const ex = box.querySelector('.expl'); ex.hidden = false;
     ex.innerHTML = `<b>${j === q.a ? 'Riktig.' : 'Ikke riktig.'}</b> ${q.expl}`; renderMath(ex);
-    const n = m.quiz.length, done = Object.keys(cur.ans).length, ok = Object.entries(cur.ans).filter(([a, b]) => m.quiz[+a].a === b).length;
+    const sel = quizSel(cur, m), n = sel.length, done = sel.filter(k => cur.ans[k] !== undefined).length, ok = sel.filter(k => cur.ans[k] === m.quiz[k].a).length;
     if (done >= n) { quizRecord(id, false); save(); rerender(); return; }
     save(); $('#quizscore').textContent = `${ok} riktige av ${done} besvarte (${n} totalt). Svarene lagres underveis.`;
   }
