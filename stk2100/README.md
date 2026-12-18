@@ -58,7 +58,7 @@ Skriptene henter 50 PDF-er fra UiO (foiler 2026, formelark, obliger, eksamener 2
 
 ## Spør Claude
 
-Marker tekst hvor som helst (eller trykk «Forklar mer» / «Spør Claude» ved avsnitt, oppgaver og eksamensoppgaver) for å få en mer utfyllende forklaring eller chatte om innholdet. Dette bruker Claude-funksjonen i claude.ai-artefaktet (`js/claude.js`, capability `sample`). Lokalt og på GitHub Pages finnes ikke den, så panelet tilbyr i stedet å kopiere spørsmålet med kontekst til claude.ai. Svar kan lagres i notatene.
+Marker tekst hvor som helst (eller trykk «Forklar mer» / «Spør Claude» ved avsnitt, oppgaver og eksamensoppgaver) for å få en mer utfyllende forklaring eller chatte om innholdet. Dette bruker Claude-funksjonen i claude.ai-artefaktet (`js/claude.js`, capability `sample`). Lokalt og på GitHub Pages finnes ikke den. Der kan du enten legge inn en egen API-nøkkel fra console.anthropic.com (lagres bare i nettleseren, sendes bare til api.anthropic.com, faktureres på API-kontoen), eller kopiere spørsmålet med kontekst til claude.ai. Knappen «Chat med Claude» øverst åpner en samtale om siden du står på. Svar kan lagres i notatene.
 
 ## Fremdrift
 

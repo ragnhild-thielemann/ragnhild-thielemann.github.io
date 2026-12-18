@@ -6,14 +6,15 @@
 <title>STK2100 – Studieplattform våren 2027</title>
 <meta name="claude:search" content="Personlig studieplattform for universitetsemnet STK2100 (maskinlæring og statistiske metoder). Inneholder dashboard, ukeplan fram til eksamen, tolv fagmoduler med teori, utledninger, eksempler, oppgaver og quiz, en eksamensbank og et repetisjonssystem. Rolig, akademisk design med matematikk satt med KaTeX.">
 <link rel="stylesheet" href="vendor/katex/katex.min.css">
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <header class="topbar">
   <button class="menu-btn" id="menuBtn" aria-label="Meny">☰</button>
   <a class="brand" href="#/dashboard"><span class="brand-code">STK2100</span><span class="brand-sub">Maskinlæring og statistiske metoder · vår 2027</span></a>
-  <a class="home-link" id="homeLink" href="../studier.html" hidden>← Studier</a>
+  <a class="home-link" id="homeLink" href="../index.html" hidden>← Studielogg</a>
   <div class="countdown" id="countdown"></div>
+  <button id="chatBtn" class="btn sm chat-top" type="button">Chat med Claude</button>
 </header>
 <div class="layout">
   <nav class="sidebar" id="sidebar">
@@ -49,6 +50,13 @@
   </div>
   <form id="askForm"><textarea id="askInput" rows="2" placeholder="Skriv et spørsmål … (Enter sender, Shift+Enter gir ny linje)"></textarea><div class="row"><button class="btn primary sm" type="submit">Send</button><button id="askStop" class="btn sm" type="button" hidden>Stopp</button><span class="small faint">Svarene kan inneholde feil – sjekk mot læreboka.</span></div></form>
   <div id="askNoCap" class="callout warn small" hidden>Direkte chat med Claude fungerer bare når plattformen åpnes på claude.ai. Her kan du kopiere spørsmålet med kontekst og lime det inn i en ny samtale på <a href="https://claude.ai/new" target="_blank" rel="noopener">claude.ai</a>.<br><button id="askNoCapBtn" class="btn sm" type="button" style="margin-top:6px">Kopier spørsmål med kontekst</button></div>
+  <div id="askKey" class="ask-key small" hidden>
+    <details id="askKeyDetails"><summary>Egen API-nøkkel (for å chatte her uten claude.ai)</summary><div class="inner">
+      <p id="askKeyState"></p>
+      <div id="askKeyForm"><p>Lim inn en API-nøkkel fra <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>. Bruken faktureres på API-kontoen din (ikke abonnementet på claude.ai). Nøkkelen lagres bare i denne nettleseren og sendes bare til api.anthropic.com.</p>
+      <input id="askKeyInput" type="password" autocomplete="off" placeholder="sk-ant-..." style="width:100%"><div class="row" style="margin-top:6px"><button id="askKeySave" class="btn sm primary" type="button">Lagre nøkkel</button><span id="askKeyMsg" class="small"></span></div></div>
+      <div class="row" style="margin-top:6px"><label>Modell <select id="askModel"><option value="claude-sonnet-5-5">Sonnet (anbefalt)</option><option value="claude-haiku-5-5">Haiku (billigst)</option><option value="claude-opus-5-5">Opus (grundigst, dyrest)</option></select></label><button id="askKeyRemove" class="btn sm" type="button">Fjern nøkkel</button></div>
+    </div></details></div>
   <div id="askCopyBox" hidden><textarea id="askCopyText" rows="4" readonly></textarea><div id="askCopyMsg" class="small"></div></div>
 </aside>
 <aside id="notePanel" class="note-panel" hidden>
@@ -86,5 +94,5 @@
 <script src="js/app.js"></script>
 <script src="js/claude.js"></script>
 <script>if (/github\.io$/.test(location.hostname)) document.getElementById('homeLink').hidden = false;</script>
-<script>(function(){var b=document.getElementById("menuBtn");if(!b)return;try{if(localStorage.getItem("navc")==="1"&&innerWidth>900)document.body.classList.add("navc");}catch(e){}b.addEventListener("click",function(){if(innerWidth>900){var c=document.body.classList.toggle("navc");try{localStorage.setItem("navc",c?"1":"0");}catch(e){}}});})();</script></body>
+</body>
 </html>
