@@ -8,6 +8,12 @@
   --mono: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --r:10px;
 }
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#15181c; --panel:#1c2026; --ink:#e6e8eb; --muted:#a3abb4; --faint:#7d858e;
+    --line:#2b3038; --line2:#3a4049; --accent:#7fb6c9; --accent-soft:#1f3038;
+    --ok:#7cc595; --ok-soft:#1d3125; --warn:#e2b05e; --warn-soft:#3a2f1c; --bad:#e58b8b; --bad-soft:#3b2222;
+    --uio:#e08a84; --gen:#b0a6ea; --gen-soft:#2a2740; }
+}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55}
 a{color:var(--accent)}
@@ -175,8 +181,10 @@ h1 .star{font-size:1.5rem}
 #askForm textarea{width:100%;min-height:54px}
 @media print{.ask-panel,.selbar,.askbtns,.btn.ask{display:none}}
 
+.chat-top{margin-left:10px;border-color:var(--accent);color:var(--accent);white-space:nowrap}
+.ask-key{margin-top:8px}
+@media (max-width:560px){.chat-top{padding:3px 8px;font-size:.78rem}}
+@media print{.chat-top{display:none}}
+
 .home-link{font-size:.85rem;color:var(--muted);text-decoration:none;margin-left:8px;white-space:nowrap}.home-link:hover{color:var(--accent)}
 @media (max-width:560px){.home-link{display:none}}
-
-/* sammenleggbar sidemeny */
-@media (min-width:901px){.menu-btn{display:block}body.navc .sidebar{display:none}}

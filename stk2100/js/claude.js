@@ -45,6 +45,40 @@ Regler: Svar på norsk bokmål. Skriv matematikk i LaTeX med $...$ (i tekst) og 
     return node.textContent.replace(/[ \t]+/g, ' ').trim();
   }
 
+  /* ---------- egen API-nøkkel (GitHub Pages / lokalt) ---------- */
+  const KEYK = 'stk2100.anthropic.key', MODK = 'stk2100.anthropic.model';
+  const getKey = () => { try { return localStorage.getItem(KEYK) || ''; } catch (e) { return ''; } };
+  const getModel = () => { try { return localStorage.getItem(MODK) || 'claude-sonnet-5-5'; } catch (e) { return 'claude-sonnet-5-5'; } };
+  async function apiSample(msgs, opts) {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST', signal: opts.signal,
+      headers: { 'content-type': 'application/json', 'x-api-key': getKey(), 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify({ model: getModel(), max_tokens: 4096, stream: true, messages: msgs })
+    });
+    if (!res.ok) { let m = 'HTTP ' + res.status; try { const j = await res.json(); m = (j.error && j.error.message) || m; } catch (e) { } const err = new Error(m); err.code = res.status === 401 ? 'bad_key' : res.status === 429 ? 'rate_limited' : 'api'; throw err; }
+    const rd = res.body.getReader(), dec = new TextDecoder(); let buf = '', text = '', stop = '';
+    for (;;) {
+      const { done, value } = await rd.read(); if (done) break;
+      buf += dec.decode(value, { stream: true }); let i;
+      while ((i = buf.indexOf('\n\n')) >= 0) {
+        const ev = buf.slice(0, i); buf = buf.slice(i + 2);
+        const line = ev.split('\n').find(l => l.startsWith('data:')); if (!line) continue;
+        let d; try { d = JSON.parse(line.slice(5)); } catch (e) { continue; }
+        if (d.type === 'content_block_delta' && d.delta && d.delta.type === 'text_delta') { text += d.delta.text; opts.onText && opts.onText({ text, delta: d.delta.text }); }
+        else if (d.type === 'message_delta' && d.delta && d.delta.stop_reason) stop = d.delta.stop_reason;
+        else if (d.type === 'error') { const err = new Error(d.error && d.error.message || 'API-feil'); err.text = text; throw err; }
+      }
+    }
+    return { text, truncated: stop === 'max_tokens' };
+  }
+  const backend = () => sample || (getKey() ? apiSample : null);
+  function keyUI() {
+    const k = getKey(), box = $('#askKey'); if (!box) return;
+    $('#askKeyState').textContent = k ? `Bruker din API-nøkkel (…${k.slice(-4)}), modell ${getModel()}.` : '';
+    $('#askKeyForm').hidden = !!k; $('#askKeyRemove').hidden = !k; if (k) $('#askKeyDetails').open = false;
+    $('#askModel').value = getModel();
+  }
+
   /* ---------- panel ---------- */
   function open(ctx, preset) {
     cur = ctx; if (!chats[ctx.key]) chats[ctx.key] = [];
@@ -60,8 +94,9 @@ Regler: Svar på norsk bokmål. Skriv matematikk i LaTeX med $...$ (i tekst) og 
       : `<div class="ask-a" data-i="${i}">${md(m.content)}<div class="row small ask-tools"><button class="btn sm" data-ask="save" data-i="${i}">Lagre i notater</button><button class="btn sm" data-ask="copy" data-i="${i}">Kopier</button></div></div>`).join('')
       : `<p class="small muted">Velg en hurtigknapp eller skriv et spørsmål. Claude får med teksten over som kontekst.</p>`;
     renderMath(box); box.scrollTop = box.scrollHeight;
-    $('#askNoCap').hidden = !!sample || !ready;
-    $('#askForm').hidden = !sample && ready;
+    $('#askNoCap').hidden = !!backend() || !ready;
+    $('#askForm').hidden = !backend() && ready;
+    $('#askKey').hidden = !!sample || !ready; keyUI();
   }
   function prompt(question) {
     const hist = chats[cur.key];
@@ -72,7 +107,7 @@ Regler: Svar på norsk bokmål. Skriv matematikk i LaTeX med $...$ (i tekst) og 
   }
   async function send(q) {
     q = (q || '').trim(); if (!q || busy) return;
-    if (!sample) { copyFallback(q); return; }
+    const run = backend(); if (!run) { copyFallback(q); return; }
     const msgs = prompt(q);
     chats[cur.key].push({ role: 'user', content: q });
     const ans = { role: 'assistant', content: 'Tenker …' }; chats[cur.key].push(ans);
@@ -80,11 +115,12 @@ Regler: Svar på norsk bokmål. Skriv matematikk i LaTeX med $...$ (i tekst) og 
     const box = $('#askMsgs'); const last = () => box.querySelector('.ask-a:last-child');
     ctrl = new AbortController();
     try {
-      const r = await sample(msgs, { cache: false, modelTier: 'default', signal: ctrl.signal,
+      const r = await run(msgs, { cache: false, modelTier: 'default', signal: ctrl.signal,
         onText: ({ text }) => { ans.content = text || 'Tenker …'; const el = last(); if (el) { el.innerHTML = md(ans.content); renderMath(el); box.scrollTop = box.scrollHeight; } } });
       ans.content = r.text + (r.truncated ? '\n\n*(Svaret ble avkortet.)*' : '');
     } catch (e) {
-      if (e && e.code === 'not_granted') { sample = null; ans.content = 'Siden fikk ikke lov til å spørre Claude. Du kan gi tillatelse neste gang du spør, eller kopiere spørsmålet til claude.ai.'; }
+      if (e && e.code === 'bad_key') ans.content = 'API-nøkkelen ble avvist (401). Sjekk at den er riktig under «Egen API-nøkkel».';
+      else if (e && e.code === 'not_granted') { sample = null; ans.content = 'Siden fikk ikke lov til å spørre Claude. Du kan gi tillatelse neste gang du spør, eller kopiere spørsmålet til claude.ai.'; }
       else if (e && e.code === 'rate_limited') ans.content = 'Du har nådd grensen for antall spørsmål akkurat nå. Prøv igjen litt senere.';
       else if (e && e.name === 'AbortError') ans.content = (e.text || ans.content) + '\n\n*(Stoppet.)*';
       else ans.content = (e && e.text) ? e.text + '\n\n*(Svaret ble avbrutt.)*' : 'Noe gikk galt: ' + ((e && e.message) || 'ukjent feil');
@@ -96,6 +132,15 @@ Regler: Svar på norsk bokmål. Skriv matematikk i LaTeX med $...$ (i tekst) og 
     const ta = $('#askCopyText'); ta.value = txt; $('#askCopyBox').hidden = false;
     try { navigator.clipboard.writeText(txt).then(() => { $('#askCopyMsg').textContent = 'Kopiert! Lim inn i en ny samtale på claude.ai.'; }, () => { ta.select(); }); } catch (e) { ta.select(); }
   }
+
+  function pageCtx() {
+    const app = $('#app').cloneNode(true); app.querySelectorAll('.tabs,.askbar,.askbtns,.mynote,select,.star').forEach(n => n.remove());
+    const text = fragToText(app).slice(0, 9000);
+    const h1 = $('#app h1'); const tab = $('#app .tabs button.on');
+    const title = (h1 ? h1.textContent.replace(/[☆★]/g, '').trim() : 'STK2100') + (tab ? ' – ' + tab.textContent.trim() : '');
+    return { key: 'page:' + location.hash, title, text: 'Innholdet på siden studenten ser på nå:\n' + text };
+  }
+  window.STKChat = { openPage: () => open(pageCtx()) };
 
   /* ---------- markeringsverktøy ---------- */
   function selectionCtx() {
@@ -134,6 +179,10 @@ Regler: Svar på norsk bokmål. Skriv matematikk i LaTeX med $...$ (i tekst) og 
   $('#askInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#askForm').requestSubmit(); } });
   $('#askQuick').addEventListener('click', e => { const b = e.target.closest('button'); if (b) send(b.dataset.p); });
   $('#askNew').addEventListener('click', () => { if (cur) { chats[cur.key] = []; draw(); } });
+  $('#chatBtn').addEventListener('click', () => open(pageCtx()));
+  $('#askKeySave').addEventListener('click', () => { const v = $('#askKeyInput').value.trim(); if (!/^sk-ant-/.test(v)) { $('#askKeyMsg').textContent = 'Nøkkelen skal begynne med «sk-ant-».'; return; } try { localStorage.setItem(KEYK, v); localStorage.setItem(MODK, $('#askModel').value); } catch (e) { } $('#askKeyInput').value = ''; $('#askKeyMsg').textContent = ''; draw(); });
+  $('#askKeyRemove').addEventListener('click', () => { try { localStorage.removeItem(KEYK); } catch (e) { } draw(); });
+  $('#askModel').addEventListener('change', e => { try { localStorage.setItem(MODK, e.target.value); } catch (err) { } keyUI(); });
   $('#askNoCapBtn').addEventListener('click', () => copyFallback($('#askInput').value || 'Forklar dette mer utfyllende, steg for steg.'));
   $('#askMsgs').addEventListener('click', e => {
     const b = e.target.closest('[data-ask]'); if (!b) return; const m = chats[cur.key][+b.dataset.i]; if (!m) return;
