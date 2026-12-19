@@ -22,6 +22,7 @@ js/app.js               ruting (#dashboard, #m01 …), lagring, alle sider, chat
 js/problems*.js         oppgavemaler (gen, q, ans/opts/expect, hint, steps, interp)
 js/labs.js              interaktive modeller (Plotly)
 js/figs.js              figurer (SVG) i teksten
+js/exfigs.js            figurer i løsningsforslagene, regnet ut fra tallene i hver oppgave
 data/figplace.js        hvor figurene står i modulene
 data/modules/m01–m12.js modulinnhold
 data/ext/m01–m12.js     fordypning per modul: lang gjennomgang, eksempler, vanlige feil, ekstra quiz og oppgaver

@@ -22,7 +22,7 @@ function F(o){
   brace(xa,xb,y,s,cl='br'){const ya=Y(y);T.push(`<path class="${cl}" marker-end="url(#${id}m)" marker-start="url(#${id}s)" d="M${r(X(xa))},${r(ya)}L${r(X(xb))},${r(ya)}"/><text class="tk ${cl}" x="${r((X(xa)+X(xb))/2)}" y="${r(ya-6)}" text-anchor="middle">${s}</text>`);return g},
   svg(){
    const ax=o.box?`<rect class="ax" x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/>`:
-    `<path class="ax" marker-end="url(#${id}m)" d="M${m.l},${H-m.b}L${W-m.r+12},${H-m.b}"/><path class="ax" marker-end="url(#${id}m)" d="M${m.l},${H-m.b}L${m.l},${m.t-12}"/><text class="al" x="${W-m.r+8}" y="${H-m.b+30}" text-anchor="end">${o.xl||''}</text><text class="al" x="${m.l-8}" y="${m.t-2}" text-anchor="end">${o.yl||''}</text><text class="tk" x="${m.l-6}" y="${H-m.b+16}" text-anchor="end">0</text>`;
+    `<path class="ax" marker-end="url(#${id}m)" d="M${m.l},${H-m.b}L${W-m.r+12},${H-m.b}"/><path class="ax" marker-end="url(#${id}m)" d="M${m.l},${H-m.b}L${m.l},${m.t-12}"/><text class="al" x="${W-m.r+8}" y="${H-m.b+30}" text-anchor="end">${o.xl||''}</text><text class="al" x="${m.l+10}" y="${m.t-4}" text-anchor="start">${o.yl||''}</text><text class="tk" x="${m.l-6}" y="${H-m.b+16}" text-anchor="end">0</text>`;
    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.alt||''}"><defs><clipPath id="${id}c"><rect x="${m.l}" y="${m.t-4}" width="${pw+4}" height="${ph+4}"/></clipPath><marker id="${id}m" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0L10,5L0,10z" class="mk"/></marker><marker id="${id}s" viewBox="0 0 10 10" refX="1" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M10,0L0,5L10,10z" class="mk"/></marker></defs><g clip-path="url(#${id}c)">${B.join('')}${P.join('')}</g>${ax}${T.join('')}</svg>`}
  };
  return g;
@@ -53,6 +53,8 @@ FIG.matkupong=()=>{const g=F({x:[0,135],y:[0,1350],xl:'mat x₁',yl:'annet x₂'
  g.tx(20,'20').tx(100,'100').tx(120,'120').ty(1000,'1000').ty(1200,'1200').text(22,1060,'kupongene dekker 20 enheter mat','c1').text(3,1240,'kontanter i stedet','c2');
  return g.svg()+LEG([['c3','uten støtte'],['c1','matkuponger på 200 kr'],['c2','200 kr i kontanter']])};
 
+FIG.lokalbutikk=()=>{const o={x:[0,7],y:[0,16],xl:'avstand d',yl:'konsum c'};const pts=g=>{g.dot(1,6,'N','se').dot(5,9,'S','se');g.arrow(4.2,4,3,6.5).text(2.4,7.2,'bedre','mu','end')};
+ return '<div class="figrow">'+mini('Bratte kurver: velger nærbutikken',g=>{g.fn(d=>4+2*d,0,7,'c1').fn(d=>-1+2*d,0.5,7,'c3');pts(g)},o)+mini('Slake kurver: velger storbutikken',g=>{g.fn(d=>5.6+0.4*d,0,7,'c3').fn(d=>7+0.4*d,0,7,'c1');pts(g)},o)+'</div>'+LEG([['c1','kurven hun når (best)'],['c3','kurven gjennom det andre alternativet']])};
 /* ---------- M2 ---------- */
 FIG.optimum=()=>{const g=F({x:[0,12],y:[0,22],xl:'x₁',yl:'x₂',alt:'Optimum'});
  g.line(0,20,10,0,'c1').fn(x=>50/x,2.3,12,'c2').fn(x=>32/x,1.5,12,'c3').fn(x=>72/x,3.3,12,'c3');
@@ -164,6 +166,6 @@ FIG.fellesgode=()=>{const g=F({x:[0,55],y:[0,105],xl:'G',yl:'kr',alt:'Kollektivt
  g.text(38,16,'ΣMSB','c1').text(48,44,'MC','c2').text(45,3,'A','mu').text(25,3,'B','mu').text(15,3,'C','mu');
  return g.svg()+LEG([['c1','vertikal sum av betalingsviljene'],['c3','hver persons betalingsvilje']])};
 
-MIKRO.figs=FIG;
+MIKRO.figs=FIG;MIKRO.F=F;MIKRO.ic=ic;MIKRO.LEG=LEG;MIKRO.mini=mini;
 MIKRO.drawFigs=el=>{el.querySelectorAll('.figslot[data-fig]:not([data-done])').forEach(s=>{const f=FIG[s.dataset.fig];s.dataset.done=1;if(!f)return;try{s.innerHTML=`<figure class="fig">${f()}${s.dataset.cap?`<figcaption>${s.dataset.cap}</figcaption>`:''}</figure>`}catch(e){s.textContent=''}})};
 })();
