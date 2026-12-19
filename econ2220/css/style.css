@@ -102,3 +102,20 @@ h1,h2,h3{hyphens:auto;overflow-wrap:break-word}.top .chatbtn{white-space:nowrap;
 #dr [data-a="new"]{display:none}
 .top .home{font-size:14px;white-space:nowrap;margin-left:auto}.top .home:not([hidden])+.count{margin-left:14px}
 @media(max-width:600px){.top .home{display:none}}
+/* figurer */
+.fig{margin:18px 0 22px;padding:14px 16px 10px;background:var(--card);border:1px solid var(--line);border-radius:12px;max-width:640px}
+.fig svg{width:100%;height:auto;display:block;max-width:560px;margin:0 auto;font:13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.fig figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.fig .ax{stroke:var(--ink);stroke-width:1.3;fill:none}.fig .mk{fill:var(--ink)}
+.fig .c1{stroke:var(--acc);stroke-width:2.4;fill:none}.fig .c2{stroke:#d1622b;stroke-width:2.4;fill:none}.fig .c3{stroke:var(--mute);stroke-width:1.3;fill:none;stroke-dasharray:4 4}.fig .c4{stroke:var(--good);stroke-width:2.4;fill:none}
+.fig .ds{stroke-dasharray:7 5}.fig .th{stroke-width:3.4}.fig .th0{stroke-width:1.4}
+.fig .gd{stroke:var(--mute);stroke-width:1;stroke-dasharray:3 3;fill:none}
+.fig .a1{fill:var(--acc);opacity:.12}.fig .a2{fill:#d1622b;opacity:.16}.fig .a3{fill:var(--good);opacity:.16}.fig .a4{fill:var(--bad);opacity:.22}
+.fig .ar,.fig .br{stroke:var(--ink);stroke-width:1.4;fill:none}.fig .br.c4{stroke:var(--good)}.fig .br.c2{stroke:#d1622b}
+.fig text{fill:var(--ink)}.fig text.tk{fill:var(--mute);font-size:12px}.fig text.al{font-size:14px;font-style:italic}.fig text.mu{fill:var(--mute)}
+.fig text.c1{fill:var(--acc);stroke:none}.fig text.c2{fill:#d1622b;stroke:none}.fig text.c4{fill:var(--good);stroke:none}.fig text.c3{fill:var(--mute);stroke:none}.fig text.bd{fill:var(--bad);font-weight:600}
+.fig .dt{fill:var(--ink)}
+.fig .leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin-top:6px}.fig .leg i{display:inline-block;width:18px;height:3px;margin-right:6px;vertical-align:middle;background:var(--acc)}
+.fig .leg i.c2{background:#d1622b}.fig .leg i.c3{background:var(--mute)}.fig .leg i.c4{background:var(--good)}.fig .leg i.a1{height:10px;background:var(--acc);opacity:.3}.fig .leg i.a3{height:10px;background:var(--good);opacity:.35}.fig .leg i.a4{height:10px;background:var(--bad);opacity:.35}
+.figrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.figrow b{font-size:14px;display:block;text-align:center}
+.figrow>div{max-width:320px;width:100%;justify-self:center}
