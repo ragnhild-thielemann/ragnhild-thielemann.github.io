@@ -22,6 +22,7 @@ js/app.js               ruting (#dashboard, #m01 …), lagring, alle sider, chat
 js/problems*.js         oppgavemaler (gen, q, ans/opts/expect, hint, steps, interp)
 js/labs.js              interaktive modeller (Plotly)
 data/modules/m01–m12.js modulinnhold
+data/ext/m01–m12.js     fordypning per modul: lang gjennomgang, eksempler, vanlige feil, ekstra quiz og oppgaver
 data/math.js            matematisk fundament og øvingsoppgaver
 data/plan.js            eksamensdato, forelesninger og ukeplan (id-er på avkrysninger må ikke endres)
 data/exams.js           eksamensbank, eksamenstips og kilder
