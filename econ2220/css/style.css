@@ -119,3 +119,30 @@ h1,h2,h3{hyphens:auto;overflow-wrap:break-word}.top .chatbtn{white-space:nowrap;
 .fig .leg i.c2{background:#d1622b}.fig .leg i.c3{background:var(--mute)}.fig .leg i.c4{background:var(--good)}.fig .leg i.a1{height:10px;background:var(--acc);opacity:.3}.fig .leg i.a3{height:10px;background:var(--good);opacity:.35}.fig .leg i.a4{height:10px;background:var(--bad);opacity:.35}
 .figrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.figrow b{font-size:14px;display:block;text-align:center}
 .figrow>div{max-width:320px;width:100%;justify-self:center}
+/* studielogg-oversikt (som MAT1125) */
+.board{padding:22px 24px 18px;margin-bottom:18px}
+.btop{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
+.btop h1{margin:0}.btop p{margin:8px 0 0;color:var(--mute);max-width:46ch}
+.figs{display:flex;gap:32px;flex-wrap:wrap}.fg b{display:block;font-size:clamp(38px,6vw,56px);line-height:1;color:var(--acc);font-variant-numeric:tabular-nums}.fg span{font-size:14px;color:var(--mute)}
+.prow{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) 3.5em;gap:14px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.prow h3{margin:0;font-size:15px;font-weight:500;line-height:1.3}.prow h3 a{color:var(--ink);text-decoration:none}.prow h3 small{display:block;color:var(--mute);font-size:13px;font-weight:400}
+.pcells{display:flex;flex-wrap:wrap;gap:6px}
+.pcell{width:48px;min-height:40px;height:40px;padding:0;justify-content:center;border-radius:6px;border:1.5px solid var(--line);background:transparent;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.pcell[data-s="1"]{background:light-dark(#e6f0f3,#1d3640);border-color:light-dark(#b9d4de,#2f5866)}
+.pcell[data-s="2"]{background:light-dark(#a9cfdc,#2f6476);border-color:light-dark(#7fb6c9,#4b8599)}
+.pcell[data-s="3"]{background:var(--acc);border-color:var(--acc);color:var(--card)}
+.ppct{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+.plegend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;font-size:14px;color:var(--mute)}
+.plegend i{display:inline-block;width:16px;height:14px;border-radius:3px;border:1.5px solid var(--line);vertical-align:-2px;margin-right:6px}
+.plegend i.s1{background:light-dark(#e6f0f3,#1d3640);border-color:light-dark(#b9d4de,#2f5866)}.plegend i.s2{background:light-dark(#a9cfdc,#2f6476);border-color:light-dark(#7fb6c9,#4b8599)}.plegend i.s3{background:var(--acc);border-color:var(--acc)}
+.plegend i.g{background:var(--good);border-color:var(--good)}.plegend i.y{background:var(--warn);border-color:var(--warn)}
+.ptip{min-height:1.5em;margin-top:10px;font-size:14px}
+.ph{font-size:23px;margin:26px 0 12px;padding-top:20px;border-top:1px solid var(--line)}
+.pprog{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px 36px}
+.pk h3{margin:0 0 6px;font-size:15px;font-weight:600}.pk h3 a{color:var(--ink);text-decoration:none}
+.mg{font-size:12px;font-weight:500;padding:1px 8px;border-radius:10px;background:var(--line);color:var(--mute);white-space:nowrap}.mg.g1{background:var(--hl);color:var(--warn)}.mg.g2{background:var(--accbg);color:var(--acc)}.mg.g3{background:light-dark(#e3f2e5,#173320);color:var(--good)}
+.pr{display:grid;grid-template-columns:7em minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:13px;color:var(--mute);margin:3px 0}
+.pr b{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+.pbar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--bg);border:1px solid var(--line)}.pbar i{display:block;height:100%}.pbar .g{background:var(--good)}.pbar .y{background:var(--warn)}
+.mgx{margin-top:16px;font-size:14px;color:var(--mute)}.mgx summary{cursor:pointer}
+@media(max-width:600px){.prow{grid-template-columns:minmax(0,1fr) auto}.prow .pcells{grid-column:1/-1;grid-row:2}.pcell{width:44px}}
