@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="nb"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Politisk retorikk vs. faktisk handling · Studielogg</title>
+<meta name="description" content="Kvantitativ analyse av samsvaret mellom stortingsrepresentantenes uttalte standpunkter i debatter og hvordan de stemte, med Stortingets åpne API og Claude.">
+<link rel="stylesheet" href="../assets/style.css?v=9">
+<style>
+.hbar{display:grid;grid-template-columns:150px 1fr 64px;gap:10px;align-items:center;margin:5px 0;font-size:.92rem}
+.hbar .track{height:14px;background:var(--line);border-radius:99px;overflow:hidden;position:relative}
+.hbar .track i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.hbar .track i.gov{background:var(--uio)}
+.hbar .track b{position:absolute;top:5px;height:4px;background:var(--ink);opacity:.45;border-radius:2px}
+.hbar .track b.sen{top:0;height:100%;opacity:1;border-radius:0}
+.hbar .track.mid::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--faint)}
+.hbar .v{text-align:right;font-variant-numeric:tabular-nums}
+.stack{display:flex;height:26px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.stack i{display:block;height:100%}
+.u-samsvar{background:var(--ok)}.u-avvik{background:var(--bad)}.u-uavklart{background:var(--warn)}
+.u-fravær{background:var(--line2)}.u-ingen_individuell_stemme{background:var(--line)}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin:8px 0}
+.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.heat td{text-align:center;font-variant-numeric:tabular-nums;font-size:.82rem;padding:5px 4px}
+.heat th{font-size:.74rem;padding:5px 4px;text-align:center;text-transform:none;letter-spacing:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.tblwrap{overflow-x:auto}
+.utv{font-size:.8rem;color:var(--faint);margin:4px 0 0}
+.empty{border:1px dashed var(--line2);border-radius:var(--r);padding:16px 18px;color:var(--muted);background:var(--panel);font-size:.92rem}
+.tale{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--panel);font-size:.9rem}
+.tale q{font-family:var(--serif)}
+.badge{font-size:.72rem;padding:1px 7px;border-radius:99px;white-space:nowrap}
+.b-samsvar{background:var(--ok-soft);color:var(--ok)}.b-avvik{background:var(--bad-soft);color:var(--bad)}
+.b-uavklart{background:var(--warn-soft);color:var(--warn)}.b-fravær,.b-ingen_individuell_stemme{background:var(--line);color:var(--muted)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+@media (max-width:560px){.hbar{grid-template-columns:96px 1fr 52px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Meny">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-code">Studielogg</span><span class="brand-sub">Matematikk og økonomi · Universitetet i Oslo</span></a>
+  <div class="countdown" id="countdown"></div>
+</header>
+<div class="layout">
+  <nav class="sidebar" id="sidebar"><a href="../index.html" class=""><span>1</span>Forside</a><a href="../studier.html" class=""><span>2</span>Studier</a><a href="../timeplan.html" class="sub">Timeplan V27</a><a href="../prosjekter.html" class=""><span>3</span>Prosjekter</a><a href="../stortinget/" class="sub">Statsbudsjettet 2027</a><a href="../stortinget/analyse.html" class="sub">Taler og stemmer</a><a href="../stortinget/retorikk.html" class="sub active">Retorikk vs. handling</a><div class="grp">Øvingssider</div><a href="../mat1125.html" class="sub">MAT1125</a><a href="../stk2100/" class="sub">STK2100</a><a href="../econ1310/" class="sub">ECON1310</a><a href="../econ2220/" class="sub">ECON2220</a><div class="nav-sep"></div><a href="../index.html#om" class=""><span>ⓘ</span>Om siden</a><div class="nav-foot">Fremdrift på øvingssidene lagres lokalt i nettleseren (localStorage).</div></nav>
+  <main class="content" id="app">
+<p class="small"><a href="../prosjekter.html">← Prosjekter</a></p>
+<h1>Politisk retorikk vs. faktisk handling</h1>
+<p class="lead">I hvilken grad samsvarer norske stortingsrepresentanters politiske retorikk med deres faktiske stemmegivning? Prosjektet lar Claude lese hvert innlegg i en stortingsdebatt og registrere hvilket standpunkt taleren uttrykker til forslagene det stemmes over. Standpunktene holdes deretter opp mot hvordan den samme representanten faktisk stemte, slik det står i Stortingets åpne data.</p>
+<div id="status"></div>
+
+<h2>Nøkkeltall</h2>
+<div class="grid g3" id="nokkel"></div>
+
+<h2>Retorikk mot stemmegivning</h2>
+<p class="prose">Analyseenheten er én representant og én votering. Alle standpunktene representanten uttrykte om voteringen i debatten slås sammen, og sammenlignes med stemmen. Fravær regnes aldri som uenighet.</p>
+<div id="hoved"></div>
+
+<h2>Partisammenligning</h2>
+<div id="partier"></div>
+
+<h2>Regjering og opposisjon</h2>
+<div id="regjering"></div>
+
+<h2>Sentiment og tone</h2>
+<p class="prose">Sentimentet gjelder tonen i innlegget, ikke standpunktet. En representant kan være skarp i tonen og likevel stemme for.</p>
+<div id="sentiment"></div>
+
+<h2>Argumenter per parti</h2>
+<div id="argumenter"></div>
+
+<h2>Retorisk styrke og samsvar</h2>
+<div id="styrke"></div>
+
+<h2>Politiske løfter</h2>
+<div id="loefter"></div>
+
+<h2>Representanter</h2>
+<div id="repr"></div>
+
+<h2>Talene og analysene</h2>
+<p class="prose">Hver tale vises med Claudes koding og sitatet den bygger på. Sitater som ikke står ordrett i talen, er merket og holdt utenfor konsistensmålene.</p>
+<div id="taler"></div>
+
+<h2>Kvalitetskontroll</h2>
+<div id="kvalitet"></div>
+
+<h2 id="metode">Metode og datakilder</h2>
+<div class="prose">
+<h3>Datagrunnlag</h3>
+<p>Alle data hentes med direkte forespørsler mot <a href="https://data.stortinget.no/">Stortingets åpne data-API</a>: møter og dagsorden (<code>moter</code>, <code>dagsorden</code>), referatene som XML (<code>publikasjon</code>), voteringene i hver sak (<code>voteringer</code>), forslagene det stemmes over (<code>voteringsforslag</code>) og hver representants stemme (<code>voteringsresultat</code>). Svarene mellomlagres lokalt, men cachen er bare en optimalisering. Se <a href="https://data.stortinget.no/dokumentasjon-og-hjelp/">API-dokumentasjonen</a>.</p>
+<h3>Kobling</h3>
+<p>Hvert innlegg i referatet har talerens ID (<code>personID</code>), den samme som i voteringsresultatet. Saksnummeret i referatet oversettes til en sak via dagsordenen, og saken gir voteringene. En debatt kan omhandle mange forslag, og en sak kan ha mange voteringer. Derfor antas det ikke at en tale handler om alle forslagene. Claude får en liste over voteringene i saken og registrerer bare standpunkter til voteringer innlegget faktisk omtaler.</p>
+<h3>Språkanalysen</h3>
+<p>Hvert innlegg sendes til Claude (modell og promptversjon står i nøkkeltallene) med temperatur 0 og et fast JSON-skjema. Claude registrerer sentiment (−1 til 1), standpunkt til hver omtalte votering (støtter, motsetter seg, betinget støtte, nøytral eller uklart), retorisk styrke (0–1), konfidens, argumentkategorier og løfter. Hvert standpunkt må ha et ordrett sitat som belegg. Koden sjekker at sitatet står i talen, og at voteringen finnes i saken. Claude får ikke vite hvordan taleren stemte. Analysene lagres og gjenbrukes, så siden kontakter aldri Claude eller Stortinget når du besøker den.</p>
+<h3>Definisjon av politisk konsistens</h3>
+<p>For hver representant og votering: «støtter» og stemte for, eller «motsetter seg» og stemte mot, er <b>samsvar</b>. Det motsatte er <b>avvik</b>. Betinget støtte, nøytrale, uklare og motstridende standpunkter er <b>uavklart</b>. «Ikke til stede» er <b>fravær</b>. Stortinget har ikke avholdende stemme, så «avstår» finnes ikke i dataene. Enstemmige vedtak har ingen stemmer per person, og statsråder stemmer ikke. Begge regnes som <b>ingen individuell stemme</b>. Konsistensgraden er samsvar delt på samsvar pluss avvik.</p>
+<h3>Statistikk</h3>
+<p>Usikkerheten oppgis med Wilson-intervall og med klyngebootstrap over representanter, fordi flere observasjoner fra samme representant ikke er uavhengige. Observasjoner fra samme sak deler også debatt og partilinje. Logistisk regresjon estimeres bare når det er nok avvik til at den gir mening. Alle tall er sammenhenger, ikke årsaker.</p>
+<h3>Begrensninger</h3>
+<ul>
+<li><b>Partidisiplin.</b> Norske partier stemmer nesten helt samlet. Høy konsistens kan derfor bety at talerne følger partilinjen, ikke at enkeltrepresentanter er «ærlige». Andelen stemmer som følger partilinjen vises som sammenligning.</li>
+<li><b>Utvalg.</b> Pilotanalysen dekker budsjettdebatten 7. desember 2026 (sak 200449). Den kan ikke generaliseres til andre saker eller over tid før flere debatter er analysert.</li>
+<li><b>Språkmodellen kan ta feil.</b> Kodingen er kontrollert med ordrette sitater og mot en blindet manuell koding av 60 innlegg. Den manuelle kodingen er også gjort av Claude, så samsvar med en menneskelig koder er ikke målt ennå.</li>
+<li><b>Fravær</b> er høyt i Stortinget, ofte på grunn av parring. Det står ikke i dataene og regnes aldri som et standpunkt.</li>
+<li><b>Replikker</b> analyseres med et kort utdrag av innlegget de svarer på, som kontekst.</li>
+</ul>
+<p>Koden ligger i prosjektrepoet: <code>analyse/claude_standpunkt.py</code> (språkanalysen), <code>analyse/konsistens.py</code> (konsistens og statistikk) og <code>docs/metode.md</code> (fullt metodenotat).</p>
+</div>
+  </main>
+</div>
+<script src="data/retorikk.js"></script>
+<script src="js/retorikk.js"></script>
+<script>
+(function(){ var b = document.getElementById('menuBtn'), sb = document.getElementById('sidebar'); try { if (localStorage.getItem('navc') === '1' && innerWidth > 900) document.body.classList.add('navc'); } catch (e) {} b.addEventListener('click', function(){ if (innerWidth > 900) { var c = document.body.classList.toggle('navc'); try { localStorage.setItem('navc', c ? '1' : '0'); } catch (e) {} } else sb.classList.toggle('open'); }); })();
+(function(){
+  var exams = [['MAT1125', new Date(2026, 11, 18)], ['STK2100', new Date(2027, 4, 26)]], now = new Date(), next = null;
+  exams.forEach(function(e){ if (e[1] >= new Date(now.getFullYear(), now.getMonth(), now.getDate()) && (!next || e[1] < next[1])) next = e; });
+  if (next) { var d = Math.round((next[1] - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5); document.getElementById('countdown').innerHTML = 'Neste eksamen: ' + next[0] + ' · <b>' + (d === 0 ? 'i dag' : d + (d === 1 ? ' dag' : ' dager')) + '</b>'; }
+})();
+</script>
+</body></html>
