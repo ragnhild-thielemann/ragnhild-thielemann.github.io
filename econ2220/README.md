@@ -21,6 +21,8 @@ css/style.css           all stil (lyst/mørkt tema, mobil)
 js/app.js               ruting (#dashboard, #m01 …), lagring, alle sider, chat
 js/problems*.js         oppgavemaler (gen, q, ans/opts/expect, hint, steps, interp)
 js/labs.js              interaktive modeller (Plotly)
+js/figs.js              figurer (SVG) i teksten
+data/figplace.js        hvor figurene står i modulene
 data/modules/m01–m12.js modulinnhold
 data/ext/m01–m12.js     fordypning per modul: lang gjennomgang, eksempler, vanlige feil, ekstra quiz og oppgaver
 data/math.js            matematisk fundament og øvingsoppgaver
