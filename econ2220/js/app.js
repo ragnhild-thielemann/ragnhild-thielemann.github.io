@@ -17,8 +17,8 @@ const STATUS=['Ikke startet','Påbegynt','Behersker'];
 
 /* ---------- lagring: lokalt + Claude-konto (db) ---------- */
 const KEY='mikro2-v2';
-let S={ts:0,mods:{},plan:{},prob:{},ex:{},exams:{},hist:[],stars:{},drill:{},quiz:{},notes:{},ui:{}};
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.mods)S=Object.assign(S,s)}catch(e){}
+let S={ts:0,sec:{},mods:{},plan:{},prob:{},ex:{},exams:{},hist:[],stars:{},drill:{},quiz:{},notes:{},ui:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.mods)S=Object.assign(S,s)}catch(e){}S.sec=S.sec||{};
 let storeMode='lokalt i denne nettleseren',dbDoc=null,saveT=null;
 function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(saveT);if(dbDoc)saveT=setTimeout(()=>dbDoc.set({json:JSON.stringify(S),ts:S.ts}).catch(()=>{}),1500)}
 (async()=>{try{const db=await window.claude?.use?.('db'),user=await window.claude?.use?.('user');if(!db||!user)return;const id=await user.id();if(!id)return;dbDoc=db.doc('data/users/'+id+'/state');const snap=await dbDoc.get();if(snap.exists){const d=snap.data();if(d.ts>S.ts&&d.json){const r=JSON.parse(d.json);if(r&&r.mods){S=Object.assign(S,r);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}route()}}}else if(!snap.metadata?.fromCache&&S.ts)dbDoc.set({json:JSON.stringify(S),ts:S.ts});storeMode='på Claude-kontoen din (og lokalt)';const st=$('#store');if(st)st.textContent='Lagring: '+storeMode}catch(e){}})();
@@ -109,26 +109,43 @@ function GameLab(el){el.innerHTML=`<div class="lab"><div class="ctrl"><label cla
 /* ---------- beregninger ---------- */
 function weekNow(){const t=today(),W=M.plan.weeks;let w=W[0];for(const x of W)if(x.start<=t)w=x;return w}
 function dueList(){const t=today(),out=[];MODS.forEach(m=>{const s=mstate(m.id);if(!s.status||!s.last)return;const base=s.status===2?[3,7,14,30][Math.min(s.reps,3)]:2;const iv=s.hard?Math.max(1,Math.round(base/2)):base;const due=daysBetween(s.last,t);if(due>=iv)out.push({m,over:due-iv})});return out.sort((a,b)=>b.over-a.over)}
-function progress(){let p=0;MODS.forEach(m=>{const s=mstate(m.id);p+=s.status===2?1:s.status===1?0.4:0;const ex=m.exercises.filter(e=>S.ex[e.id]).length/m.exercises.length;p+=s.status<2?0.4*ex:0});return Math.min(100,Math.round(100*p/MODS.length))}
+/* mestring per modul (som MAT1125): pensumkart + forståelse + oppgaver */
+const LVL=['Ikke startet','Lest','Øvd','Sitter'],GN=['ikke startet','påbegynt','øvd','sitter'];
+const slug=t=>t.toLowerCase().replace(/<[^>]+>|\\\(.*?\\\)/g,'').replace(/[^a-zæøå0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
+const SECC={};function secs(m){if(SECC[m.id])return SECC[m.id];const out=[],re=/<h2>(.*?)<\/h2>/g;let x;while((x=re.exec(m.theory))){const t=x[1].replace(/<[^>]+>/g,'').trim();if(/^vanlige feil/i.test(t))continue;out.push({id:m.id+':'+slug(t),t:t.replace(/^\d+\.\s*/,'').replace(/^Fordypning [A-Z]:\s*/,'')})}return SECC[m.id]=out}
+const genOf=m=>PROBLEMS.filter(p=>T2M[p.topic]===m.id||m.topics.includes(p.topic));
+const exOf=m=>examTasks().filter(t=>t.mods.includes(m.id));
+function mastery(m){const sc=secs(m),P=sc.length?sc.reduce((a,c)=>a+(S.sec[c.id]||0),0)/(3*sc.length):0;
+ const ql=m.quiz.length,qz=S.quiz[m.id],gs=genOf(m).map(p=>S.prob[p.id]).filter(Boolean),gr=gs.filter(r=>r.last).length;
+ const Q=((qz?qz.s:0)+gr)/Math.max(24,(qz?ql:0)+gs.length);
+ const os=m.exercises.reduce((a,e)=>a+(S.ex[e.id]==='self'?1:S.ex[e.id]==='help'?0.5:0),0)+exOf(m).filter(t=>S.exams[t.id]).length;
+ const O=Math.min(1,os/10),Mm=0.3*P+0.35*Q+0.35*O;return{M:Mm,P,Q,O,g:Mm<0.15?0:Mm<0.4?1:Mm<0.7?2:3}}
+function progress(){return Math.round(100*MODS.reduce((a,m)=>a+mastery(m).M,0)/MODS.length)}
 const exTotal=()=>MODS.reduce((a,m)=>a+m.exercises.length,0),exDone=()=>Object.values(S.ex).filter(Boolean).length;
 const examTasks=()=>M.exams.flatMap(e=>e.tasks.filter(t=>t.mods.length)),examDone=()=>examTasks().filter(t=>S.exams[t.id]).length;
 const sessions=()=>Object.values(S.mods).reduce((a,s)=>a+(s.sess||[]).length,0)+Object.values(S.plan).filter(Boolean).length;
 
 /* ---------- visninger ---------- */
 const V={};
-V.dashboard=()=>{const w=weekNow(),due=dueList(),t=today(),up=M.lectures.filter(l=>l.date>=t).slice(0,3),h=new Date().getHours();
- const dr=S.drill.date===t?S.drill:{n:0,ok:0};
- app.innerHTML=`<h1>${h<10?'God morgen':h<18?'God dag':'God kveld'}!</h1><p class="lead">Oversikt over hvor du står i ECON2220 Mikroøkonomi 2. ${esc(M.exam.label)}.</p>
- <div class="cards"><div class="card stat"><b>${progress()} %</b><span>samlet fremdrift i pensum</span><i class="bar"><i style="width:${progress()}%"></i></i></div>
- <div class="card stat"><b>${sessions()}</b><span>læringsøkter og planoppgaver</span></div>
- <div class="card stat"><b>${exDone()}<small> / ${exTotal()}</small></b><span>moduloppgaver løst</span></div>
- <div class="card stat"><b>${examDone()}<small> / ${examTasks().length}</small></b><span>UiO-eksamensoppgaver løst</span></div>
- <div class="card stat"><b>${dr.n}<small> i dag</small></b><span>treningsoppgaver · ${dr.ok} riktige · <a href="#trening">Tren nå</a></span></div></div>
+V.dashboard=()=>{const w=weekNow(),due=dueList(),t=today(),up=M.lectures.filter(l=>l.date>=t).slice(0,3);
+ const dr=S.drill.date===t?S.drill:{n:0,ok:0},dd=Math.ceil((new Date(M.exam.date)-new Date())/864e5);
+ app.innerHTML=`<section class="board card"><div class="btop"><div><h1>ECON2220 – studielogg</h1><p>Mikroøkonomi 2. Klikk en rute i pensumkartet for å flytte seksjonen ett steg fram: lest, øvd, sitter.</p></div>
+ <div class="figs"><div class="fg"><b>${dd>0?dd:'✓'}</b><span>dager til eksamen 18. mai</span></div><div class="fg"><b>${progress()} %</b><span>samlet mestring</span></div></div></div>
+ <div id="pmap"></div>
+ <div class="plegend"><span><i></i>Ikke startet</span><span><i class="s1"></i>Lest</span><span><i class="s2"></i>Øvd på oppgaver</span><span><i class="s3"></i>Sitter (kan forklare og bruke)</span></div>
+ <div class="ptip" id="ptip" aria-live="polite"></div>
+ <h2 class="ph">Oppgaver per modul</h2><div class="pprog" id="pprog"></div>
+ <div class="plegend"><span><i class="g"></i>Riktig / løst selvstendig</span><span><i class="y"></i>Forsøkt / løst med hjelp</span><span><i></i>Ikke gjort</span></div>
+ <details class="mgx"><summary>Slik regnes mestring per modul</summary><p>Mestring = 30 % pensumkart (lest = 1/3, øvd = 2/3, sitter = 1 per seksjon) + 35 % forståelse (riktige svar på kunnskapstesten og i oppgavegeneratoren, med full vekt etter 24 besvarte) + 35 % oppgaver (løst selvstendig = 1, med hjelp = ½, pluss tidligere eksamensoppgaver du har løst; full vekt ved 10 poeng). Nivåer: under 15 % = ikke startet, 15–40 % = påbegynt, 40–70 % = øvd, over 70 % = sitter. Å åpne en modul eller registrere en økt gir ingen mestring i seg selv.</p></details></section>
  <div class="two"><div class="card"><h2 style="margin-top:0">Denne uken · ${esc(w.label)}</h2><p class="small">Fase ${w.phase}: ${esc(M.plan.phases[w.phase-1].name)} · ${esc(w.title)}</p><div id="wk"></div><p><a href="#plan">Hele studieplanen →</a></p></div>
- <div><div class="card"><h2 style="margin-top:0">Bør repeteres</h2>${due.length?'<ul class="list">'+due.slice(0,6).map(d=>`<li><a href="#${d.m.id}">Modul ${d.m.num}: ${esc(d.m.short)}</a> ${d.over>0?`<span class="chip warn">${d.over} d over</span>`:'<span class="chip">i dag</span>'}</li>`).join('')+'</ul>':'<p class="small"><i>Ingenting forfaller ennå. Moduler kommer i repetisjonskøen når du har jobbet med dem.</i></p>'}</div>
- <div class="card" style="margin-top:14px"><h2 style="margin-top:0">Neste forelesninger</h2>${up.length?'<ul class="list">'+up.map(l=>`<li><b>${nbDate(l.date)}</b> · F${l.n}: ${esc(l.t)} <span class="small">${esc(l.ch)}</span>${l.mod?` <a class="chip" href="#${l.mod}">Modul ${MOD[l.mod].num}</a>`:''}</li>`).join('')+'</ul>':'<p class="small">Ingen flere forelesninger.</p>'}</div></div></div>
- <h2>Moduler</h2><div class="mgrid">${MODS.map(mcard).join('')}</div>`;
- planWeek(w,$('#wk'));math(app)};
+ <div><div class="card"><h2 style="margin-top:0">Bør repeteres</h2>${due.length?'<ul class="list">'+due.slice(0,6).map(d=>`<li><a href="#${d.m.id}">Modul ${d.m.num}: ${esc(d.m.short)}</a> ${d.over>0?`<span class="chip warn">${d.over} d over</span>`:'<span class="chip">i dag</span>'}</li>`).join('')+'</ul>':'<p class="small"><i>Ingenting forfaller ennå. Moduler kommer i repetisjonskøen når du har jobbet med dem.</i></p>'}<p class="small">Trening i dag: ${dr.n} oppgaver, ${dr.ok} riktige · <a href="#trening">Tren nå</a></p></div>
+ <div class="card" style="margin-top:14px"><h2 style="margin-top:0">Neste forelesninger</h2>${up.length?'<ul class="list">'+up.map(l=>`<li><b>${nbDate(l.date)}</b> · F${l.n}: ${esc(l.t)} <span class="small">${esc(l.ch)}</span>${l.mod?` <a class="chip" href="#${l.mod}">Modul ${MOD[l.mod].num}</a>`:''}</li>`).join('')+'</ul>':'<p class="small">Ingen flere forelesninger.</p>'}</div></div></div>`;
+ planWeek(w,$('#wk'));drawMap();drawProg();math(app)};
+function drawMap(){const el=$('#pmap');if(!el)return;el.innerHTML=MODS.map(m=>{const sc=secs(m),ms=mastery(m);return `<div class="prow"><h3><a href="#${m.id}">${m.num}. ${esc(m.short)}</a><small>${sc.length} seksjoner · ${GN[ms.g]}</small></h3><div class="pcells">${sc.map((c,i)=>{const v=S.sec[c.id]||0;return `<button class="pcell" data-c="${esc(c.id)}" data-s="${v}" title="${esc(m.num+'.'+(i+1)+' '+c.t+' – '+LVL[v])}" aria-label="${esc(m.num+'.'+(i+1)+' '+c.t+': '+LVL[v])}">${m.num}.${i+1}</button>`}).join('')}</div><div class="ppct" title="Mestring i modulen">${Math.round(100*ms.M)} %</div></div>`}).join('');
+ el.querySelectorAll('.pcell').forEach(b=>{b.onclick=()=>{const id=b.dataset.c,v=((S.sec[id]||0)+1)%4;if(v)S.sec[id]=v;else delete S.sec[id];const mid=id.split(':')[0];if(v)touch(mid);else save();const sc=secs(MOD[mid]),c=sc.find(x=>x.id===id);drawMap();drawProg();const tot=document.querySelector('.fg:nth-child(2) b');if(tot)tot.textContent=progress()+' %';$('#ptip').innerHTML=`<b>${MOD[mid].num}.${sc.indexOf(c)+1} ${esc(c.t)}</b>: ${LVL[v].toLowerCase()} · <a href="#${mid}" data-teori="${mid}">les seksjonen</a>`;const a=$('#ptip a');if(a)a.onclick=()=>{S.ui['tab-'+mid]='teori';save()}};b.onmouseenter=()=>{$('#ptip').textContent=b.title}})}
+function barRow(lbl,ok,tr,n){const g=n?100*ok/n:0,y=n?100*tr/n:0;return `<div class="pr"><span>${lbl}</span><div class="pbar" role="img" aria-label="${ok} riktig/løst, ${tr} forsøkt, ${n-ok-tr} ikke gjort av ${n}"><i class="g" style="width:${g}%"></i><i class="y" style="width:${y}%"></i></div><b>${ok}/${n}</b></div>`}
+function drawProg(){const el=$('#pprog');if(!el)return;el.innerHTML=MODS.map(m=>{const ms=mastery(m),qz=S.quiz[m.id],gp=genOf(m),gr=gp.filter(p=>S.prob[p.id]&&S.prob[p.id].last).length,gt=gp.filter(p=>S.prob[p.id]&&!S.prob[p.id].last).length,es=m.exercises.filter(e=>S.ex[e.id]==='self').length,eh=m.exercises.filter(e=>S.ex[e.id]==='help').length,xs=exOf(m);
+ return `<div class="pk"><h3><a href="#${m.id}">${m.num}. ${esc(m.short)}</a> <span class="mg g${ms.g}">${GN[ms.g]} · ${Math.round(100*ms.M)} %</span></h3>${barRow('Kunnskapstest',qz?qz.s:0,qz?m.quiz.length-qz.s:0,m.quiz.length)}${barRow('Generator',gr,gt,gp.length)}${barRow('Oppgaver',es,eh,m.exercises.length)}${xs.length?barRow('Eksamen',xs.filter(t=>S.exams[t.id]).length,0,xs.length):''}</div>`}).join('')}
 const mcard=m=>{const s=mstate(m.id),d=m.exercises.filter(e=>S.ex[e.id]).length;return `<a class="mcard" href="#${m.id}"><span class="meta">Modul ${m.num} · ${esc(m.varian)}</span><b>${esc(m.title)}</b><span class="meta">${STATUS[s.status]}${s.hard?' · vanskelig':''} · ${d}/${m.exercises.length} oppgaver</span><i class="bar"><i style="width:${s.status===2?100:Math.round(100*(0.4*(s.status>0)+0.6*d/m.exercises.length))}%"></i></i></a>`};
 function planWeek(w,el){el.innerHTML=w.tasks.map((t,i)=>{const id=w.id+'-'+i;return `<label class="task"><input type="checkbox" data-t="${id}" ${S.plan[id]?'checked':''}><span class="k">${({les:'Les',oppg:'Oppgaver',matte:'Matte',modell:'Modell',rep:'Repetisjon',forel:'Forelesning',seminar:'Seminar',eksamen:'Eksamen'})[t[0]]}</span><span>${esc(t[1])} <span class="small">≈ ${t[2]} min</span> ${t[3].map(m=>`<a class="chip" href="#${m}">M${MOD[m].num}</a>`).join('')}</span></label>`}).join('');
  el.querySelectorAll('[data-t]').forEach(c=>c.onchange=()=>{S.plan[c.dataset.t]=c.checked;save()})}
@@ -246,12 +263,13 @@ V.repetisjon=()=>{const due=dueList(),t=today();app.innerHTML=`<h1>Repetisjon</h
  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const s=mstate(b.dataset.r);s.reps=(s.reps||0)+1;s.last=t;save();V.repetisjon()})};
 
 V.progresjon=()=>{const bt={};PROBLEMS.forEach(p=>{const k=T2M[p.topic];if(!MOD[k])return;bt[k]=bt[k]||{n:0,ok:0};bt[k].n++;if(S.prob[p.id]?.last)bt[k].ok++});
- app.innerHTML=`<h1>Progresjon</h1><p class="small" id="st2">Lagring: ${esc(storeMode)}.</p><div class="cards"><div class="card stat"><b>${progress()} %</b><span>samlet fremdrift</span></div><div class="card stat"><b>${exDone()}/${exTotal()}</b><span>moduloppgaver</span></div><div class="card stat"><b>${examDone()}/${examTasks().length}</b><span>eksamensoppgaver</span></div><div class="card stat"><b>${S.hist.length}</b><span>prøver levert</span></div></div>
- <h2>Per modul</h2>${MODS.map(m=>{const s=mstate(m.id),d=m.exercises.filter(e=>S.ex[e.id]).length,g=bt[m.id]||{n:0,ok:0},pc=Math.round(100*(d/m.exercises.length*0.5+(g.n?g.ok/g.n:0)*0.3+(s.status/2)*0.2));return `<div class="trow"><span><a href="#${m.id}">${m.num}. ${esc(m.short)}</a></span><i class="bar"><i style="width:${pc}%"></i></i><b>${pc} %</b><span class="small">${STATUS[s.status]}</span></div>`}).join('')}
+ app.innerHTML=`<h1>Progresjon</h1><p class="small" id="st2">Lagring: ${esc(storeMode)}.</p><div class="cards"><div class="card stat"><b>${progress()} %</b><span>samlet mestring</span></div><div class="card stat"><b>${exDone()}/${exTotal()}</b><span>moduloppgaver</span></div><div class="card stat"><b>${examDone()}/${examTasks().length}</b><span>eksamensoppgaver</span></div><div class="card stat"><b>${S.hist.length}</b><span>prøver levert</span></div></div>
+ <h2>Mestring per modul</h2>${MODS.map(m=>{const ms=mastery(m),pc=Math.round(100*ms.M);return `<div class="trow"><span><a href="#${m.id}">${m.num}. ${esc(m.short)}</a></span><i class="bar"><i style="width:${pc}%"></i></i><b>${pc} %</b><span class="small">${GN[ms.g]}</span></div><div class="small" style="margin:-4px 0 8px">pensumkart ${Math.round(100*ms.P)} % · forståelse ${Math.round(100*ms.Q)} % · oppgaver ${Math.round(100*ms.O)} %</div>`}).join('')}
+ <p class="small"><a href="#dashboard">Pensumkartet og oppgavene per modul ligger på dashbordet.</a></p>
  <h2>Sikkerhetskopi</h2><p class="small">Kopier teksten for å flytte fremdriften til en annen nettleser, eller lim inn en kopi og trykk «Gjenopprett».</p><textarea id="bk">${esc(JSON.stringify(S))}</textarea><div class="btns"><button id="bc">Kopier</button><button id="bi">Gjenopprett fra teksten</button><button class="ghost" id="br">Nullstill alt</button></div><p id="bm" class="small"></p>`;
  $('#bc').onclick=async()=>{try{await navigator.clipboard.writeText($('#bk').value);$('#bm').textContent='Kopiert.'}catch(e){$('#bk').select();$('#bm').textContent='Merk teksten og kopier manuelt.'}};
  $('#bi').onclick=()=>{try{const r=JSON.parse($('#bk').value);if(!r.mods)throw 0;S=Object.assign(S,r);save();$('#bm').textContent='Gjenopprettet.'}catch(e){$('#bm').textContent='Teksten kunne ikke leses.'}};
- $('#br').onclick=()=>{$('#bm').innerHTML='Sikker? <button id="by" class="sm">Ja, nullstill</button>';$('#by').onclick=()=>{S={ts:0,mods:{},plan:{},prob:{},ex:{},exams:{},hist:[],stars:{},drill:{},quiz:{},notes:{},ui:{}};save();V.progresjon()}}};
+ $('#br').onclick=()=>{$('#bm').innerHTML='Sikker? <button id="by" class="sm">Ja, nullstill</button>';$('#by').onclick=()=>{S={ts:0,sec:{},mods:{},plan:{},prob:{},ex:{},exams:{},hist:[],stars:{},drill:{},quiz:{},notes:{},ui:{}};save();V.progresjon()}}};
 
 V.begreper=()=>{app.innerHTML=`<h1>Begreper og formler</h1><div class="filters"><label class="sel grow"><span>Søk</span><input id="q" type="search" placeholder="f.eks. Slutsky, MSB, Pigou, grunnrente"></label></div><h2>Formelsamling</h2><div id="fo" class="fgrid"></div><h2>Begreper</h2><dl id="be" class="terms"></dl>`;
  const draw=()=>{const q=$('#q').value.toLowerCase(),mm=k=>MOD[T2M[k]];
