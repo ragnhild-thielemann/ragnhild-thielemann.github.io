@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="nb"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timeplan vår 2027 · Studielogg</title>
+<meta name="description" content="Studielogg fra bachelorprogrammet Matematikk: finans, forsikring og økonomi ved Universitetet i Oslo.">
+<link rel="stylesheet" href="assets/style.css?v=9">
+<style>
+.tp-opt{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin:6px 0;cursor:pointer;background:var(--panel)}
+.tp-opt input{margin-top:4px}.tp-opt>span:nth-child(2){flex:1}
+.tp-n{font-size:12px;padding:2px 8px;border-radius:10px;white-space:nowrap}.tp-n.ok{background:var(--ok-soft);color:var(--ok)}.tp-n.bad{background:var(--bad-soft);color:var(--bad)}
+.tp-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:10px 0}.tp-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tp-wrap{overflow-x:auto}.tp-grid{display:grid;grid-template-columns:40px repeat(5,minmax(110px,1fr));min-width:620px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tp-col{border-left:1px solid var(--line)}.tp-col.tp-hours{border-left:0}
+.tp-dh{height:32px;line-height:32px;text-align:center;font-size:13px;font-weight:600;border-bottom:1px solid var(--line);background:var(--bg);text-transform:capitalize}
+.tp-h{font-size:11px;color:var(--faint);text-align:right;padding:2px 6px 0 0;border-bottom:1px dashed var(--line);box-sizing:border-box}
+.tp-day{position:relative;background:repeating-linear-gradient(to bottom,transparent 0,transparent 45px,var(--line) 45px,var(--line) 46px)}
+.tp-ev{position:absolute;box-sizing:border-box;padding:3px 5px;border:0;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 14%,var(--panel));color:var(--ink);font:12px/1.25 var(--sans);text-align:left;overflow:hidden;border-radius:4px;cursor:pointer}
+.tp-ev span{color:var(--muted)}.tp-ev.conf{outline:2px solid var(--bad);outline-offset:-2px}.tp-ev.exam{background:var(--c);color:#fff;font-weight:600}.tp-ev.exam span{color:#fff}
+.tp-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+tr.tp-bad td{background:var(--bad-soft)}
+#tpList table,#tpExams table{display:block;overflow-x:auto;max-width:100%}#tpList td{min-width:70px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Meny">☰</button>
+  <a class="brand" href="index.html"><span class="brand-code">Studielogg</span><span class="brand-sub">Matematikk og økonomi · Universitetet i Oslo</span></a>
+  <div class="countdown" id="countdown"></div>
+</header>
+<div class="layout">
+  <nav class="sidebar" id="sidebar"><a href="index.html" class=""><span>1</span>Forside</a><a href="studier.html" class=""><span>2</span>Studier</a><a href="timeplan.html" class="sub active">Timeplan V27</a><a href="prosjekter.html" class=""><span>3</span>Prosjekter</a><a href="stortinget/" class="sub">Statsbudsjettet 2027</a><a href="stortinget/analyse.html" class="sub">Taler og stemmer</a><div class="grp">Øvingssider</div><a href="mat1125.html" class="sub">MAT1125</a><a href="stk2100/" class="sub">STK2100</a><a href="econ1310/" class="sub">ECON1310</a><a href="econ2220/" class="sub">ECON2220</a><div class="nav-sep"></div><a href="index.html#om" class=""><span>ⓘ</span>Om siden</a><div class="nav-foot">Fremdrift på øvingssidene lagres lokalt i nettleseren (localStorage).</div></nav>
+  <main class="content" id="app">
+<h1>Timeplan vår 2027</h1>
+<p class="lead">ECON2220, ECON1310, STK2100 og exphil. Hentet fra UiOs timeplansystem (TP) 19. desember 2026. Sjekk TP før semesterstart, fordi rom og tider kan endres.</p>
+
+<div class="callout warn" id="tpWarn"></div>
+
+<div class="card" style="margin:14px 0">
+  <h3>Mine grupper</h3>
+  <p class="small muted" style="margin:0 0 10px">Exphil-gruppen er satt til gruppe 218 (MN, torsdag 10.15). Velg seminargruppe i ECON2220 og ECON1310. Valget lagres i denne nettleseren. Tallet viser hvor mange ganger gruppen kolliderer med noe annet du har valgt.</p>
+  <div class="grid g2" id="tpChoices"></div>
+</div>
+
+<div class="card" style="margin:14px 0">
+  <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+    <h3 style="margin:0">Uke <span id="tpWeekNo"></span> <span class="small muted" id="tpWeekRange"></span></h3>
+    <div class="row" style="gap:6px"><button class="btn sm" id="tpPrev">← Forrige</button><select id="tpWeekSel"></select><button class="btn sm" id="tpNext">Neste →</button></div>
+  </div>
+  <div class="tp-legend" id="tpLegend"></div>
+  <div class="tp-wrap"><div class="tp-grid" id="tpGrid"></div></div>
+  <p class="small muted" style="margin:8px 0 0">Rød kant betyr kollisjon. Trykk på en time for rom og detaljer.</p>
+  <div id="tpDetail" class="small"></div>
+</div>
+
+<div class="grid g2">
+  <div class="card"><h3>Kollisjoner med valgene dine</h3><div id="tpConf"></div></div>
+  <div class="card"><h3>Eksamener</h3><div id="tpExams"></div><p style="margin:12px 0 0"><button class="btn primary sm" id="tpIcs">Last ned som kalender (.ics)</button></p><p class="small muted" style="margin:6px 0 0">Kalenderfilen inneholder valgene dine og kan importeres i Google Kalender, Outlook eller Apple Kalender.</p></div>
+</div>
+
+<div class="card" style="margin:14px 0"><h3>Hele semesteret</h3><div id="tpList"></div></div>
+<p class="small muted">Kilde: <a href="https://tp.educloud.no/uio/timeplan/">tp.educloud.no</a> (emnetimeplaner for ECON2220, ECON1310, STK2100 og EXPHIL03, V27).</p>
+  </main>
+</div>
+<script>
+(function(){ var b = document.getElementById('menuBtn'), sb = document.getElementById('sidebar'); try { if (localStorage.getItem('navc') === '1' && innerWidth > 900) document.body.classList.add('navc'); } catch (e) {} b.addEventListener('click', function(){ if (innerWidth > 900) { var c = document.body.classList.toggle('navc'); try { localStorage.setItem('navc', c ? '1' : '0'); } catch (e) {} } else sb.classList.toggle('open'); }); })();
+(function(){
+  var exams = [['MAT1125', new Date(2026, 11, 18)], ['Exphil', new Date(2027, 4, 4)], ['ECON2220', new Date(2027, 4, 18)], ['STK2100', new Date(2027, 4, 26)], ['ECON1310', new Date(2027, 4, 28)]], now = new Date(), next = null;
+  exams.forEach(function(e){ if (e[1] >= new Date(now.getFullYear(), now.getMonth(), now.getDate()) && (!next || e[1] < next[1])) next = e; });
+  if (next) { var d = Math.round((next[1] - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5); document.getElementById('countdown').innerHTML = 'Neste eksamen: ' + next[0] + ' · <b>' + (d === 0 ? 'i dag' : d + (d === 1 ? ' dag' : ' dager')) + '</b>'; }
+})();
+</script>
+<script>
+(function(){
+var C={ECON2220:{n:'ECON2220',f:'Mikroøkonomi 2',c:'#1f5c73',url:'econ2220/'},ECON1310:{n:'ECON1310',f:'Makroøkonomi 1',c:'#b0466b',url:'econ1310/'},STK2100:{n:'STK2100',f:'Maskinlæring',c:'#2f7a4b',url:'stk2100/'},EXPHIL:{n:'Exphil',f:'Examen philosophicum',c:'#a2620f',url:''}};
+var ES='Eilert Sundts hus, Ragnar Frischs aud. 1',HH='Harriet Holters hus, seminarrom ',VB='Vilhelm Bjerknes\u2019 hus, aud. ',GM='Georg Morgenstiernes hus, seminarrom 204',SL='Sophus Lies auditorium';
+var ws=['01-20','01-27','02-03','02-10','02-17','02-24','03-03','03-10','03-17','03-31','04-07','04-14','04-21'];
+var A=[
+ {id:'stk-m',c:'STK2100',t:'Forelesning/øvelser',fx:1,tm:'10:15-12:00',loc:VB+'1',d:['01-18','01-25','02-01','02-08','02-15','02-22','03-01','03-08','03-15','04-05','04-12','04-19','04-26','05-03','05-10']},
+ {id:'stk-t',c:'STK2100',t:'Forelesning/øvelser',fx:1,tm:'10:15-12:00',loc:VB+'1',d:['01-19','01-26','02-02','02-09','02-16','02-23','03-02','03-09','03-16','03-30','04-06','04-13','04-20','04-27','05-04','05-11','05-18']},
+ {id:'stk-f',c:'STK2100',t:'Øvelser',fx:1,tm:'10:15-12:00',loc:VB+'5',d:['01-22','01-29','02-05','02-12','02-19','02-26','03-05','03-12','03-19','04-02','04-09','04-16','04-23','04-30','05-07','05-14','05-21']},
+ {id:'e22-f',c:'ECON2220',t:'Forelesning',fx:1,tm:'10:15-12:00',loc:ES,d:['01-21','01-28','02-04','02-11','02-18','02-25','03-04','03-18','04-01','04-08','04-15','04-22','04-29','05-05']},
+ {id:'e22-f2',c:'ECON2220',t:'Forelesning (flyttet)',fx:1,tm:'16:15-18:00',loc:ES,d:['03-11']},
+ {id:'e22-s1',c:'ECON2220',g:'ECON2220',t:'Seminar 1 (FFØ og ECDA)',tm:'10:15-12:00',loc:HH+'124',d:['02-03','02-10','02-17','02-24','03-03','03-10','03-17','03-31','04-07','04-14','04-21']},
+ {id:'e22-s2',c:'ECON2220',g:'ECON2220',t:'Seminar 2 (INTER, OADM og UTV)',tm:'14:15-16:00',loc:HH+'114',d:['02-03','02-10','02-17','02-24','03-03','03-10','03-17','03-31','04-07','04-14','04-21']},
+ {id:'e22-s3',c:'ECON2220',g:'ECON2220',t:'Seminar 3',tm:'14:15-16:00',loc:HH+'132',d:['02-02','02-09','02-16','02-23','03-02','03-09','03-16','03-30','04-06','04-13','04-20']},
+ {id:'e22-s4',c:'ECON2220',g:'ECON2220',t:'Seminar 4 (digitalt)',tm:'12:15-14:00',loc:HH+'017',d:['02-03','02-10','02-17','02-24','03-03','03-10','03-17','03-31','04-07','04-14','04-21']},
+ {id:'e13-f',c:'ECON1310',t:'Forelesning',fx:1,tm:'12:15-14:00',loc:ES,d:['01-20','01-27','02-03','02-10','02-17','02-24','03-03','03-10','03-17','03-31','04-07','04-14','04-21','04-28','05-05']},
+ {id:'e13-o',c:'ECON1310',t:'Oppgavesamling',fx:1,tm:'10:15-12:00',loc:ES,d:['02-19','03-19']},
+ {id:'e13-s1',c:'ECON1310',g:'ECON1310',t:'Seminar 1 (FFØ, ECFIN og ECDA)',tm:'14:15-16:00',loc:HH+'114',d:['02-02','02-09','02-16','02-23','03-02','03-09','03-16','03-30','04-06','04-13']},
+ {id:'e13-s2',c:'ECON1310',g:'ECON1310',t:'Seminar 2 (INTER og OADM)',tm:'14:15-16:00',loc:HH+'114',d:['02-04','02-11','02-18','02-25','03-04','03-11','03-18','04-01','04-08','04-15']},
+ {id:'e13-s3',c:'ECON1310',g:'ECON1310',t:'Seminar 3 (FPØ og UTV)',tm:'12:15-14:00',loc:HH+'124',d:['02-01','02-08','02-15','02-22','03-01','03-08','03-15','04-05','04-12'],x:[['03-30','14:15-16:00']]},
+ {id:'e13-s4',c:'ECON1310',g:'ECON1310',t:'Seminar 4 (digitalt)',tm:'10:15-12:00',loc:HH+'017',d:['02-04','02-11','02-18','02-25','03-04','03-11','03-18','04-01','04-08','04-15']},
+ {id:'ex-g',c:'EXPHIL',t:'Seminar, gruppe 218 MN (obligatorisk oppmøte)',fx:1,tm:'10:15-12:00',loc:GM,d:['01-21','02-04','02-18','03-04','03-18','04-08','04-22']},
+ {id:'ex-f',c:'EXPHIL',t:'Forelesning (norsk)',fx:1,tm:'14:15-16:00',loc:SL,d:['01-18','01-19','01-25','01-26','02-01','02-02','02-08','02-09','02-15','02-16','03-01','03-02','03-08','03-09','03-15','03-16','04-05','04-06','04-12','04-13','04-26']}
+];
+var EX=[['EXPHIL','05-04','09:30-12:00','Hjemmeeksamen og oppgave (Wiseflow)'],['ECON2220','05-18','15:00-18:00','Skriftlig eksamen, Silurveien 2, sal 4D'],['STK2100','05-26','15:00-19:00','Skriftlig eksamen, Silurveien 2'],['ECON1310','05-28','09:00-12:00','Skriftlig eksamen, Silurveien 2, sal 3C']];
+var $=function(s){return document.querySelector(s)},esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var sel={ECON2220:'',ECON1310:''};try{var s=JSON.parse(localStorage.getItem('tp27v')||'{}');if(s.ECON2220!==undefined)sel=s}catch(e){}
+var save=function(){try{localStorage.setItem('tp27v',JSON.stringify(sel))}catch(e){}};
+var mins=function(t){var p=t.split(':');return +p[0]*60+ +p[1]};
+function events(onlyMine,extra){var out=[];A.forEach(function(a){if(a.g&&onlyMine&&sel[a.g]!==a.id&&a.id!==extra)return;a.d.forEach(function(d){out.push({a:a,d:d,tm:a.tm})});(a.x||[]).forEach(function(x){out.push({a:a,d:x[0],tm:x[1]})})});return out}
+function overlap(e,f){if(e.d!==f.d||e.a===f.a)return false;var a=e.tm.split('-').map(mins),b=f.tm.split('-').map(mins);return a[0]<b[1]&&b[0]<a[1]}
+function conflicts(list){var res=[];for(var i=0;i<list.length;i++)for(var j=i+1;j<list.length;j++)if(overlap(list[i],list[j]))res.push([list[i],list[j]]);return res}
+var dt=function(md){return new Date(2027,+md.slice(0,2)-1,+md.slice(3))};
+var fmt=function(md){return dt(md).toLocaleDateString('nb-NO',{weekday:'short',day:'numeric',month:'short'})};
+function choices(){var h='';['ECON2220','ECON1310'].forEach(function(g){var base=events(true).filter(function(e){return !e.a.g||e.a.g!==g});h+='<div><b>'+g+'</b>';A.filter(function(a){return a.g===g}).forEach(function(a){var mine=events(false).filter(function(e){return e.a===a}),n=0;mine.forEach(function(e){base.forEach(function(f){if(overlap(e,f))n++})});var first=mine[0];h+='<label class="tp-opt"><input type="radio" name="g'+g+'" value="'+a.id+'"'+(sel[g]===a.id?' checked':'')+'> <span>'+esc(a.t)+'<br><span class="small muted">'+dt(first.d).toLocaleDateString('nb-NO',{weekday:'long'})+' '+a.tm.replace('-','–')+'</span></span> <span class="tp-n '+(n?'bad':'ok')+'">'+(n?n+' kollisjoner':'ingen kollisjoner')+'</span></label>'});h+='<label class="tp-opt"><input type="radio" name="g'+g+'" value=""'+(sel[g]===''?' checked':'')+'> <span class="muted">Ikke valgt ennå</span></label></div>'});$('#tpChoices').innerHTML=h;
+ document.querySelectorAll('#tpChoices input').forEach(function(r){r.onchange=function(){sel[r.name.slice(1)]=r.value;save();all()}})}
+var weeks=[];for(var w=0;w<20;w++){var m=new Date(2027,0,11+7*w);weeks.push(m)}
+var wk=function(d){var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);var y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)};
+var cur=0;(function(){var now=new Date();for(var i=0;i<weeks.length;i++)if(now>=weeks[i])cur=i;if(now<weeks[0])cur=1})();
+function grid(){var mon=weeks[cur],mine=events(true),cf=conflicts(mine),bad=new Set();cf.forEach(function(p){bad.add(p[0]);bad.add(p[1])});
+ $('#tpWeekNo').textContent=wk(mon);var fri=new Date(mon);fri.setDate(fri.getDate()+4);$('#tpWeekRange').textContent=mon.toLocaleDateString('nb-NO',{day:'numeric',month:'short'})+' – '+fri.toLocaleDateString('nb-NO',{day:'numeric',month:'short'});$('#tpWeekSel').value=cur;
+ var H0=8,H1=19,ph=46,h='<div class="tp-col tp-hours"><div class="tp-dh"></div>';for(var t=H0;t<H1;t++)h+='<div class="tp-h" style="height:'+ph+'px">'+String(t).padStart(2,'0')+'</div>';h+='</div>';
+ for(var i=0;i<5;i++){var d=new Date(mon);d.setDate(d.getDate()+i);var md=String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');var ex=EX.filter(function(e){return e[1]===md});
+  h+='<div class="tp-col"><div class="tp-dh">'+d.toLocaleDateString('nb-NO',{weekday:'short',day:'numeric',month:'numeric'})+'</div><div class="tp-day" style="height:'+(H1-H0)*ph+'px">';
+  mine.filter(function(e){return e.d===md}).concat(ex.map(function(e){return{a:{c:e[0],t:'EKSAMEN',loc:e[3]},d:md,tm:e[2],ex:1}})).forEach(function(e){var t=e.tm.split('-').map(mins),top=(t[0]-H0*60)/60*ph,ht=(t[1]-t[0])/60*ph,col=C[e.a.c].c;
+   var same=mine.filter(function(f){return f!==e&&overlap(e,f)});var idx=same.filter(function(f){return mine.indexOf(f)<mine.indexOf(e)}).length,nn=same.length+1;
+   h+='<button class="tp-ev'+(bad.has(e)?' conf':'')+(e.ex?' exam':'')+'" style="top:'+top+'px;height:'+ht+'px;left:'+(idx*100/nn)+'%;width:'+(100/nn)+'%;--c:'+col+'" data-i="'+esc(C[e.a.c].n+' · '+e.a.t+' · '+fmt(md)+' '+e.tm.replace('-','–')+' · '+(e.a.loc||''))+'"><b>'+C[e.a.c].n+'</b> '+esc(e.a.t)+'<br><span>'+e.tm.replace('-','–')+'</span></button>'});
+  h+='</div></div>'}
+ $('#tpGrid').innerHTML=h;document.querySelectorAll('.tp-ev').forEach(function(b){b.onclick=function(){$('#tpDetail').innerHTML='<p style="margin:8px 0 0">'+b.dataset.i+'</p>'}})}
+function confList(){var cf=conflicts(events(true));if(!cf.length){$('#tpConf').innerHTML='<p class="small">Ingen kollisjoner.</p>';return}
+ var g={};cf.forEach(function(p){var k=C[p[0].a.c].n+' '+p[0].a.t+' ↔ '+C[p[1].a.c].n+' '+p[1].a.t;(g[k]=g[k]||[]).push(p[0].d)});
+ $('#tpConf').innerHTML='<ul class="small" style="padding-left:18px;margin:0">'+Object.keys(g).map(function(k){return '<li><b>'+esc(k)+'</b><br>'+g[k].map(fmt).join(', ')+'</li>'}).join('')+'</ul>'}
+function warn(){var n=events(true).filter(function(e){return e.a.id==='ex-g'}).filter(function(e){return events(true).some(function(f){return f.a.id==='e22-f'&&overlap(e,f)})}).length;
+ $('#tpWarn').innerHTML='<b>Kollisjon:</b> exphil-seminaret ditt (gruppe 218, torsdag 10.15–12.00) går samtidig med forelesningen i ECON2220 '+n+' torsdager ('+A[15].d.filter(function(d){return A[3].d.indexOf(d)>=0}).map(fmt).join(', ')+'). Seminaret har obligatorisk oppmøte. På disse dagene må du ta igjen forelesningen i ECON2220 på egen hånd (forelesningsnotater og <a href="econ2220/">øvingssiden</a>), eller bytte exphil-gruppe. Alternativet er å bytte exphil-gruppe, hvis det er mulig: gruppe 215 (MN, onsdag 14.15) kolliderer ikke med noen forelesninger, bare med ECON2220 seminar 2. Gruppe 113 (MN, onsdag 12.15) kolliderer med forelesningen i ECON1310.'}
+function exams(){var now=new Date();$('#tpExams').innerHTML='<table><tbody>'+EX.map(function(e){var d=dt(e[1]),dd=Math.ceil((d-now)/864e5);return '<tr><td><b>'+C[e[0]].n+'</b></td><td>'+d.toLocaleDateString('nb-NO',{weekday:'short',day:'numeric',month:'long'})+'<br><span class="small muted">'+e[2].replace('-','–')+' · '+esc(e[3])+'</span></td><td class="small muted">'+(dd>0?dd+' dager':'')+'</td></tr>'}).join('')+'</tbody></table>'}
+function list(){var mine=events(true).sort(function(a,b){return (a.d+a.tm)<(b.d+b.tm)?-1:1}),bad=new Set();conflicts(mine).forEach(function(p){bad.add(p[0]);bad.add(p[1])});var h='',lastW='';
+ mine.forEach(function(e){var w=wk(dt(e.d));if(w!==lastW){h+='<tr><th colspan="4">Uke '+w+'</th></tr>';lastW=w}h+='<tr'+(bad.has(e)?' class="tp-bad"':'')+'><td>'+fmt(e.d)+'</td><td>'+e.tm.replace('-','–')+'</td><td><span class="tp-dot" style="background:'+C[e.a.c].c+'"></span>'+C[e.a.c].n+' · '+esc(e.a.t)+'</td><td class="small muted">'+esc(e.a.loc)+'</td></tr>'});
+ $('#tpList').innerHTML='<details><summary>Vis alle '+mine.length+' timer</summary><div class="inner" style="overflow-x:auto"><table class="small"><tbody>'+h+'</tbody></table></div></details>'}
+function ics(){var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Studielogg//Timeplan V27//NO','CALSCALE:GREGORIAN'],p=function(x){return String(x).padStart(2,'0')};
+ var add=function(md,tm,sum,loc,uid){var t=tm.split('-');L.push('BEGIN:VEVENT','UID:'+uid+'@studielogg','DTSTAMP:20261219T080000Z','DTSTART;TZID=Europe/Oslo:2027'+md.replace('-','')+'T'+t[0].replace(':','')+'00','DTEND;TZID=Europe/Oslo:2027'+md.replace('-','')+'T'+t[1].replace(':','')+'00','SUMMARY:'+sum.replace(/,/g,'\\,'),'LOCATION:'+String(loc||'').replace(/,/g,'\\,'),'END:VEVENT')};
+ events(true).forEach(function(e,i){add(e.d,e.tm,C[e.a.c].n+' '+e.a.t,e.a.loc,e.a.id+'-'+e.d+'-'+i)});EX.forEach(function(e,i){add(e[1],e[2],C[e[0]].n+' eksamen',e[3],'ex'+i)});L.push('END:VCALENDAR');
+ var b=new Blob([L.join('\r\n')],{type:'text/calendar'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='timeplan-v27.ics';document.body.appendChild(a);a.click();a.remove()}
+$('#tpLegend').innerHTML=Object.keys(C).map(function(k){return '<span><i style="background:'+C[k].c+'"></i>'+C[k].n+' '+C[k].f+'</span>'}).join('');
+$('#tpWeekSel').innerHTML=weeks.map(function(m,i){return '<option value="'+i+'">Uke '+wk(m)+'</option>'}).join('');
+$('#tpWeekSel').onchange=function(){cur=+this.value;grid()};$('#tpPrev').onclick=function(){if(cur>0){cur--;grid()}};$('#tpNext').onclick=function(){if(cur<weeks.length-1){cur++;grid()}};$('#tpIcs').onclick=ics;
+function all(){choices();grid();confList();list();warn()}exams();all();
+})();
+</script>
+</body></html>

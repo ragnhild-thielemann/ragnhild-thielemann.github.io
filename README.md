@@ -6,6 +6,7 @@ Publiseres med GitHub Pages på https://ragnhild-thielemann.github.io
 ## Sider
 - `index.html`: forside med oppslagstavle og byggelogg
 - `studier.html`: oversikt over fagene
+- `timeplan.html`: timeplan for våren 2027 (ECON2220, ECON1310, STK2100, exphil gruppe 218) med valg av seminargrupper, kollisjoner og .ics-eksport. Data hentet fra TP 19.12.2026.
 - `prosjekter.html`: prosjekter utenom emnene
 - `stortinget/`: hvordan Stortinget stemte over statsbudsjettet for 2027 (kopi av nettsiden i det private repoet `stortinget-budsjett`), og `stortinget/analyse.html` med analysen av taler og stemmer
 - `mat1125.html`: MAT1125 Videregående lineær algebra (pensumkart, quiz, eksamensquiz, oppgaver, eksamenssett, teoremer med bevis, spill)
