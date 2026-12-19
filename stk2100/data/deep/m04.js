@@ -83,7 +83,7 @@ pc &lt;- prcomp(X, center = FALSE); pc$rotation; pc$sdev^2 * 3/4  # prcomp deler
 z &lt;- pc$x[, 1]; theta &lt;- sum(z * y) / sum(z^2); theta * pc$rotation[, 1]</pre>
 <p>(Fortegnet på en egenvektor er vilkårlig; R kan gi $-\mathbf a_1$, og da får $\hat\theta_1$ motsatt fortegn, men $\hat\beta^{\rm pcr}$ blir den samme.)</p>
 ` },
-{ title: 'Velge $\lambda$ i praksis med glmnet', html: R`
+{ title: R`Velge $\lambda$ i praksis med glmnet`, html: R`
 <pre>library(glmnet)
 X &lt;- model.matrix(y ~ ., data = train)[, -1]   # uten skjæringsleddkolonne
 cv_r &lt;- cv.glmnet(X, train$y, alpha = 0, nfolds = 10)  # ridge

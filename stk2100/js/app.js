@@ -273,8 +273,8 @@
   function deepHTML(m) {
     const d = S.deep[m.id];
     return `<div class="callout small">${d.intro}</div>
-      <div class="card"><b class="small">Innhold</b><ol class="toc">${d.sections.map((x, i) => `<li><a href="#/modul/${m.id}/grundig/${i}">${esc(x.title)}</a></li>`).join('')}</ol></div>
-      ${d.sections.map((x, i) => `<section id="d-${i}"><h2>${star('deep:' + m.id + ':' + i, 'Modul ' + m.num + ' grundig: ' + x.title, '#/modul/' + m.id + '/grundig/' + i)} ${i + 1}. ${esc(x.title)}</h2>${askBtns('deep:' + m.id + ':' + i)}<div class="prose">${x.html}</div></section>`).join('')}`;
+      <div class="card"><b class="small">Innhold</b><ol class="toc">${d.sections.map((x, i) => `<li><a href="#/modul/${m.id}/grundig/${secKey(x, i)}">${esc(x.title)}</a></li>`).join('')}</ol></div>
+      ${d.sections.map((x, i) => { const k = secKey(x, i); return `<section id="d-${k}"><h2>${star('deep:' + m.id + ':' + k, 'Modul ' + m.num + ' grundig: ' + x.title, '#/modul/' + m.id + '/grundig/' + k)} ${i + 1}. ${esc(x.title)}</h2>${askBtns('deep:' + m.id + ':' + k)}<div class="prose">${x.html}</div></section>`; }).join('')}`;
   }
   function modExercises(m) {
     const gen = (m.exercises || []).map(e => Object.assign({ mod: m.id }, e)); const bk = bankFor(m.id);
@@ -643,12 +643,14 @@ Windows:     powershell -ExecutionPolicy Bypass -File .\\last-ned-kilder.ps1</pr
     st.quizCur = st.quizCur || {}; quizRecord(id, true); delete st.quizCur[id]; save(); rerender();
   }
 
+  // Stabil nøkkel for et avsnitt i grundig gjennomgang: egen key hvis satt, ellers posisjonen (bakoverkompatibelt).
+  const secKey = (x, i) => String(x.key !== undefined ? x.key : i);
   const strip = h => { const d = document.createElement('div'); d.innerHTML = h || ''; d.querySelectorAll('svg,pre').forEach(n => n.remove()); return d.textContent.replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim(); };
   window.STKApp = {
     context(key) {
       const [kind, a, b] = key.split(':');
       const TN = { intuisjon: 'Intuisjon', teori: 'Matematisk fundament', eksempler: 'Eksempler', sammenhenger: 'Sammenhenger', oppsummering: 'Oppsummering' };
-      if (kind === 'deep') { const m = modById(a), x = S.deep[a].sections[+b]; return { key, title: `Modul ${m.num} (${m.title}) – ${x.title}`, text: strip(x.html) }; }
+      if (kind === 'deep') { const m = modById(a), x = S.deep[a].sections.find((y, i) => secKey(y, i) === b); return { key, title: `Modul ${m.num} (${m.title}) – ${x.title}`, text: strip(x.html) }; }
       if (kind === 'tab') { const m = modById(a); const f = { intuisjon: 'intuition', teori: 'theory', eksempler: 'examples', sammenhenger: 'connections', oppsummering: 'summary' }[b]; return { key, title: `Modul ${m.num} (${m.title}) – ${TN[b]}`, text: `ESL-seksjoner: ${strip(m.esl)}\n\n` + strip(m[f]) }; }
       if (kind === 'math') { const x = S.math.find(x => x.id === a); return { key, title: 'Matematisk fundament – ' + x.title, text: strip(x.html) }; }
       if (kind === 'ex') { const e = allExercises().find(x => x.id === key.slice(3)); return { key, title: 'Oppgave: ' + e.title, text: 'OPPGAVE:\n' + strip(e.q) + '\n\nLØSNINGSFORSLAG (fra plattformen – ikke vis det til studenten uten at studenten ber om det; gi heller hint først):\n' + strip(e.sol) }; }
