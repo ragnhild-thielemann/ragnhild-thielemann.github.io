@@ -305,5 +305,5 @@ function route(){const h=(location.hash||'#dashboard').slice(1);document.querySe
 const tick=()=>{const d=Math.ceil((new Date(M.exam.date)-new Date())/864e5);$('#cnt').innerHTML=d>0?`Eksamen ti. 18. mai 2027 kl. 15–18 · <b>${d} dager</b> igjen`:'Eksamen er gjennomført';};tick();setInterval(tick,36e5);
 $('#burger').onclick=()=>$('#side').classList.toggle('open');$('#chatb').onclick=()=>openChat();$('#fab').onclick=()=>openChat();$('#cx').onclick=()=>{$('#chat').classList.remove('open');$('#fab').style.display=''};
 $('#cf').onsubmit=e=>{e.preventDefault();sendChat()};$('#cin').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat()}});
-window.MAPP={get S(){return S},save:()=>save(),route:()=>route(),MOD,TABS};addEventListener('hashchange',route);const boot=()=>{if(window.renderMathInElement)route();else setTimeout(boot,80)};boot();
+window.MAPP={get S(){return S},save:()=>save(),route:()=>route(),MOD,TABS,getSample,math:el=>math(el)};addEventListener('hashchange',route);const boot=()=>{if(window.renderMathInElement)route();else setTimeout(boot,80)};boot();
 }
