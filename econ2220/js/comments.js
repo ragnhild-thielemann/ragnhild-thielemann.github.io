@@ -150,7 +150,7 @@ function onSel(){const s=getSelection();if(!s||s.isCollapsed||!s.rangeCount){if(
  sel={o,rect:r.getBoundingClientRect()};const rc=sel.rect;add.hidden=false;
  const x=Math.min(innerWidth-add.offsetWidth-8,Math.max(8,rc.left+rc.width/2-add.offsetWidth/2));
  let y=rc.top-add.offsetHeight-8;if(y<70)y=rc.bottom+8;add.style.left=x+'px';add.style.top=y+'px'}
-let selT;document.addEventListener('selectionchange',()=>{clearTimeout(selT);selT=setTimeout(onSel,120)});
+let selT;const onSC=()=>{clearTimeout(selT);selT=setTimeout(onSel,120)};if(window.__selHooks)window.__selHooks.push(onSC);else document.addEventListener('selectionchange',onSC);
 function startNew(kind){if(!sel)return;menu.hidden=true;const{o,rect}=sel,q=o.txt.slice(o.a,o.b);if(q.length>2000)return;
  pending={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),page:page(),quote:q,pre:o.txt.slice(Math.max(0,o.a-40),o.a),suf:o.txt.slice(o.b,o.b+40),text:'',ts:Date.now(),_y:rect.top};if(kind==='claude')pending.kind='claude';
  active=pending.id;editing=null;filter='page';add.hidden=true;getSelection().removeAllRanges();sel=null;
