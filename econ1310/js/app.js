@@ -391,6 +391,14 @@ function noteBox(id) {
 }
 
 // ---------- Trening ----------
+// Hold et element på samme sted på skjermen mens innholdet rundt endres (ingen hopp)
+function keepPos(anchor, fn) {
+  const y0 = anchor.getBoundingClientRect().top; fn();
+  const fix = () => { if (!anchor.isConnected) return; const d = anchor.getBoundingClientRect().top - y0; if (Math.abs(d) > 1) window.scrollBy(0, d); };
+  fix(); requestAnimationFrame(fix);
+}
+// Ny oppgave: vis toppen av boksen rett under toppstripen hvis den er rullet ut av syne
+function showTop(el) { const t = el.getBoundingClientRect().top; if (t < 60) window.scrollBy(0, t - 64); }
 function drillBox(id, chooser) {
   return `<div class="drill card" data-dmod="${id}" data-choose="${chooser === "kind" ? "kind" : chooser ? 1 : ""}"></div>`;
 }
@@ -534,15 +542,15 @@ function mountDrills(root) {
       const sol = el.querySelector(".dsol");
       sol.innerHTML = solHTML(task, ok) + `<div class="filters"><button type="button" class="pri" data-dact="next">Neste oppgave →</button></div>`;
       renderMath(sol);
-      const nb = sol.querySelector("[data-dact=next]"); if (nb) nb.focus();
+      const nb = sol.querySelector("[data-dact=next]"); if (nb) nb.focus({ preventScroll: true });
     }
     el.addEventListener("click", e => {
       const b = e.target.closest("button"); if (!b || !task) { if (b && b.dataset.dact === "next") draw(); return; }
-      if (b.dataset.dact === "check" && !done) finish(answer(el, task, b));
-      else if (b.dataset.dact === "next") { draw(); const f0 = el.querySelector("[data-dfield]"); if (f0) f0.focus(); }
-      else if (b.dataset.dopt != null && task.mc && !done) finish(answer(el, task, b));
+      if (b.dataset.dact === "check" && !done) keepPos(b, () => finish(answer(el, task, b)));
+      else if (b.dataset.dact === "next") { draw(); showTop(el); const f0 = el.querySelector("[data-dfield]"); if (f0) f0.focus({ preventScroll: true }); }
+      else if (b.dataset.dopt != null && task.mc && !done) keepPos(b, () => finish(answer(el, task, b)));
     });
-    el.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset.dfield != null && task && !done) { e.preventDefault(); finish(answer(el, task)); } });
+    el.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset.dfield != null && task && !done) { e.preventDefault(); keepPos(e.target, () => finish(answer(el, task))); } });
     el.addEventListener("change", e => {
       const d = e.target.dataset.dsel; if (!d) return;
       if (d === "mod") { id = e.target.value; F.dmod = id; } else if (d === "lv") { lv = e.target.value; F.dlv = lv; } else { kind = e.target.value; F.dkind = kind; }
@@ -584,13 +592,13 @@ function mountSets(root) {
       el.innerHTML = `<div class="setbar"><b>Spørsmål ${st.i + 1} av ${st.list.length}</b><span class="mute small">${right} riktige så langt</span><span class="spacer"></span><button type="button" data-sa="quit">Avslutt settet</button></div>
         <div class="track thin"><div class="fill" style="width:${pct(st.i / st.list.length)}%"></div></div>${taskBody(t)}`;
       renderMath(el);
-      const f0 = el.querySelector("[data-dfield]"); if (f0) f0.focus();
+      const f0 = el.querySelector("[data-dfield]"); if (f0) f0.focus({ preventScroll: true });
     }
     function finish(ok) {
       if (st.done) return; st.done = true; record(st.task.ref, ok); st.res.push({ ok, ref: st.task.ref, task: st.task });
       const last = st.i + 1 >= st.list.length, sol = el.querySelector(".dsol");
       sol.innerHTML = solHTML(st.task, ok) + `<div class="filters"><button type="button" class="pri" data-sa="${last ? "end" : "next"}">${last ? "Se resultat" : `Neste (${st.i + 2} av ${st.list.length}) →`}</button></div>`;
-      renderMath(sol); sol.querySelector("[data-sa]").focus();
+      renderMath(sol); sol.querySelector("[data-sa]").focus({ preventScroll: true });
     }
     function summary() {
       const n = st.res.length, right = st.res.filter(x => x.ok).length, wrong = st.res.filter(x => !x.ok);
@@ -609,11 +617,11 @@ function mountSets(root) {
       if (a === "start" || a === "again") start();
       else if (a === "retry") { const only = st.res.filter(x => !x.ok).map(x => x.ref); cfg.n = only.length; start(only); }
       else if (a === "setup" || a === "quit") { st = SETS[bid] = null; setup(); }
-      else if (a === "next") { st.i++; show(); }
-      else if (a === "end") summary();
-      else if (st && st.task && !st.done && (b.dataset.dact === "check" || b.dataset.dopt != null)) finish(answer(el, st.task, b));
+      else if (a === "next") { st.i++; show(); showTop(el); }
+      else if (a === "end") { summary(); showTop(el); }
+      else if (st && st.task && !st.done && (b.dataset.dact === "check" || b.dataset.dopt != null)) keepPos(b, () => finish(answer(el, st.task, b)));
     });
-    el.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset.dfield != null && st && !st.done) { e.preventDefault(); finish(answer(el, st.task)); } });
+    el.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset.dfield != null && st && !st.done) { e.preventDefault(); keepPos(e.target, () => finish(answer(el, st.task))); } });
     if (!st) setup(); else if (st.i >= st.list.length || (st.done && st.i + 1 >= st.list.length && st.res.length === st.list.length)) summary(); else show();
   });
 }
