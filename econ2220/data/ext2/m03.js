@@ -7,7 +7,26 @@ d:{
 <p><b>Kompensert inntekt:</b> \(m'=m+x_1^A\Delta p_1\). Det er akkurat det som trengs for å kjøpe A til nye priser.</p>`,
 '2.':String.raw`<p><b>Likningen:</b> \(\Delta x_1=\Delta x_1^s+\Delta x_1^n\). I deriverte: \(\frac{\partial x_1}{\partial p_1}=\frac{\partial x_1^s}{\partial p_1}-x_1\frac{\partial x_1}{\partial m}\).</p>
 <p><b>Hvor kommer \(-x_1\) fra?</b> En prisøkning \(\Delta p_1\) gjør at det du kjøpte, koster \(x_1\Delta p_1\) mer. Det virker som en inntektsreduksjon på \(x_1\Delta p_1\). Effekten på \(x_1\) av den inntektsreduksjonen er \(-x_1\Delta p_1\cdot\partial x_1/\partial m\). Jo mer du kjøper av godet, desto større blir inntektseffekten.</p>
-<p><b>Regnemetoden på eksamen:</b> (1) Finn A med gamle priser. (2) Regn ut \(m'\). (3) Finn B med nye priser og \(m'\). (4) Finn C med nye priser og \(m\). (5) SE = B − A, IE = C − B. Kontroller at SE + IE = C − A.</p>`,
+<p><b>Regnemetoden på eksamen:</b> (1) Finn A med gamle priser. (2) Regn ut \(m'\). (3) Finn B med nye priser og \(m'\). (4) Finn C med nye priser og \(m\). (5) SE = B − A, IE = C − B. Kontroller at SE + IE = C − A.</p>
+<p><b>Utledning steg for steg</b></p>
+<p><b>Steg 1: Del totaleffekten i to.</b> Prisen går fra \(p_1\) til \(p_1'=p_1+\Delta p_1\), og inntekten er fast lik \(m\). Totaleffekten er \(\Delta x_1=x_1(p_1',m)-x_1(p_1,m)\). Legg til og trekk fra det kompenserte valget \(x_1(p_1',m')\), altså punkt B:</p>
+\[\Delta x_1=\underbrace{\big[x_1(p_1',m')-x_1(p_1,m)\big]}_{\Delta x_1^s\ (\text{A}\to\text{B})}+\underbrace{\big[x_1(p_1',m)-x_1(p_1',m')\big]}_{\Delta x_1^n\ (\text{B}\to\text{C})}.\]
+<p>Dette er bare å legge til null, så det gjelder alltid, også for store prisendringer.</p>
+<p><b>Steg 2: Finn kompensasjonen.</b> Den gamle kurven A koster \(p_1x_1^A+p_2x_2^A=m\) før og \(p_1'x_1^A+p_2x_2^A\) etter. Differansen er \(\Delta m=m'-m=x_1^A\Delta p_1\).</p>
+<p><b>Steg 3: Skriv inntektseffekten med den deriverte.</b> I B→C endres bare inntekten, fra \(m'\) til \(m\), altså med \(-\Delta m\). For små endringer er</p>
+\[\Delta x_1^n\approx\frac{\partial x_1}{\partial m}\cdot(-\Delta m)=-x_1^A\,\frac{\partial x_1}{\partial m}\,\Delta p_1.\]
+<p><b>Steg 4: Del på \(\Delta p_1\) og la \(\Delta p_1\to0\).</b></p>
+\[\frac{\Delta x_1}{\Delta p_1}=\frac{\Delta x_1^s}{\Delta p_1}-x_1\frac{\partial x_1}{\partial m}\quad\Longrightarrow\quad\frac{\partial x_1}{\partial p_1}=\frac{\partial x_1^s}{\partial p_1}-x_1\frac{\partial x_1}{\partial m}.\]
+<p><b>Samme resultat med kjerneregelen.</b> Den kompenserte etterspørselen er \(x_1^s(p_1)=x_1\big(p_1,m(p_1)\big)\) med \(m(p_1)=p_1x_1^A+p_2x_2^A\). Inntekten følger altså prisen, og \(dm/dp_1=x_1^A\). Deriver:</p>
+\[\frac{\partial x_1^s}{\partial p_1}=\frac{\partial x_1}{\partial p_1}+\frac{\partial x_1}{\partial m}\cdot\frac{dm}{dp_1}=\frac{\partial x_1}{\partial p_1}+x_1\frac{\partial x_1}{\partial m}.\]
+<p>Flytt det siste leddet over, så får du Slutsky-likningen. I startpunktet er \(x_1^A=x_1\).</p>
+<p><b>Steg 5: Kontroller med Cobb–Douglas</b> \(x_1=am/p_1\):</p>
+<ul><li>Totaleffekt: \(\frac{\partial x_1}{\partial p_1}=-\frac{am}{p_1^2}\).</li>
+<li>Inntektseffekt: \(-x_1\frac{\partial x_1}{\partial m}=-\frac{am}{p_1}\cdot\frac{a}{p_1}=-\frac{a^2m}{p_1^2}\).</li>
+<li>Substitusjonseffekt: \(-\frac{am}{p_1^2}+\frac{a^2m}{p_1^2}=-\frac{a(1-a)m}{p_1^2}\le0\). ✓</li></ul>
+<p>Direkte: \(x_1^s=\frac{a(p_1x_1^A+p_2x_2^A)}{p_1}\), så \(\frac{\partial x_1^s}{\partial p_1}=\frac{ax_1^A}{p_1}-\frac{am}{p_1^2}=\frac{a^2m}{p_1^2}-\frac{am}{p_1^2}\). Samme svar.</p>
+<p><b>Tall:</b> \(a=0{,}5\), \(m=120\), \(p_1=2\) gir total \(-15\), SE \(-7{,}5\) og IE \(-7{,}5\) per krone prisøkning. Eksempel 1 (fra 2 til 3) gir \(-5\) og \(-5\): de deriverte gjelder i ett punkt, mens tallene i eksempelet er hele endringen over et stort prissprang.</p>
+<p><b>Steg 6: Les fortegnene.</b> SE er alltid \(\le0\) (del 3). IE har motsatt fortegn av \(\partial x_1/\partial m\): negativ for normale goder, positiv for mindreverdige.</p>`,
 '3.':String.raw`<p><b>Hvorfor er substitusjonseffekten aldri positiv?</b> Anta at \(p_1\) stiger, og at B hadde <i>mer</i> gode 1 enn A. Både A og B ligger på den kompenserte linjen, så de koster det samme til nye priser. Til gamle priser var gode 1 billigere, så B (med mest gode 1) kostet da <i>mindre</i> enn A. Altså hadde hun råd til B da hun valgte A: hun foretrakk A. Men til nye priser hadde hun råd til A og valgte B: hun foretrakk B. Det er en motsigelse (svak avslørt preferanse). Derfor kan B ikke ha mer gode 1 enn A.</p>
 <p><b>Intuisjonen:</b> Når gode 1 blir relativt dyrere og hun får akkurat nok til å holde fast ved det gamle, vil hun aldri ønske <i>mer</i> av det dyrere godet.</p>
 <p><b>Grafisk:</b> Den kompenserte linjen er brattere og går gjennom A. Med konvekse kurver ligger tangeringspunktet til venstre for A (mindre \(x_1\)) eller i A (perfekte komplementer).</p>`,
@@ -32,6 +51,7 @@ c:{
 '2.':[
 [String.raw`\(u=x_1x_2\), \(m=100\), \(p_2=1\), \(p_1\) fra 1 til 2. Finn SE og IE for gode 1.`,String.raw`A: \(x_1=50\). \(m'=100+50=150\). B: \(x_1=150/4=37{,}5\). C: \(x_1=25\). SE \(=-12{,}5\), IE \(=-12{,}5\). Sum \(-25\). ✓`],
 [String.raw`Hvorfor står \(x_1\) foran inntektsleddet i Slutsky-likningen?`,String.raw`Fordi prisøkningen tar fra henne \(x_1\Delta p_1\) i kjøpekraft. Jo mer hun kjøper, desto større er inntektstapet.`],
+[String.raw`\(x_1=0{,}4m/p_1\), \(m=100\), \(p_1=2\). Finn totaleffekten, IE og SE som deriverte.`,String.raw`\(x_1=20\). Total: \(-0{,}4\cdot100/4=-10\). IE: \(-20\cdot0{,}4/2=-4\). SE: \(-10-(-4)=-6\). Sjekk: \(-a(1-a)m/p_1^2=-0{,}24\cdot100/4=-6\). ✓`],
 [String.raw`Hva er fortegnet på IE for et normalt gode når prisen stiger?`,String.raw`Negativt. Hun blir fattigere, og kjøper mindre av normale goder.`]
 ],
 '3.':[
