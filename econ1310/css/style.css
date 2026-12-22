@@ -180,3 +180,13 @@ input[type=search]{min-width:min(100%,260px)}
 
 /* sammenleggbar sidemeny */
 @media (min-width:901px){.menu-btn{display:block}body.navc .sidebar{display:none}}
+
+/* trening: nivå, forklaring, øvingssett */
+.tag.lv1{color:var(--ok);background:var(--ok-soft);border-color:var(--ok-soft)}
+.tag.lv2{color:var(--warn);background:var(--warn-soft);border-color:var(--warn-soft)}
+.tag.lv3{color:var(--bad);background:var(--bad-soft);border-color:var(--bad-soft)}
+.expl{border-left:4px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.expl p{margin:.45em 0}.expl ul{margin:.3em 0;padding-left:1.3em}
+.setbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+details.rev{margin:8px 0}
+.pset{margin:16px 0}

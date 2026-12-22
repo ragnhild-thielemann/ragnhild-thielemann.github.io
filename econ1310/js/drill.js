@@ -205,5 +205,5 @@ window.DRILL = (function () {
       return { title: "Vekst over tid", q: `BNP per innbygger er 100 i dag og vokser ${f(g)} % i året. Hvor høyt er det om ${n} år?`, fields: [{ label: "Nivå", ans: lvl }], sol: `$100\\cdot ${f(1 + g / 100, 3)}^{${n}} = ${f(lvl)}$.` }; }
   ];
 
-  return { M0, M1: [], M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14: [...M5.slice(2, 5), ...M8.slice(2)] };
+  return { _h: { R, P, S, f, sg, p5, par5 }, M0, M1: [], M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14: [...M5.slice(2, 5), ...M8.slice(2)] };
 })();

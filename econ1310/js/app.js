@@ -234,6 +234,7 @@ const PAGES = {
         <select data-filter="tmod" aria-label="Modul"><option value="">Alle moduler</option>${MODS.filter(m => m.tasks).map(m => `<option>${m.id}</option>`).join("")}</select>
         <select data-filter="tlev" aria-label="Nivå"><option value="">Alle nivåer</option>${[1, 2, 3].map(l => `<option value="${l}">${LEVEL[l]}</option>`).join("")}</select>
         <select data-filter="tsrc" aria-label="Kilde"><option value="">Alle kilder</option><option value="gen">Generert</option><option value="uio">UiO</option></select>
+        <select data-filter="tsort" aria-label="Sortering"><option value="">Standard rekkefølge</option><option value="up">Lett → vanskelig</option><option value="down">Vanskelig → lett</option></select>
         <select data-filter="tstat" aria-label="Status"><option value="">Alle</option><option value="open">Ikke løst</option><option value="hard">Merket vanskelig</option></select>
       </div><div id="tlist"></div>`;
   },
@@ -278,10 +279,12 @@ const PAGES = {
   trening() {
     const T = drillTotals();
     return `<h1>Trening</h1>
-      <p>Tre typer trening, uten tak på antall: <strong>forståelse</strong> (${MODS.reduce((a, m) => a + UQN(m.id), 0)} spørsmål om mekanismer og resonnementer – de du svarer feil på, kommer igjen til du mestrer dem), <strong>begreper</strong> (fra begrepslisten) og <strong>regning</strong> (nye tall hver gang). Hver modul har minst 100 forståelsesspørsmål – <strong>full forståelse av en modul = alle mestret</strong>.</p>
+      <p>Tre typer trening: <strong>forståelse</strong> (${MODS.reduce((a, m) => a + UQN(m.id), 0)} spørsmål om mekanismer og resonnementer – de du svarer feil på, kommer igjen til du mestrer dem), <strong>begreper</strong> (fra begrepslisten) og <strong>regning</strong> (${MODS.reduce((a, m) => a + genInfo(m.id).length, 0)} oppgavetyper med nye tall hver gang). Alt er merket <span class="tag lv1">Lett</span> <span class="tag lv2">Middels</span> eller <span class="tag lv3">Vanskelig</span>, og hvert svar følges av en utfyllende forklaring.</p>
       <div class="filters"><label style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">Et spørsmål er mestret etter
         <select data-mreq aria-label="Krav for mestret"><option value="1"${mreq() === 1 ? " selected" : ""}>1 riktig svar</option><option value="2"${mreq() === 2 ? " selected" : ""}>2 riktige på rad (mer repetisjon)</option></select></label></div>
       <div class="kpis"><div class="card"><p class="big">${T.today}</p><p>løst i dag</p></div><div class="card"><p class="big">${T.n}</p><p>løst totalt</p></div><div class="card"><p class="big">${T.n ? pct(T.ok / T.n) : 0}<small>%</small></p><p>riktige</p></div></div>
+      ${setBox("TOP")}
+      <h2>Fri trening</h2>
       ${drillBox(F.dmod || "M5", true)}
       <h2>Per modul</h2>
       <table class="stack"><thead><tr><th>Modul</th><th>Løst</th><th>Riktige</th><th>I dag</th><th>Beste rekke</th><th>Forståelse mestret</th></tr></thead><tbody>
@@ -346,7 +349,7 @@ function modulePage(m) {
     ["mat", "Matematikk", m.math], ["graf", "Grafer", m.graph], ["utl", "Utledninger", m.derivations],
     ["eks", "Eksempler", m.examples && m.examples.map(e => `<div class="card" style="margin:12px 0"><p style="margin:0"><span class="tag">${e.level}</span></p><h3 style="margin:.4em 0">${e.title}</h3><p>${e.q}</p><details><summary>Vis fullstendig løsning</summary><div>${e.a}</div></details></div>`).join("")],
     ["opp", "Oppgaver", m.tasks && taskList(m.tasks.map(t => Object.assign({ mod: m.id }, t)))],
-    ["tren", "Trening", `<p>Forståelsesspørsmål, begreper og regneoppgaver med nye tall, uten tak på antall. Feil kommer igjen til du mestrer dem. Bytt type i menyen.</p>${drillBox(m.id, "kind")}`],
+    ["tren", "Trening", `<p>Forståelsesspørsmål, begreper og regneoppgaver med nye tall, uten tak på antall. Feil kommer igjen til du mestrer dem. Velg type og vanskelighetsgrad i menyene. Etter hvert svar får du en utfyllende forklaring.</p>${setBox(m.id)}<h3>Fri trening</h3>${drillBox(m.id, "kind")}`],
     ["eksamen", "Eksamensrelevans", m.examRel], ["sum", "Oppsummering", m.summary],
     ["test", "Kunnskapstest", m.quiz && quizBlock(m)],
     ["notat", "Mine notater", noteBox(m.id) + '<p class="mute">Lagres automatisk. Alle notatene finner du også under <a href="#notater">Notater</a>.</p>']
@@ -391,57 +394,82 @@ function noteBox(id) {
 function drillBox(id, chooser) {
   return `<div class="drill card" data-dmod="${id}" data-choose="${chooser === "kind" ? "kind" : chooser ? 1 : ""}"></div>`;
 }
-function conceptQ(id, starred) {
-  const all = allConcepts();
-  const cands = starred ? all.filter(c => (S.star || {})[c.k]) : all.filter(c => c.m === id);
-  if (starred && !cands.length) return { info: true, title: "Viktige begreper", q: 'Du har ikke markert noen begreper som viktige ennå. Gå til <a href="#begreper">Begreper</a> og trykk ☆ på dem du vil øve ekstra på.' };
-  if (!cands.length || (!starred && cands.length < 2)) return null;
-  const rnd = () => Math.random() - 0.5;
-  const right = cands[Math.floor(Math.random() * cands.length)];
+function setBox(id) { return `<div class="pset card" data-smod="${id}"></div>`; }
+
+// ---------- Treningsmotor: kandidater, nivå, prioritet ----------
+const LV = { 1: "Lett", 2: "Middels", 3: "Vanskelig" };
+const uqX = (id, i) => ((window.UQX || {})[id] || [])[i];
+const uqLv = (id, i) => { const x = uqX(id, i); return x ? x[0] : 2; };
+const genCache = {};
+function genInfo(id) {
+  if (!genCache[id]) genCache[id] = ((window.DRILL && DRILL[id]) || []).map(g => { try { const t = g(); return { lv: t.lv || ((window.DRILLX || {})[t.title] || {}).lv || 2, title: t.title }; } catch (e) { return { lv: 2, title: "?" }; } });
+  return genCache[id];
+}
+const keyOf = r => r.t === "u" ? r.m + "-u" + r.i : r.t === "c" ? "c:" + r.k : "g:" + r.m + ":" + r.gi;
+function rankOf(r) {
+  if (r.t === "g") return ((S.gseen || {})[r.m + ":" + r.gi] || 0) ? 2 : 0;
+  const x = r.t === "u" ? ((S.uq || {})[r.m] || {})[r.i] : (S.cseen || {})[r.k];
+  return !x ? 0 : !x.s ? 1 : x.s < mreq() ? 2 : 3;
+}
+const lastT = r => { const x = r.t === "u" ? ((S.uq || {})[r.m] || {})[r.i] : r.t === "c" ? (S.cseen || {})[r.k] : null; return (x && x.t) || 0; };
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function refs(mod, kind, lv) {
+  const mods = mod === "ALL" ? MODS.map(m => m.id) : [mod], out = [], L = lv ? +lv : 0;
+  if (kind === "viktige") { if (!L || L === 1) allConcepts().filter(c => (S.star || {})[c.k]).forEach(c => out.push({ t: "c", k: c.k, m: c.m, lv: 1 })); return out; }
+  const wU = !kind || kind === "forstaelse", wC = !kind || kind === "begrep", wG = !kind || kind === "regning";
+  mods.forEach(id => {
+    if (wU) ((window.UQ || {})[id] || []).forEach((_, i) => { const l = uqLv(id, i); if (!L || l === L) out.push({ t: "u", m: id, i, lv: l }); });
+    if (wC && (!L || L === 1)) allConcepts().filter(c => c.m === id).forEach(c => out.push({ t: "c", k: c.k, m: id, lv: 1 }));
+    if (wG) genInfo(id).forEach((g, gi) => { if (!L || g.lv === L) out.push({ t: "g", m: id, gi, lv: g.lv }); });
+  });
+  return out;
+}
+let lastKey = "";
+function pickOne(mod, kind, lv) {
+  const all = refs(mod, kind, lv); if (!all.length) return null;
+  let pool = all.length > 1 ? all.filter(r => keyOf(r) !== lastKey) : all;
+  if (!kind) {
+    const by = { g: pool.filter(r => r.t === "g"), u: pool.filter(r => r.t === "u"), c: pool.filter(r => r.t === "c") };
+    const w = [["g", 0.4], ["u", 0.4], ["c", 0.2]].filter(([t]) => by[t].length);
+    let x = Math.random() * w.reduce((a, b) => a + b[1], 0);
+    for (const [t, p] of w) { if ((x -= p) <= 0) { pool = by[t]; break; } }
+  }
+  const best = Math.min(...pool.map(rankOf));
+  let cand = pool.filter(r => rankOf(r) === best);
+  if (best === 3) { cand.sort((a, b) => lastT(a) - lastT(b)); cand = cand.slice(0, Math.max(3, Math.ceil(cand.length / 4))); }
+  const r = cand[Math.floor(Math.random() * cand.length)]; lastKey = keyOf(r); return r;
+}
+function conceptTask(right) {
+  const all = allConcepts(), rnd = () => Math.random() - 0.5;
   const pool = [...all.filter(c => c.m === right.m && c.k !== right.k).sort(rnd), ...all.filter(c => c.m !== right.m).sort(rnd)].slice(0, 3);
-  const opts = [right, ...pool].sort(rnd);
-  const rev = Math.random() < 0.5;
-  return { mc: true, ck: right.k, title: (starred ? "★ " : "") + (rev ? "Hvilket begrep?" : "Hva betyr begrepet?") + (((S.cnote || {})[right.k] || "").trim() ? " · ✎ har notat" : ""), q: rev ? `Hvilket begrep passer med forklaringen?<br><em>${right.b}</em>` : `Hva betyr <strong>${right.a}</strong>?`,
-    opts: opts.map(o => rev ? `<strong>${o.a}</strong>` : o.b), c: opts.indexOf(right), sol: `<strong>${right.a}</strong>: ${right.b}` + (((S.cnote || {})[right.k] || "").trim() ? `<p class="mute" style="margin:.5em 0 0"><strong>Ditt notat:</strong> ${esc(S.cnote[right.k])}</p>` : "") };
+  const opts = [right, ...pool].sort(rnd), rev = Math.random() < 0.5, note = ((S.cnote || {})[right.k] || "").trim(), mod = MODS.find(m => m.id === right.m);
+  return { mc: true, ck: right.k, title: ((S.star || {})[right.k] ? "★ " : "") + (rev ? "Hvilket begrep?" : "Hva betyr begrepet?") + (note ? " · ✎ har notat" : ""),
+    q: rev ? `Hvilket begrep passer med forklaringen?<br><em>${right.b}</em>` : `Hva betyr <strong>${right.a}</strong>?`,
+    opts: opts.map(o => rev ? `<strong>${o.a}</strong>` : o.b), c: opts.indexOf(right), sol: `<strong>${right.a}</strong>: ${right.b}`,
+    exp: `<p><b>Hvor begrepet hører hjemme:</b> ${right.m}${mod ? ` ${mod.title}` : ""}. Les begrepet i sammenheng i <a href="#${right.m.toLowerCase()}">modulen</a> for å se hvordan det brukes i modellene.</p>
+      <p><b>De andre alternativene betyr noe annet:</b></p><ul>${pool.map(o => `<li><strong>${o.a}</strong> (${o.m}): ${o.b}</li>`).join("")}</ul>
+      <p><b>Tips:</b> på eksamen holder det sjelden å gjengi definisjonen. Vis at du kan bruke begrepet: hva det påvirker i modellen, og hvilken vei.</p>${note ? `<p class="mute"><strong>Ditt notat:</strong> ${esc(note)}</p>` : ""}` };
 }
 // Desimalkomma i LaTeX må skrives {,} for å unngå mellomrom etter kommaet
 const mathComma = h => h.replace(/\$\$[\s\S]*?\$\$|\$[^$]*\$/g, m => m.replace(/(\d),(\d)/g, "$1{,}$2"));
-function makeTask(id, kind) {
-  const t = rawTask(id, kind);
-  if (t && !t.mc && !t.info) { t.q = mathComma(t.q); t.sol = mathComma(t.sol); }
-  return t;
-}
-let lastUQ = "";
-function uqTask(id) {
-  const bank = (window.UQ || {})[id] || []; if (!bank.length) return null;
-  const st = (S.uq || {})[id] || {};
-  // Prioritet: ikke sett → feil sist → riktig én gang → mestret (eldste først)
-  const rank = i => { const x = st[i]; if (!x) return 0; if (!x.s) return 1; if (x.s < mreq()) return 2; return 3; };
-  const idx = bank.map((_, i) => i).filter(i => id + "-u" + i !== lastUQ);
-  const best = Math.min(...idx.map(rank));
-  let pool = idx.filter(i => rank(i) === best);
-  if (best === 3) { pool.sort((a, b) => (st[a].t || 0) - (st[b].t || 0)); pool = pool.slice(0, Math.max(3, Math.ceil(pool.length / 4))); }
-  const i = pool[Math.floor(Math.random() * pool.length)];
-  lastUQ = id + "-u" + i;
-  const [q, opts, why] = bank[i];
-  const order = opts.map((_, k) => k).sort(() => Math.random() - 0.5);
-  const x = st[i], label = !x ? "Nytt" : !x.s ? "Repeter – feil sist" : x.s < mreq() ? "Én gang riktig" : "Mestret – repetisjon";
-  return { mc: true, uq: i, title: label, q, opts: order.map(k => opts[k]), c: order.indexOf(0), sol: why };
-}
-function rawTask(id, kind) {
-  const gens = (window.DRILL && DRILL[id]) || [];
-  if (kind === "forstaelse") return uqTask(id) || conceptQ(id);
-  if (kind === "begrep") return conceptQ(id) || uqTask(id);
-  if (kind === "viktige") return conceptQ(id, true);
-  if (kind === "regning") return gens.length ? gens[Math.floor(Math.random() * gens.length)]() : (uqTask(id) || conceptQ(id));
-  const r = Math.random();
-  if (gens.length && r < 0.4) return gens[Math.floor(Math.random() * gens.length)]();
-  if (r < 0.8) { const u = uqTask(id); if (u) return u; }
-  return conceptQ(id) || uqTask(id) || (gens.length ? gens[0]() : null);
+function build(r) {
+  let t;
+  if (r.t === "u") {
+    const [q, opts, why] = UQ[r.m][r.i], order = shuffle(opts.map((_, k) => k)), x = ((S.uq || {})[r.m] || {})[r.i];
+    t = { mc: true, uq: r.i, title: !x ? "Nytt" : !x.s ? "Repeter – feil sist" : x.s < mreq() ? "Én gang riktig" : "Mestret – repetisjon", q, opts: order.map(k => opts[k]), c: order.indexOf(0), sol: why, exp: (uqX(r.m, r.i) || [])[1] || "" };
+  } else if (r.t === "c") t = conceptTask(allConcepts().find(c => c.k === r.k));
+  else { t = DRILL[r.m][r.gi](); t.q = mathComma(t.q); t.sol = mathComma(t.sol); t.exp = mathComma(t.exp || ((window.DRILLX || {})[t.title] || {}).exp || ""); }
+  t.lv = r.lv; t.ref = r; t.mod = r.m; return t;
 }
 function logUQ(id, i, ok) {
   S.uq = S.uq || {}; const m = S.uq[id] = S.uq[id] || {}; const x = m[i] = m[i] || { n: 0, s: 0 };
   x.n++; x.s = ok ? (x.s || 0) + 1 : 0; x.t = Date.now();
+}
+function record(r, ok) {
+  if (r.t === "u") logUQ(r.m, r.i, ok);
+  else if (r.t === "c") { S.cseen = S.cseen || {}; const x = S.cseen[r.k] = S.cseen[r.k] || { n: 0, s: 0 }; x.n++; x.s = ok ? x.s + 1 : 0; x.t = Date.now(); }
+  else { S.gseen = S.gseen || {}; const k = r.m + ":" + r.gi; S.gseen[k] = (S.gseen[k] || 0) + 1; }
+  logDrill(r.m, ok);
 }
 const parseNum = v => { const x = String(v).trim().replace(/\s/g, "").replace(/[−–]/g, "-").replace(",", ".").replace(/%$/, ""); return x === "" ? NaN : Number(x); };
 const okNum = (v, fd) => { const tol = fd.tol != null ? fd.tol : Math.max(0.011, 0.01 * Math.abs(fd.ans)); return Math.abs(v - fd.ans) <= tol + 1e-9; };
@@ -452,64 +480,141 @@ function logDrill(id, ok) {
   const keys = Object.keys(d.days).sort(); while (keys.length > 120) delete d.days[keys.shift()];
   save();
 }
+const typeName = t => t.uq != null ? "Forståelse" : t.mc ? "Begrep" : "Regning";
+function taskBody(t) {
+  return `<p style="margin:.2em 0"><span class="tag">${t.title}</span><span class="tag ${t.mc ? "" : "gen"}">${typeName(t)}</span><span class="tag lv${t.lv}">${LV[t.lv]}</span><span class="tag">${t.mod}</span></p>
+    <div class="dq">${t.q}</div>
+    ${t.mc ? `<div class="opts">${t.opts.map((o, j) => `<button type="button" data-dopt="${j}">${o}</button>`).join("")}</div>`
+      : `<div class="dfields">${t.fields.map((fd, j) => `<label>${fd.label}<input inputmode="decimal" autocomplete="off" data-dfield="${j}"><span class="dres" data-dres="${j}"></span></label>`).join("")}</div>
+         <p class="mute" style="font-size:14px">Bruk komma eller punktum. Svar med minst to desimaler der det trengs.</p>
+         <div class="filters"><button type="button" class="pri" data-dact="check">Sjekk svar</button></div>`}
+    <div class="dsol"></div>`;
+}
+const solHTML = (t, ok) => `<p class="why"><strong>${ok ? "Riktig!" : "Ikke helt."}</strong></p>
+  <div class="ans">${t.mc ? (t.uq != null ? `<p style="margin:0"><b>Kort svar:</b> ${t.sol}</p>` : t.sol) : `<p class="small mute" style="margin:0 0 .3em"><b>Utregning</b></p>${t.sol}`}</div>
+  ${t.exp ? `<div class="expl"><p class="small mute" style="margin:0 0 .3em"><b>Utfyllende forklaring</b></p>${t.exp}</div>` : ""}`;
+// Retter et svar i et element som viser t. Returnerer ok eller null (ikke ferdig).
+function answer(el, t, btn) {
+  if (t.mc) {
+    const j = +btn.dataset.dopt;
+    el.querySelectorAll("[data-dopt]").forEach((x, k) => { x.disabled = true; if (k === t.c) x.classList.add("ok"); else if (k === j) x.classList.add("bad"); });
+    return j === t.c;
+  }
+  let all = true;
+  t.fields.forEach((fd, j) => {
+    const inp = el.querySelector(`[data-dfield="${j}"]`), v = parseNum(inp.value), ok = !isNaN(v) && okNum(v, fd), r = el.querySelector(`[data-dres="${j}"]`);
+    if (!ok) all = false;
+    r.textContent = isNaN(v) ? "✗ mangler tall" : ok ? "✓" : `✗ fasit ${(Math.round(fd.ans * 100) / 100).toLocaleString("nb-NO")}`;
+    r.className = "dres " + (ok ? "ok" : "bad");
+  });
+  el.querySelectorAll("[data-dfield]").forEach(i => i.disabled = true);
+  return all;
+}
+const modSel = (attr, v, all) => `<select ${attr} aria-label="Modul">${all ? `<option value="ALL"${v === "ALL" ? " selected" : ""}>Alle moduler</option>` : ""}${MODS.map(m => `<option value="${m.id}"${m.id === v ? " selected" : ""}>${m.id} ${m.title}</option>`).join("")}</select>`;
+const kindSel = (attr, v) => `<select ${attr} aria-label="Type"><option value="">Blandet</option>${[["forstaelse", "Forståelse"], ["begrep", "Begreper"], ["viktige", "Viktige begreper ★ (alle moduler)"], ["regning", "Regning"]].map(([k, n]) => `<option value="${k}"${v === k ? " selected" : ""}>${n}</option>`).join("")}</select>`;
+const lvSel = (attr, v) => `<select ${attr} aria-label="Vanskelighetsgrad"><option value="">Alle nivåer</option>${[1, 2, 3].map(l => `<option value="${l}"${String(v) === String(l) ? " selected" : ""}>${LV[l]}</option>`).join("")}</select>`;
+
 function mountDrills(root) {
   root.querySelectorAll(".drill").forEach(el => {
     if (el.dataset.mounted) return; el.dataset.mounted = "1";
-    let id = el.dataset.dmod, kind = F.dkind || "", task = null, done = false;
+    let id = el.dataset.dmod, kind = F.dkind || "", lv = F.dlv || "", task = null, done = false;
     const stat = () => { const d = drillStat(id); return `I dag: <b>${d.today}</b> · Totalt: <b>${d.n}</b>${d.n ? ` (${pct(d.ok / d.n)} % riktige)` : ""} · Riktige på rad: <b>${d.streak}</b>${UQN(id) ? ` · Forståelse mestret: <b>${uqMastered(id)}/${UQN(id)}</b> (sett ${uqSeen(id)})` : ""}`; };
     function draw() {
-      task = makeTask(id, kind); done = false;
-      if (!task) { el.innerHTML = '<p class="mute">Ingen treningsoppgaver for denne modulen ennå.</p>'; return; }
-      const head = el.dataset.choose ? `<div class="filters" style="margin-top:0">${el.dataset.choose === "1" ? `<select data-dsel="mod" aria-label="Modul">${MODS.map(m => `<option value="${m.id}"${m.id === id ? " selected" : ""}>${m.id} ${m.title}</option>`).join("")}</select>` : ""}
-        <select data-dsel="kind" aria-label="Type"><option value="">Blandet</option><option value="forstaelse"${kind === "forstaelse" ? " selected" : ""}>Forståelse</option><option value="begrep"${kind === "begrep" ? " selected" : ""}>Begreper</option><option value="viktige"${kind === "viktige" ? " selected" : ""}>Viktige begreper ★ (alle moduler)</option><option value="regning"${kind === "regning" ? " selected" : ""}>Regning</option></select></div>` : "";
-      if (task.info) { el.innerHTML = `${head}<p>${task.q}</p>`; return; }
-      el.innerHTML = `${head}<p class="readout" style="margin-top:0">${stat()}</p>
-        <p style="margin:.2em 0"><span class="tag">${task.title}</span><span class="tag ${task.mc ? "" : "gen"}">${task.uq != null ? "Forståelse" : task.mc ? "Begrep" : "Regning"}</span></p>
-        <div class="dq">${task.q}</div>
-        ${task.mc ? `<div class="opts">${task.opts.map((o, j) => `<button type="button" data-dopt="${j}">${o}</button>`).join("")}</div>`
-          : `<div class="dfields">${task.fields.map((fd, j) => `<label>${fd.label}<input inputmode="decimal" autocomplete="off" data-dfield="${j}"><span class="dres" data-dres="${j}"></span></label>`).join("")}</div>
-             <p class="mute" style="font-size:14px">Bruk komma eller punktum. Svar med minst to desimaler der det trengs.</p>
-             <div class="filters"><button type="button" class="pri" data-dact="check">Sjekk svar</button><button type="button" data-dact="next">Ny oppgave</button></div>`}
-        <div class="dsol"></div>`;
+      const head = el.dataset.choose ? `<div class="filters" style="margin-top:0">${el.dataset.choose === "1" ? modSel('data-dsel="mod"', id) : ""}${kindSel('data-dsel="kind"', kind)}${lvSel('data-dsel="lv"', lv)}</div>` : "";
+      if (kind === "viktige" && !allConcepts().some(c => (S.star || {})[c.k])) { el.innerHTML = `${head}<p>Du har ikke markert noen begreper som viktige ennå. Gå til <a href="#begreper">Begreper</a> og trykk ☆ på dem du vil øve ekstra på.</p>`; return; }
+      const r = pickOne(id, kind, lv); done = false;
+      if (!r) { el.innerHTML = `${head}<p class="mute">Ingen oppgaver passer valget. Prøv et annet nivå eller en annen type.</p>`; task = null; return; }
+      task = build(r);
+      el.innerHTML = `${head}<p class="readout" style="margin-top:0">${stat()}</p>${taskBody(task)}<div class="filters"><button type="button" data-dact="next">Hopp over / ny oppgave</button></div>`;
       renderMath(el);
     }
     function finish(ok) {
-      if (!done) { done = true; logDrill(id, ok); }
+      if (!done) { done = true; record(task.ref, ok); }
       el.querySelector(".readout").innerHTML = stat();
       const sol = el.querySelector(".dsol");
-      sol.innerHTML = `<p class="why"><strong>${ok ? "Riktig!" : "Ikke helt."}</strong></p><div class="ans">${task.sol}</div><div class="filters"><button type="button" class="pri" data-dact="next">Neste oppgave →</button></div>`;
+      sol.innerHTML = solHTML(task, ok) + `<div class="filters"><button type="button" class="pri" data-dact="next">Neste oppgave →</button></div>`;
       renderMath(sol);
       const nb = sol.querySelector("[data-dact=next]"); if (nb) nb.focus();
     }
-    function check() {
-      if (done) return;
-      let all = true;
-      task.fields.forEach((fd, j) => {
-        const inp = el.querySelector(`[data-dfield="${j}"]`), v = parseNum(inp.value), ok = !isNaN(v) && okNum(v, fd), r = el.querySelector(`[data-dres="${j}"]`);
-        if (!ok) all = false;
-        r.textContent = isNaN(v) ? "✗ mangler tall" : ok ? "✓" : `✗ fasit ${(Math.round(fd.ans * 100) / 100).toLocaleString("nb-NO")}`;
-        r.className = "dres " + (ok ? "ok" : "bad");
-      });
-      el.querySelectorAll("[data-dfield]").forEach(i => i.disabled = true);
-      finish(all);
-    }
     el.addEventListener("click", e => {
-      const b = e.target.closest("button"); if (!b) return;
-      if (b.dataset.dact === "check") check();
+      const b = e.target.closest("button"); if (!b || !task) { if (b && b.dataset.dact === "next") draw(); return; }
+      if (b.dataset.dact === "check" && !done) finish(answer(el, task, b));
       else if (b.dataset.dact === "next") { draw(); const f0 = el.querySelector("[data-dfield]"); if (f0) f0.focus(); }
-      else if (b.dataset.dopt != null && task && task.mc && !done) {
-        const j = +b.dataset.dopt; el.querySelectorAll("[data-dopt]").forEach((x, k) => { x.disabled = true; if (k === task.c) x.classList.add("ok"); else if (k === j) x.classList.add("bad"); });
-        if (task.uq != null) logUQ(id, task.uq, j === task.c);
-        finish(j === task.c);
-      }
+      else if (b.dataset.dopt != null && task.mc && !done) finish(answer(el, task, b));
     });
-    el.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset.dfield != null) { e.preventDefault(); check(); } });
+    el.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset.dfield != null && task && !done) { e.preventDefault(); finish(answer(el, task)); } });
     el.addEventListener("change", e => {
       const d = e.target.dataset.dsel; if (!d) return;
-      if (d === "mod") { id = e.target.value; F.dmod = id; } else { kind = e.target.value; F.dkind = kind; }
+      if (d === "mod") { id = e.target.value; F.dmod = id; } else if (d === "lv") { lv = e.target.value; F.dlv = lv; } else { kind = e.target.value; F.dkind = kind; }
       draw();
     });
     draw();
+  });
+}
+
+// ---------- Øvingssett ----------
+const SETS = {};
+function makeSet(cfg, only) {
+  let pool = only ? only.slice() : refs(cfg.mod, cfg.kind, cfg.lv);
+  const key = r => [rankOf(r), rankOf(r) === 3 ? lastT(r) : Math.random()];
+  pool = pool.map(r => [key(r), r]).sort((a, b) => a[0][0] - b[0][0] || a[0][1] - b[0][1]).map(x => x[1]);
+  let list = pool.slice(0, cfg.n);
+  const gens = pool.filter(r => r.t === "g");
+  while (list.length < cfg.n && gens.length) list.push(gens[list.length % gens.length]);
+  return { cfg, list, i: 0, res: [], task: null, done: false };
+}
+function mountSets(root) {
+  root.querySelectorAll(".pset").forEach(el => {
+    if (el.dataset.mounted) return; el.dataset.mounted = "1";
+    const bid = el.dataset.smod;
+    let st = SETS[bid] || null;
+    const cfg = st ? st.cfg : { mod: bid === "TOP" ? "ALL" : bid, kind: "", lv: "", n: 20 };
+    function setup() {
+      const all = refs(cfg.mod, cfg.kind, cfg.lv), unseen = all.filter(r => rankOf(r) === 0).length, wrong = all.filter(r => rankOf(r) === 1).length, gens = all.some(r => r.t === "g");
+      el.innerHTML = `<h3 style="margin-top:0">Øvingssett</h3>
+        <p class="small mute" style="margin-top:0">Velg hva du vil øve på og hvor mange spørsmål. Spørsmål du ikke har sett før, kommer først, deretter de du svarte feil på sist. Til slutt får du poengsum og gjennomgang.</p>
+        <div class="filters">${modSel('data-sc="mod"', cfg.mod, true)}${kindSel('data-sc="kind"', cfg.kind)}${lvSel('data-sc="lv"', cfg.lv)}
+          <select data-sc="n" aria-label="Antall spørsmål">${[5, 10, 15, 20, 30, 50, 100].map(n => `<option${n === cfg.n ? " selected" : ""}>${n}</option>`).join("")}</select>
+          <button type="button" class="pri" data-sa="start"${all.length ? "" : " disabled"}>Start sett</button></div>
+        <p class="small mute">${all.length} spørsmål og oppgavetyper passer valget · <b>${unseen}</b> ikke sett · ${wrong} feil sist${gens ? " · regneoppgaver får nye tall hver gang" : ""}.</p>`;
+    }
+    function show() {
+      const t = st.task = build(st.list[st.i]); st.done = false;
+      const right = st.res.filter(x => x.ok).length;
+      el.innerHTML = `<div class="setbar"><b>Spørsmål ${st.i + 1} av ${st.list.length}</b><span class="mute small">${right} riktige så langt</span><span class="spacer"></span><button type="button" data-sa="quit">Avslutt settet</button></div>
+        <div class="track thin"><div class="fill" style="width:${pct(st.i / st.list.length)}%"></div></div>${taskBody(t)}`;
+      renderMath(el);
+      const f0 = el.querySelector("[data-dfield]"); if (f0) f0.focus();
+    }
+    function finish(ok) {
+      if (st.done) return; st.done = true; record(st.task.ref, ok); st.res.push({ ok, ref: st.task.ref, task: st.task });
+      const last = st.i + 1 >= st.list.length, sol = el.querySelector(".dsol");
+      sol.innerHTML = solHTML(st.task, ok) + `<div class="filters"><button type="button" class="pri" data-sa="${last ? "end" : "next"}">${last ? "Se resultat" : `Neste (${st.i + 2} av ${st.list.length}) →`}</button></div>`;
+      renderMath(sol); sol.querySelector("[data-sa]").focus();
+    }
+    function summary() {
+      const n = st.res.length, right = st.res.filter(x => x.ok).length, wrong = st.res.filter(x => !x.ok);
+      const byLv = [1, 2, 3].map(l => { const r = st.res.filter(x => x.ref.lv === l); return r.length ? `${LV[l]}: ${r.filter(x => x.ok).length}/${r.length}` : ""; }).filter(Boolean).join(" · ");
+      el.innerHTML = `<h3 style="margin-top:0">Resultat</h3>
+        <div class="kpis"><div class="card"><p class="big">${right}<small>/${n}</small></p><p>riktige</p></div><div class="card"><p class="big">${n ? pct(right / n) : 0}<small>%</small></p><p>treff</p></div></div>
+        <p class="small mute">${byLv}</p>
+        ${wrong.length ? `<h4>Gå gjennom de du bommet på</h4>${wrong.map((x, k) => `<details class="rev"><summary>${k + 1}. ${typeName(x.task)} · ${LV[x.ref.lv]} · ${x.ref.m}</summary><div class="dq">${x.task.q}</div>${x.task.mc ? `<p><b>Riktig svar:</b> ${x.task.opts[x.task.c]}</p>` : `<p><b>Fasit:</b> ${x.task.fields.map(fd => `${fd.label} = ${(Math.round(fd.ans * 100) / 100).toLocaleString("nb-NO")}`).join(", ")}</p>`}${solHTML(x.task, false).replace(/<p class="why">[\s\S]*?<\/p>/, "")}</details>`).join("")}` : `<p class="callout ok">Alle riktige!</p>`}
+        <div class="filters"><button type="button" class="pri" data-sa="again">Nytt sett med samme oppsett</button>${wrong.length ? `<button type="button" data-sa="retry">Øv på de ${wrong.length} feile</button>` : ""}<button type="button" data-sa="setup">Endre oppsett</button></div>`;
+      renderMath(el);
+    }
+    const start = only => { st = SETS[bid] = makeSet(Object.assign({}, cfg), only); if (!st.list.length) { st = SETS[bid] = null; setup(); return; } show(); };
+    el.addEventListener("change", e => { const k = e.target.dataset.sc; if (!k) return; cfg[k] = k === "n" ? +e.target.value : e.target.value; setup(); });
+    el.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return; const a = b.dataset.sa;
+      if (a === "start" || a === "again") start();
+      else if (a === "retry") { const only = st.res.filter(x => !x.ok).map(x => x.ref); cfg.n = only.length; start(only); }
+      else if (a === "setup" || a === "quit") { st = SETS[bid] = null; setup(); }
+      else if (a === "next") { st.i++; show(); }
+      else if (a === "end") summary();
+      else if (st && st.task && !st.done && (b.dataset.dact === "check" || b.dataset.dopt != null)) finish(answer(el, st.task, b));
+    });
+    el.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset.dfield != null && st && !st.done) { e.preventDefault(); finish(answer(el, st.task)); } });
+    if (!st) setup(); else if (st.i >= st.list.length || (st.done && st.i + 1 >= st.list.length && st.res.length === st.list.length)) summary(); else show();
   });
 }
 
@@ -552,8 +657,9 @@ function fillLists() {
   }
   const tl = $("#tlist");
   if (tl) {
-    const rows = ALLTASKS.filter(t => (!F.tmod || t.mod === F.tmod) && (!F.tlev || String(t.level) === F.tlev) && (!F.tsrc || t.src === F.tsrc) &&
+    let rows = ALLTASKS.filter(t => (!F.tmod || t.mod === F.tmod) && (!F.tlev || String(t.level) === F.tlev) && (!F.tsrc || t.src === F.tsrc) &&
       (!F.tstat || (F.tstat === "open" ? !(S.tasks[t.id] && S.tasks[t.id].solved) : S.tasks[t.id] && S.tasks[t.id].hard)));
+    if (F.tsort) rows.sort((a, b) => F.tsort === "up" ? a.level - b.level : b.level - a.level);
     tl.innerHTML = (rows.length ? taskList(rows) : '<p class="mute">Ingen oppgaver passer filteret.</p>') + `<p class="mute">${rows.length} oppgaver. Flere kommer når modulene bygges ut.</p>`;
     renderMath(tl);
   }
@@ -578,7 +684,7 @@ function render() {
   Object.keys(F).forEach(k => { const s = v.querySelector(`[data-filter="${k}"]`); if (s) { if (s.type === "checkbox") s.checked = !!F[k]; else s.value = F[k]; } });
   fillLists();
   WIDGETS.mount(v);
-  mountDrills(v);
+  mountDrills(v); mountSets(v);
   renderMath(v);
   const left = days(todayStr(), PLAN.examDate);
   setSync(sync.status);
