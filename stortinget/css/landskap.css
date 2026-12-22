@@ -1,0 +1,29 @@
+/* PCA – det politiske landskapet. Bygger på ../assets/style.css (farger, typografi, kort). */
+.hbar{display:grid;grid-template-columns:170px 1fr 92px;gap:10px;align-items:center;margin:5px 0;font-size:.9rem}
+.hbar span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbar .track{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.hbar .track i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.hbar .v{text-align:right;font-variant-numeric:tabular-nums}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin:8px 0}
+.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.utv{font-size:.8rem;color:var(--faint);margin:6px 0 0}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+.tblwrap{overflow-x:auto}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:.76rem;padding:1px 7px;margin:2px 4px 2px 0;border:1px solid var(--line2);border-radius:99px;background:var(--panel)}
+.ltip{position:absolute;display:none;z-index:50;pointer-events:none;background:var(--ink);color:var(--bg,#fff);font-size:.8rem;padding:6px 9px;border-radius:6px;max-width:320px;line-height:1.35}
+.sakkort{margin:10px 0;padding:12px 16px}
+.sakkort summary{cursor:pointer;line-height:1.45}
+.sakkort .parti{margin:12px 0 4px;padding-left:12px}
+.sakkort blockquote{margin:6px 0 0;font-family:var(--serif);font-size:.95rem;color:var(--ink)}
+.sakkort blockquote footer{font-family:inherit;font-size:.78rem;color:var(--muted);margin-top:2px}
+.tidslinje{list-style:none;padding:0;margin:0;font-size:.9rem}
+.tidslinje li{padding:6px 0;border-bottom:1px solid var(--line)}
+.tidslinje .dato{display:inline-block;min-width:92px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.funn{counter-reset:f;list-style:none;padding:0}
+.funn>li{counter-increment:f;position:relative;padding:10px 0 10px 40px;border-bottom:1px solid var(--line)}
+.funn>li::before{content:counter(f);position:absolute;left:0;top:10px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:.85rem;display:flex;align-items:center;justify-content:center}
+.lag{font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;padding:1px 6px;border-radius:4px;margin-right:6px;vertical-align:1px}
+.lag.obs{background:#e3f1e8;color:#1d6b3b}.lag.est{background:var(--line);color:var(--muted)}.lag.tolk{background:#fdf0d5;color:#8a5a00}
+@media (max-width:560px){.hbar{grid-template-columns:110px 1fr 70px}}
+.gruppe{display:inline-block;margin-right:2px}

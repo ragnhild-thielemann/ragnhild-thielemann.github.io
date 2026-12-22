@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="nb"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCA – det politiske landskapet · Studielogg</title>
+<meta name="description" content="Grundig analyse av prinsipalkomponentene i stemmegivningen på Stortinget 2011–2027: hva de måler, hvordan de endrer seg, robusthet, taler og hendelser.">
+<link rel="stylesheet" href="../assets/style.css?v=9">
+
+<link rel="stylesheet" href="css/landskap.css?v=1">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Meny">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-code">Studielogg</span><span class="brand-sub">Matematikk og økonomi · Universitetet i Oslo</span></a>
+  <div class="countdown" id="countdown"></div>
+</header>
+<div class="layout">
+  <nav class="sidebar" id="sidebar"><a href="../index.html" class=""><span>1</span>Forside</a><a href="../studier.html" class=""><span>2</span>Studier</a><a href="../timeplan.html" class="sub">Timeplan V27</a><a href="../prosjekter.html" class=""><span>3</span>Prosjekter</a><a href="../stortinget/" class="sub">Statsbudsjettet 2027</a><a href="../stortinget/analyse.html" class="sub">Taler og stemmer</a><a href="../stortinget/landskap.html" class="sub active">PCA – landskapet</a><a href="../stortinget/retorikk.html" class="sub">Retorikk vs. handling</a><div class="grp">Øvingssider</div><a href="../mat1125.html" class="sub">MAT1125</a><a href="../stk2100/" class="sub">STK2100</a><a href="../econ1310/" class="sub">ECON1310</a><a href="../econ2220/" class="sub">ECON2220</a><div class="nav-sep"></div><a href="../index.html#om" class=""><span>ⓘ</span>Om siden</a><div class="nav-foot">Fremdrift på øvingssidene lagres lokalt i nettleseren (localStorage).</div></nav>
+  <main class="content" id="app">
+
+<p class="small"><a href="analyse.html">← Taler og stemmer</a> · <a href="../prosjekter.html">Prosjekter</a></p>
+<h1>PCA – det politiske landskapet</h1>
+<p class="lead">Hva forteller prinsipalkomponentene om hvordan norsk politikk har endret seg siden 2011? Denne fanen bygger videre på det ideologiske kartet i <a href="analyse.html">Taler og stemmer</a>. Den undersøker hva hver komponent faktisk måler, hvorfor PC1 har svekket seg, hvilke saker og argumenter som ligger bak, og hvor robust resultatet er.</p>
+<div id="status"></div>
+<div class="grid g4" id="nokkel"></div>
+
+<h2 id="funn">Hovedfunn</h2>
+<div class="prose" id="funnTekst"><p>PC1 forklarte 39 % av variasjonen i stemmegivningen i 2009–2013 og 19 % i 2021–2025, og har siden steget til 28 %. Analysen viser at dette i liten grad er en ideologisk endring. Det er først og fremst en endring i <b>hvordan partiene samarbeider</b>.</p>
+<ol class="funn">
+<li><span class="lag est">Estimert</span> <b>Bruddet kom i 2020–2021.</b> I rullerende 12-månedersvinduer lå PC1 mellom 32 og 44 % fra 2012 til 2021 (10.–90. persentil). Fra 2022 lå den mellom 20 og 23 %. Nedgangen startet etter at FrP gikk ut av regjeringen i januar 2020, og andelen falt brått da Ap–Sp-regjeringen tiltrådte høsten 2021. En endringspunktanalyse finner ett dominerende nivåskifte rundt 2021, og det forklarer 80 % av variasjonen i serien. Forholdet mellom første og andre egenverdi falt fra 3,7–4,7 til 1,2: stemmegivningen gikk fra nesten endimensjonal til todimensjonal.</li>
+<li><span class="lag obs">Observert</span> <b>Rene blokkvoteringer nesten forsvant.</b> I 2017–2021 stemte alle partiene med sin blokk (Ap, SV, Sp, Rødt og MDG mot H, FrP, V og KrF) i 23 % av de omstridte voteringene. I 2021–2025 var andelen 3 %. Samtidig falt andelen av stemmevariasjonen som blokktilhørighet forklarer, fra rundt 0,30 til 0,17–0,19, mens partitilhørighet forklarer omtrent like mye som før (rundt 0,50). Partiene er like samlet som før, med Rice-indeks over 0,97 hele perioden, men de grupperer seg annerledes.</li>
+<li><span class="lag obs">Observert</span> <b>Begge blokkene gikk i oppløsning samtidig.</b> Høyre og FrP stemte likt i 98 % av de omstridte voteringene i 2013–2017, men i 65 % i 2021–2025. Venstre–Høyre falt fra 98 % til 68 %. På venstresiden stemte Ap og SV likt i 98 % av voteringene under den rødgrønne flertallsregjeringen (2009–2013), men bare rundt 60 % i alle periodene etter. Sp–FrP steg fra 23 % til 55–57 %. Når partiene deles i to grupper etter hvor likt de stemmer (hierarkisk gruppering), får man de to blokkene i alle periodene fra 2009 til 2021. I 2021–2025 går hovedskillet i stedet mellom Rødt, SV og MDG og alle de andre partiene, fra Ap og Sp til Høyre og FrP.</li>
+<li><span class="lag obs">Observert</span> <b>Ap og Høyre nærmet seg hverandre etter 2021.</b> Ap–Høyre-enigheten var 48–51 % i alle periodene fram til 2021, både med Ap i regjering (2009–2013) og i opposisjon (2013–2021). I 2021–2025 var den 75 %, og etter valget i 2025 69 %. Det gjelder også innstillingene (fra 46 % til 66 %), ikke bare løse forslag fra småpartiene. <span class="lag tolk">Tolkning</span> Tilnærmingen faller sammen med en mindretallsregjering der SV brøt regjeringssonderingene, og der Høyre ble et reelt alternativ i enkeltsaker.</li>
+<li><span class="lag est">Estimert</span> <b>Tre alternative forklaringer holder ikke.</b> (a) <i>Endret saksmiks:</i> omvektet slik at komiteenes andel av voteringene er som i 2013–2017, er PC1 i 2021–2025 fortsatt 19,2 %. (b) <i>Flere partier:</i> uten Rødt og MDG blir PC1 22 % i stedet for 19 %, altså rundt 3 av 20 prosentpoeng. (c) <i>Flere løse forslag fra småpartiene:</i> PC1 faller like mye innenfor innstillingene (45 % → 26 %) som innenfor de løse forslagene (37 % → 19 %).</li>
+<li><span class="lag est">Estimert</span> <b>PC2 er en akse mellom store styringspartier og periferien, og Sp bytter side.</b> I alle periodene etter 2013 skiller PC2 Ap, Høyre og ofte FrP fra Rødt, SV, MDG, Sp og KrF, særlig i EØS-saker, grunnlovsforslag, kommunestruktur og kontroll- og demokratisaker. Kontroll- og konstitusjonskomiteen lader 1,5–2,7 ganger sterkere på PC2 enn forventet ut fra antall voteringer. Sp ligger i periferien i opposisjon (2013–2021), men på styringssiden i regjering (2021–2025). <span class="lag tolk">Tolkning</span> Dette ligner den klassiske sentrum–periferi-konflikten i norsk politikk, men den virker her like mye gjennom regjeringsdeltakelse som gjennom ideologi.</li>
+<li><span class="lag est">Estimert</span> <b>Hva PC1 måler, skifter.</b> Under flertallsregjeringene (2009–2013 og 2019–2020) er PC1 både blokk- og regjeringsakse, med korrelasjon rundt 0,9 med begge. Etter at Sp gikk ut av regjeringen i februar 2025, falt korrelasjonen mellom PC1 og regjering/opposisjon fra 0,79 til 0,26, og regjeringsaksen flyttet til PC2. I 2025–2029 skiller PC1 først og fremst FrP fra alle de andre partiene. FrP sto alene mot resten i 7 % av de omstridte voteringene, mot 1 % i 2013–2017. Det er likevel langt fra 2009–2013, da FrP sto alene i 22 %.</li>
+<li><span class="lag est">Estimert</span> <b>Stemmer likt betyr ikke snakker likt.</b> I debattene i nøkkelsakene bruker partipar som stemmer likt (over 90 %), nesten like forskjellige ord som partipar som stemmer mot hverandre (korrelasjon 0,10 innen samme debatt, 511 partipar i 24 saker). SV og Sp stemte likt om kommunestrukturen i 2017, men SV argumenterte med folkeviljen i Finnmark og Sp med tvangssammenslåinger på Vestlandet og i innlandet. De fem budsjettpartnerne bak budsjettet for 2026 framhevet hver sine gjennomslag. Stemmegivningen fanger ikke hvorfor partiene står der de står.</li>
+</ol>
+<p class="small muted">Merking: <span class="lag obs">Observert</span> tall rett fra Stortingets stemmedata. <span class="lag est">Estimert</span> resultat av en statistisk modell. <span class="lag tolk">Tolkning</span> min vurdering. Sammenfall i tid mellom hendelser og statistiske endringer er ikke bevis for årsak.</p></div>
+
+<h2 id="landskap">1. Det politiske landskapet</h2>
+<div class="card">
+  <div class="tools"><label class="small">Periode <select id="kPer"></select></label><label class="small">Vannrett <select id="kX"></select></label><label class="small">Loddrett <select id="kY"></select></label><label class="small"><input type="checkbox" id="kReps" checked> vis representanter</label></div>
+  <svg id="kart" viewBox="0 0 640 440" style="width:100%;height:auto;background:var(--panel)" role="img" aria-label="Kart over representantene"></svg>
+  <div class="key" id="kLeg"></div>
+  <p class="small muted" id="kInfo"></p>
+  <p class="utv">Hvert lite punkt er en representant med minst 200 stemmer i perioden. Store punkter er partisnitt, med 95 % bootstrap-intervall. Skalaen er relativ innen perioden (største |PC1| = 1). Estimat, ikke observerte data. Kilde: data.stortinget.no.</p>
+</div>
+<div id="tolkninger" class="prose"><div class="tolk" id="tolkning-2009-2013" hidden><p><span class="lag tolk">Tolkning</span> <b>2009–2013:</b> Den rødgrønne flertallsregjeringen gir en nesten ren blokkakse. Ap, SV og Sp stemmer likt i 98–100 % av voteringene, og PC1 er både blokk og regjering. PC2 er svak (11 %). Den skiller H, KrF og V fra regjeringspartiene pluss FrP i enkelte saker om lokaldemokrati og kultur.</p></div>
+<div class="tolk" id="tolkning-2013-2017" hidden><p><span class="lag tolk">Tolkning</span> <b>2013–2017:</b> H og FrP i regjering, med KrF og V som avtalefestede støttepartier. Den borgerlige siden stemmer samlet (H–FrP 98 %), mens den rødgrønne siden løser seg opp i opposisjon. PC2 skiller SV, MDG, Sp og KrF fra Ap, H og FrP, særlig i EØS-saker og kommunereformen.</p></div>
+<div class="tolk" id="tolkning-2017-2021" hidden><p><span class="lag tolk">Tolkning</span> <b>2017–2021:</b> Den borgerlige blokken er på sitt mest samlede under flertallsregjeringen 2019–2020 (V–H og KrF–H rundt 95–100 %). Etter at FrP går ut i januar 2020, faller H–FrP til rundt 75 % innen ett år. PC2 er periferiaksen: Rødt, SV, MDG og Sp mot Ap, H og FrP, i saker om bioteknologi, grunnloven og EØS.</p></div>
+<div class="tolk" id="tolkning-2021-2025" hidden><p><span class="lag tolk">Tolkning</span> <b>2021–2025:</b> To nesten like sterke dimensjoner. PC1 er venstre–høyre (private barnehager og friskoler, arbeidslinjen, budsjett). PC2 skiller Ap, Sp og H fra flankene, både Rødt, SV og MDG og FrP, KrF og V. Delt i to grupper etter hvor likt de stemmer, står Rødt, SV og MDG mot alle de andre partiene. Delt i tre skilles FrP ut som egen gruppe.</p></div>
+<div class="tolk" id="tolkning-2025-2029" hidden><p><span class="lag tolk">Tolkning</span> <b>2025–2029:</b> PC1 skiller først og fremst FrP fra alle de andre partiene. Høyre ligger nær midten. PC2 skiller Rødt, SV og MDG fra Ap, Sp og H, og PC3 skiller H, KrF og V fra resten. Landskapet har tre grupper: Ap og Sp, de borgerlige og venstresiden. Perioden er ikke ferdig.</p></div></div>
+
+<h2 id="dimensjoner">2. Hva forklarer dimensjonene?</h2>
+<div class="prose" id="dimTekst"><p><span class="lag est">Estimert</span> Den øverste figuren viser hvor endimensjonal stemmegivningen er. PC1 lå rundt 40 % fram til 2017, gled ned mot 35 % i 2018–2021 og falt til rundt 20 % fra 2022. Den neste figuren viser at PC1 hele tiden har vært en blokkakse (korrelasjon 0,8–0,9 med blokk), men at den før 2021 også var en regjeringsakse. Da Sp gikk ut av regjeringen i 2025, ble regjering/opposisjon i stedet PC2.</p>
+<p><span class="lag est">Estimert</span> Figuren om løse forslag tester en nærliggende forklaring: at småpartiene fremmer flere forslag som splitter partiene på kryss og tvers, og at det utvanner hovedaksen. Andelen løse forslag har ligget på 64–73 % siden 2013, og PC1 faller like mye innenfor innstillingene som innenfor forslagene. Forklaringen holder derfor ikke.</p></div>
+<div class="card"><h3>Forklart varians i rullerende 12-månedersvinduer</h3><svg id="varians" style="width:100%;height:auto"></svg><div class="key" id="variansLeg"></div>
+<p class="utv">PCA beregnet på nytt for hvert vindu (steg én måned), med representanter som har minst 80 stemmer i vinduet. Stiplede linjer er hendelser fra tidslinjen. Hold musen over for detaljer.</p></div>
+<div class="card"><h3>Måler PC1 blokk eller regjering?</h3><svg id="hvaPc1" style="width:100%;height:auto"></svg><div class="key" id="hvaPc1Leg"></div>
+<p class="utv">Absolutt korrelasjon mellom representantenes skår og to merkelapper: blokk (Ap, SV, Sp, Rødt og MDG mot H, FrP, V og KrF) og regjeringsparti eller ikke. Heltrukket er PC1, stiplet PC2.</p></div>
+<div class="card"><h3>Er det de løse forslagene som utvanner PC1?</h3><svg id="forslagPc1" style="width:100%;height:auto"></svg><div class="key" id="forslagPc1Leg"></div>
+<p class="utv">PC1s andel av variansen beregnet på tre måter i hvert vindu: alle omstridte voteringer, bare innstillinger og lovvoteringer, og bare løse forslag fra partiene. Grå linje: andelen omstridte voteringer som gjelder løse forslag.</p></div>
+<div class="card"><h3>Hvor mye av stemmegivningen forklarer parti, blokk og regjering?</h3><svg id="dekomp" style="width:100%;height:auto"></svg><div class="key" id="dekompLeg"></div>
+<p class="utv">Andel av den totale variasjonen i stemmematrisen som forklares av gruppetilhørighet (R²). Rotasjonsfritt og direkte sammenlignbart over tid. Resten skyldes forskjeller innen partiene og fravær.</p></div>
+<div class="card"><h3>Løse forslag per parti og sesjon</h3><svg id="forslagParti" style="width:100%;height:auto"></svg><div class="key" id="forslagPartiLeg"></div>
+<p class="utv">Antall omstridte voteringer over løse forslag partiet sto bak (alene eller sammen med andre). Siste sesjon er ikke avsluttet.</p></div>
+<div class="grid g2">
+<div class="card"><h3>Hvordan deler partiene seg?</h3><svg id="monster" style="width:100%;height:auto"></svg><div class="key" id="monsterLeg"></div>
+<p class="utv">Andel omstridte voteringer i vinduet etter mønster i partienes flertallslinjer. «Blokk, minus ett parti»: ett parti bryter med blokken sin.</p></div>
+<div class="card"><h3>Hvem står alene?</h3><svg id="alene" style="width:100%;height:auto"></svg><div class="key" id="aleneLeg"></div>
+<p class="utv">Andel omstridte voteringer der ett parti stemte mot alle de andre.</p></div>
+</div>
+<div class="card"><h3>Forklart varians og egenverdier per periode</h3><div class="tblwrap" id="forklartTab"></div>
+<p class="utv">λ1/λ2 er forholdet mellom første og andre egenverdi. Jo høyere, jo mer endimensjonal er stemmegivningen.</p></div>
+<div class="card"><h3>Hva lader på komponentene?</h3>
+<div class="tools"><label class="small">Periode <select id="lPer"></select></label><label class="small">Komponent <select id="lKomp"></select></label></div>
+<div class="grid g2"><div><h4>Komiteer</h4><div id="lKom"></div></div><div><h4>Saker</h4><div class="tblwrap" id="lSak"></div></div></div>
+<div class="tblwrap" id="lTopp"></div></div>
+
+<h2 id="taler">3. Politikken bak tallene</h2>
+<div class="prose" id="talerTekst"><p><span class="lag obs">Observert</span> Debattene er hentet direkte fra referatene for de fire sakene som bidrar mest til PC1 og PC2 i hver periode. For 2009–2013 drives PC1 av budsjettkapitler som ble debattert samlet i finansdebatten, så der finnes ingen egne debatter. <span class="lag est">Estimert</span> Ordanalysen viser at partiene skiller seg mer i <i>hvorfor</i> enn i <i>hvordan</i> de stemmer. I bioteknologidebatten i mai 2020 konstaterte Høyres Marianne Synnes Emblemsvåg at de fire partiene bak Granavolden-plattformen var «ikke lenger enige», og Venstres Ketil Kjenseth beskrev valget «mellom lojalitet til en regjeringsplattform og min egen og Venstres overbevisning». Dette er bruddet i den borgerlige blokken, slik det ser ut i salen.</p></div>
+<div class="card"><div class="tools"><label class="small">Periode <select id="tPer"></select></label><label class="small">Komponent <select id="tKomp"></select></label></div><div id="tSaker"></div>
+<p class="utv">Sakene med størst andel av komponenten i perioden. «Særpregede ord» er ord partiet bruker klart oftere enn de andre partiene i samme debatt (vektet log-odds med informativ prior, z &gt; 2,5). Sitatet er setningen i partiets innlegg med flest slike ord. Sitater er ordrette og lenker til referatet hos Stortinget. Dette er en automatisk utvelgelse, ikke et redaksjonelt valg.</p></div>
+<div class="grid g2">
+<div class="card"><h3>Stemmer likt, snakker likt?</h3><svg id="likhet" style="width:100%;height:auto"></svg><p class="small muted" id="likhetInfo"></p>
+<p class="utv">Hvert punkt er et partipar i en sak. Vannrett: andel av sakens voteringer der paret hadde samme linje. Loddrett: likhet i ordbruk (TF-IDF, cosinus) mellom partienes innlegg i debatten. Bare partier med minst 300 ord.</p></div>
+<div class="card"><h3>Stemte likt, men brukte ulike ord</h3><div class="tblwrap" id="ulikTab"></div>
+<p class="utv">Partipar som stemte likt i minst 90 % av sakens voteringer, sortert etter lavest ordlikhet.</p></div>
+</div>
+
+<h2 id="nyheter">4. PCA og nyhetsbildet</h2>
+<div class="prose" id="nyhetTekst"><p><span class="lag tolk">Tolkning</span> Tidslinjen viser regjeringsskifter, budsjettforlik og store politiske hendelser. Dataene følger regjeringsdannelsene tett: KrFs inntreden i 2019 (borgerlig flertall, høyest blokkgrad), FrPs utgang i 2020 (H–FrP begynner å skille lag), Ap–Sp-regjeringen i 2021 (hovedbruddet) og Sps utgang i 2025 (regjeringsaksen skifter til PC2). Hendelser som ikke handlet om regjeringsgrunnlaget, som Russlands invasjon av Ukraina i 2022 og grunnrenteskatten på havbruk, gir ingen synlige brudd i PCA-seriene. Gjennom 2015–2016 sank PC1 gradvis fra 42 til 37 %, i perioden med asylkrisen og asylforliket. Det er et lite og gradvis fall som endringspunktanalysen bare tilskriver 7 % av variasjonen, og det kan ikke knyttes til én hendelse. Ukraina-saken samlet partiene (Nansen-programmet var tverrpolitisk), og asylforliket samlet seks av åtte partier. Slike saker blir derfor ikke omstridte voteringer i det hele tatt. Sammenfall i tid er ikke bevis for årsak.</p></div>
+<div class="grid g2">
+<div class="card"><h3>Endringspunkter</h3><div class="tblwrap" id="endring"></div></div>
+<div class="card"><h3>Tidslinje</h3><ul class="tidslinje" id="tidslinje"></ul>
+<p class="utv">Hendelsene er valgt ut fra hva som viste seg relevant i analysen. Hver har en lenke til en redaksjonell eller offisiell kilde.</p></div>
+</div>
+
+<h2 id="partier">5. Partienes utvikling</h2>
+<div class="prose" id="partiTekst"><p><span class="lag obs">Observert</span> Enighet mellom partipar er det mest troverdige målet for endring over tid. Det er en ren telling av like partilinjer, uten modell og uten rotasjon. Procrustes-banene viser det samme, men er mindre sikre: rammen hopper ved hvert valg (restavvik rundt 0,6–0,85 mot rundt 0,2 ellers), fordi mange representanter byttes ut. <span class="lag tolk">Tolkning</span> De største bevegelsene skjer når partier går inn i eller ut av regjering: Sp i 2021 og 2025, FrP i 2020 og KrF og V i 2018–2019. Det er ingen tegn til at et parti har flyttet seg gradvis over tid uavhengig av regjeringsrollen.</p>
+<p><span class="lag est">Estimert</span> Representantene langt fra eget parti er ofte statsråder eller vararepresentanter med få stemmer, eller representanter fra et parti som skiftet rolle midt i perioden (Sp i 2021–2025). Fravær trekker skåren mot midten. Listen sier derfor mer om tilstedeværelse enn om opprør.</p></div>
+<div class="card"><h3>Hvor ofte stemmer to partier likt?</h3>
+<div class="tools"><label class="small">Parti <select id="eP"></select></label><label class="small">og <select id="eQ"></select></label>
+<span class="small">Sammenlign også med:</span> <label class="small"><input type="checkbox" class="epar" value="A-Sp" checked> Ap–Sp</label> <label class="small"><input type="checkbox" class="epar" value="A-SV"> Ap–SV</label> <label class="small"><input type="checkbox" class="epar" value="H-FrP"> H–FrP</label> <label class="small"><input type="checkbox" class="epar" value="SV-R"> SV–Rødt</label> <label class="small"><input type="checkbox" class="epar" value="V-KrF"> V–KrF</label></div>
+<svg id="enighet" style="width:100%;height:auto"></svg><div class="key" id="enighetLeg"></div>
+<p class="utv">Andel omstridte voteringer der partienes flertallslinje var lik, i 12-månedersvinduer (steg tre måneder, minst 50 voteringer). Dette målet trenger ingen rotasjon og kan sammenlignes direkte over tid.</p></div>
+<div class="card"><h3>Partienes baner i en felles referanseramme</h3>
+<div class="tools"><label class="small">Akse <select id="prAkse"><option value="d1">PC1</option><option value="d2">PC2</option></select></label></div>
+<svg id="baner" style="width:100%;height:auto"></svg><div class="key" id="banerLeg"></div>
+<p class="utv">PCA i 12-månedersvinduer (steg tre måneder). Hvert vindu er rotert og skalert inn i forrige vindus ramme med Procrustes, ved hjelp av representantene som sitter i begge vinduene. Over valgskifter er overlappet mindre og rammen mindre sikker.</p></div>
+<div class="grid g2">
+<div class="card"><h3>Samhold (Rice-indeks) per sesjon</h3><svg id="samhold" style="width:100%;height:auto"></svg><div class="key" id="samholdLeg"></div>
+<p class="utv">1 betyr at alle partiets representanter stemte likt. Snitt over omstridte voteringer. Merk skalaen fra 0,9.</p></div>
+<div class="card"><h3>Intern spredning i kartet</h3><div class="tblwrap" id="spredning"></div></div>
+</div>
+<div class="grid g2">
+<div class="card"><h3>Representanter langt fra eget parti</h3><div class="tools"><label class="small">Periode <select id="aPer"></select></label></div><div class="tblwrap" id="avvik"></div>
+<p class="utv">Avstand fra partiets snitt i PC1–PC2-planet, og z-verdi innen partiet. Små partier har ustabile z-verdier.</p></div>
+<div class="card"><h3>Grupperinger av partier</h3><div class="tblwrap" id="klynger"></div></div>
+</div>
+
+<h2 id="robusthet">6. Robusthet og metode</h2>
+<div class="card"><h3>Alternative spesifikasjoner</h3><div class="tblwrap" id="robust"></div></div>
+<div class="prose" id="metodeTekst"><h3>Metode i korte trekk</h3>
+<p>Matrisen har én rad per representant med minst 200 avgitte stemmer i perioden og én kolonne per omstridt votering (minst to partier med ulik linje, ikke fri votering). For er +1 og mot er −1. Matrisen sentreres, fravær settes til kolonnesnittet, og den dekomponeres med SVD. Dette er samme spesifikasjon som det ideologiske kartet, og tallene er gjenskapt nøyaktig. Rullerende vinduer bruker 12 måneder og representanter med minst 80 stemmer.</p>
+<h3>Hvilke sammenligninger over tid er troverdige?</h3>
+<p>PCA-koordinater fra ulike perioder kan ikke sammenlignes direkte, fordi aksene kan rotere, bytte rekkefølge og endre innhold. Mest troverdig er mål som ikke trenger rotasjon: forklart varians (hvor endimensjonalt), variansdekomponering etter parti, blokk og regjering, og enighet mellom partipar. Procrustes-kjeden over rullerende vinduer gir sammenhengende baner innen en stortingsperiode, men hopper ved valg. Den brukes derfor bare som illustrasjon.</p>
+<h3>Begrensninger</h3>
+<ul>
+<li>Fravær kodes som kolonnesnitt, og representanter med mye fravær havner nær midten.</li>
+<li>Blokkinndelingen (A, SV, Sp, R, MDG mot H, FrP, V, KrF) er en forenkling. KrF og V har periodevis samarbeidet med begge sider.</li>
+<li>Talene er bare hentet for nøkkelsakene, ikke for alle debatter. Ordanalysen måler ordbruk, ikke argumenter. Sitatene er valgt automatisk etter særpregede ord og er ordrette.</li>
+<li>Saker som ble debattert sammen med andre saker, eller i finansdebatten, har ingen egen debatt.</li>
+<li>Perioden 2025–2029 er ikke ferdig.</li>
+</ul>
+<p>Data: <a href="https://data.stortinget.no/">data.stortinget.no</a> (direkte API-kall). Kode: <code>analyse/landskap.py</code>, <code>analyse/landskap_taler.py</code> og <code>docs/landskap.md</code> i prosjektrepoet, med full metode og den analytiske rapporten.</p></div>
+  </main>
+</div>
+<script src="data/landskap.js"></script>
+<script src="js/landskap.js"></script>
+<script>
+(function(){ var b = document.getElementById('menuBtn'), sb = document.getElementById('sidebar'); try { if (localStorage.getItem('navc') === '1' && innerWidth > 900) document.body.classList.add('navc'); } catch (e) {} b.addEventListener('click', function(){ if (innerWidth > 900) { var c = document.body.classList.toggle('navc'); try { localStorage.setItem('navc', c ? '1' : '0'); } catch (e) {} } else sb.classList.toggle('open'); }); })();
+(function(){
+  var exams = [['MAT1125', new Date(2026, 11, 18)], ['STK2100', new Date(2027, 4, 26)]], now = new Date(), next = null;
+  exams.forEach(function(e){ if (e[1] >= new Date(now.getFullYear(), now.getMonth(), now.getDate()) && (!next || e[1] < next[1])) next = e; });
+  if (next) { var d = Math.round((next[1] - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5); document.getElementById('countdown').innerHTML = 'Neste eksamen: ' + next[0] + ' · <b>' + (d === 0 ? 'i dag' : d + (d === 1 ? ' dag' : ' dager')) + '</b>'; }
+})();
+</script>
+</body></html>
