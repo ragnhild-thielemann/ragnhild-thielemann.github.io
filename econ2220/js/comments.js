@@ -1,6 +1,6 @@
 /* Randkommentarer som i Word: marker tekst, skriv kommentar, vis alle i et sidepanel til høyre. */
 (function(){
-const A=window.MAPP;if(!A)return;const MOD=A.MOD,TABS=A.TABS,save=A.save,route=A.route;
+const A=window.MAPP;if(!A)return;const MOD=A.MOD,TABS=A.TABS,save=A.save,route=A.route,mathEl=el=>{try{A.math(el)}catch(e){}};
 const app=document.getElementById('app'),wrap=document.querySelector('.wrap');
 if(!Array.isArray(A.S.cm))A.S.cm=[];
 const cms=()=>{if(!Array.isArray(A.S.cm))A.S.cm=[];return A.S.cm};
@@ -45,7 +45,8 @@ document.getElementById('chatb').before(btn);
 const panel=document.createElement('aside');panel.id='cmp';panel.className='cmp cmui';panel.setAttribute('aria-label','Kommentarer');
 panel.innerHTML=`<div class="cmh"><b>Kommentarer</b><div class="cmf"><button type="button" data-f="page">Denne siden</button><button type="button" data-f="all">Alle</button></div><button type="button" class="sm ghost" id="cmx" aria-label="Skjul kommentarer">✕</button></div><p class="small cmtip">Marker tekst på siden og trykk <b>Kommenter</b> (eller Ctrl+Alt+M).</p><div class="cml" id="cml"></div>`;
 wrap.appendChild(panel);
-const add=document.createElement('button');add.id='cmadd';add.className='cmadd cmui';add.type='button';add.textContent='💬 Kommenter';add.hidden=true;document.body.appendChild(add);
+const add=document.createElement('button');add.id='cmadd';add.className='cmadd cmui';add.type='button';add.textContent='💬 Kommenter ▾';add.hidden=true;document.body.appendChild(add);
+const menu=document.createElement('div');menu.className='cmmenu cmui';menu.hidden=true;menu.innerHTML='<button type="button" data-k="own"><b>✎ Egen kommentar</b><span>Et notat til deg selv</span></button><button type="button" data-k="claude"><b>✦ Spør Claude om dette</b><span>Svaret lagres under kommentaren</span></button>';document.body.appendChild(menu);
 const list=panel.querySelector('#cml');
 
 function setOpen(v){open=v;try{localStorage.setItem(OPEN,v?'1':'0')}catch(e){}document.body.classList.toggle('cm-open',v);render()}
@@ -60,34 +61,44 @@ function card(c,isNew){const ed=isNew||editing===c.id;
  return `<div class="cmc${active===c.id?' on':''}${c._orphan?' orphan':''}" data-cid="${h(c.id)}">
  ${c.quote?`<div class="cmq">«${h(c.quote.length>140?c.quote.slice(0,140)+'…':c.quote)}»</div>`:''}
  ${c._orphan?'<div class="small cmw">Finner ikke den markerte teksten på siden lenger.</div>':''}
- ${ed?`<textarea class="cme" placeholder="Skriv kommentaren …">${h(isNew?'':c.text)}</textarea><div class="cma"><button type="button" class="sm pri" data-a="ok">Lagre</button><button type="button" class="sm ghost" data-a="no">Avbryt</button></div>`
+ ${c.kind==='claude'?'<div class="cmkind">✦ Spørsmål til Claude</div>':''}
+ ${ed?`<textarea class="cme" placeholder="${c.kind==='claude'?'Hva lurer du på? (tomt = «Forklar dette grundigere»)':'Skriv kommentaren …'}">${h(isNew?'':c.text)}</textarea><div class="cma"><button type="button" class="sm pri" data-a="ok">${isNew&&c.kind==='claude'?'Send til Claude':'Lagre'}</button><button type="button" class="sm ghost" data-a="no">Avbryt</button></div>`
  :`<div class="cmt">${h(c.text).replace(/\n/g,'<br>')}</div><div class="cmm"><span>${fmt(c.ts)}${c.ed?' · endret':''}</span><button type="button" class="sm ghost" data-a="ed">Rediger</button><button type="button" class="sm ghost" data-a="del">Slett</button></div>`}
+ ${!ed?aiBox(c):''}
  </div>`}
+function aiBox(c){const t=aiTemp[c.id];
+ if(t)return `<div class="cmai"><div class="cmaih">✦ Claude</div><div class="cmait">${t.html}</div></div>`;
+ if(c.ai&&c.ai.text)return `<div class="cmai"><div class="cmaih">✦ Claude <span>${fmt(c.ai.ts)}</span></div><div class="cmait">${md(c.ai.text)}</div><div class="cmm"><span></span><button type="button" class="sm ghost" data-a="ask">Spør på nytt</button><button type="button" class="sm ghost" data-a="aidel">Fjern svar</button></div></div>`;
+ return `<div class="cmm cmaskrow"><button type="button" class="sm ghost cmask" data-a="ask">✦ Spør Claude om dette</button></div>`}
+const md=t=>h(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+const aiTemp={};
 
 function render(){updBtn();document.body.classList.toggle('cm-open',open);if(!open){list.innerHTML='';return}
  panel.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===filter));
  panel.classList.toggle('all',filter==='all');
  if(filter==='all'){const groups={};cms().forEach(c=>(groups[c.page]=groups[c.page]||[]).push(c));
   const ks=Object.keys(groups);
-  list.innerHTML=ks.length?ks.map(p=>`<div class="cmg"><a href="#" data-go="${h(p)}">${h(pageLabel(p))}</a> <span class="small">(${groups[p].length})</span>${groups[p].map(c=>`<div class="cmc cmli" data-go="${h(p)}" data-cid="${h(c.id)}"><div class="cmq">«${h(c.quote.length>90?c.quote.slice(0,90)+'…':c.quote)}»</div><div class="cmt">${h(c.text).replace(/\n/g,'<br>')}</div><div class="cmm"><span>${fmt(c.ts)}</span></div></div>`).join('')}</div>`).join(''):'<p class="small">Ingen kommentarer ennå.</p>';
+  list.innerHTML=ks.length?ks.map(p=>`<div class="cmg"><a href="#" data-go="${h(p)}">${h(pageLabel(p))}</a> <span class="small">(${groups[p].length})</span>${groups[p].map(c=>`<div class="cmc cmli" data-go="${h(p)}" data-cid="${h(c.id)}"><div class="cmq">«${h(c.quote.length>90?c.quote.slice(0,90)+'…':c.quote)}»</div><div class="cmt">${c.kind==='claude'?'✦ ':''}${h(c.text).replace(/\n/g,'<br>')}</div><div class="cmm"><span>${fmt(c.ts)}${c.ai?' · ✦ Claude har svart':''}</span></div></div>`).join('')}</div>`).join(''):'<p class="small">Ingen kommentarer ennå.</p>';
   list.style.height='';
   list.querySelectorAll('[data-go]').forEach(el=>el.onclick=e=>{e.preventDefault();go(el.dataset.go,el.dataset.cid)});return}
  const p=page(),mine=cms().filter(c=>c.page===p);
  const items=mine.map(c=>({c,isNew:false}));if(pending&&pending.page===p)items.push({c:pending,isNew:true});
  list.innerHTML=items.length?items.map(x=>card(x.c,x.isNew)).join(''):'<p class="small cmempty">Ingen kommentarer på denne siden.</p>';
- wire();layout();
+ wire();list.querySelectorAll('.cmait').forEach(mathEl);layout();
  const ta=list.querySelector('.cmc textarea');if(ta&&(pending||editing))setTimeout(()=>ta.focus({preventScroll:true}),30)}
 
 function wire(){list.querySelectorAll('.cmc').forEach(el=>{const id=el.dataset.cid;
  el.onmouseenter=()=>hl(id,true);el.onmouseleave=()=>hl(id,false);
  el.onclick=e=>{if(e.target.closest('button,textarea'))return;active=id;list.querySelectorAll('.cmc').forEach(x=>x.classList.toggle('on',x.dataset.cid===id));focusMark(id,true)};
  el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a,ta=el.querySelector('textarea');
-  if(a==='ok'){const t=ta.value.trim();if(!t){ta.focus();return}
-   if(pending&&pending.id===id){pending.text=t;pending.ts=Date.now();cms().push(pending);pending=null;active=id}
+  if(a==='ok'){let t=ta.value.trim();if(!t&&pending&&pending.id===id&&pending.kind==='claude')t='Forklar dette grundigere.';if(!t){ta.focus();return}
+   if(pending&&pending.id===id){const c=pending;c.text=t;c.ts=Date.now();delete c._y;cms().push(c);pending=null;active=id;if(c.kind==='claude'){save();refresh();ask(c);return}}
    else{const c=cms().find(x=>x.id===id);if(c){c.text=t;c.ed=Date.now()}editing=null}
    save();refresh();return}
   if(a==='no'){if(pending&&pending.id===id)pending=null;editing=null;refresh();return}
   if(a==='ed'){editing=id;render();return}
+  if(a==='ask'){const c=cms().find(x=>x.id===id);if(c)ask(c);return}
+  if(a==='aidel'){const c=cms().find(x=>x.id===id);if(c){delete c.ai;save();render()}return}
   if(a==='del'){if(b.dataset.sure){A.S.cm=cms().filter(x=>x.id!==id);save();refresh()}else{b.dataset.sure=1;b.textContent='Slett?';b.classList.add('warn');setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Slett';b.classList.remove('warn')}},3000)}}
  });
  const ta=el.querySelector('textarea');if(ta)ta.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();el.querySelector('[data-a=ok]').click()}if(e.key==='Escape')el.querySelector('[data-a=no]').click()};
@@ -133,20 +144,43 @@ let lastPage=page();
 
 /* Ny kommentar fra markert tekst */
 let sel=null;
-function onSel(){const s=getSelection();if(!s||s.isCollapsed||!s.rangeCount){add.hidden=true;sel=null;return}
+function onSel(){const s=getSelection();if(!s||s.isCollapsed||!s.rangeCount){if(!menu.contains(document.activeElement)){add.hidden=true;menu.hidden=true;sel=null}return}
  const r=s.getRangeAt(0);if(!app.contains(r.commonAncestorContainer)||(r.commonAncestorContainer.nodeType===1&&r.commonAncestorContainer.closest&&r.commonAncestorContainer.closest('.cmui,textarea,input'))){add.hidden=true;sel=null;return}
  const o=rangeToOffsets(r);if(!o||o.b-o.a<1){add.hidden=true;sel=null;return}
  sel={o,rect:r.getBoundingClientRect()};const rc=sel.rect;add.hidden=false;
  const x=Math.min(innerWidth-add.offsetWidth-8,Math.max(8,rc.left+rc.width/2-add.offsetWidth/2));
  let y=rc.top-add.offsetHeight-8;if(y<70)y=rc.bottom+8;add.style.left=x+'px';add.style.top=y+'px'}
 let selT;document.addEventListener('selectionchange',()=>{clearTimeout(selT);selT=setTimeout(onSel,120)});
-function startNew(){if(!sel)return;const{o,rect}=sel,q=o.txt.slice(o.a,o.b);if(q.length>2000)return;
- pending={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),page:page(),quote:q,pre:o.txt.slice(Math.max(0,o.a-40),o.a),suf:o.txt.slice(o.b,o.b+40),text:'',ts:Date.now(),_y:rect.top};
+function startNew(kind){if(!sel)return;menu.hidden=true;const{o,rect}=sel,q=o.txt.slice(o.a,o.b);if(q.length>2000)return;
+ pending={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),page:page(),quote:q,pre:o.txt.slice(Math.max(0,o.a-40),o.a),suf:o.txt.slice(o.b,o.b+40),text:'',ts:Date.now(),_y:rect.top};if(kind==='claude')pending.kind='claude';
  active=pending.id;editing=null;filter='page';add.hidden=true;getSelection().removeAllRanges();sel=null;
  if(!open){open=true;try{localStorage.setItem(OPEN,'1')}catch(e){}}apply();render();
  if(!wide()){const ta=list.querySelector(`.cmc[data-cid="${pending.id}"] textarea`);if(ta)ta.scrollIntoView({block:'center'})}}
-add.addEventListener('mousedown',e=>e.preventDefault());add.onclick=startNew;
-document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.altKey&&(e.key==='m'||e.key==='M'||e.code==='KeyM')){e.preventDefault();onSel();startNew()}});
+add.addEventListener('mousedown',e=>e.preventDefault());menu.addEventListener('mousedown',e=>e.preventDefault());
+add.onclick=()=>{if(!menu.hidden){menu.hidden=true;return}const r=add.getBoundingClientRect();menu.hidden=false;menu.style.left=Math.min(innerWidth-menu.offsetWidth-8,Math.max(8,r.left))+'px';const y=r.bottom+6;menu.style.top=(y+menu.offsetHeight>innerHeight-8?r.top-menu.offsetHeight-6:y)+'px'};
+menu.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>startNew(b.dataset.k));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.hidden=true});
+addEventListener('scroll',()=>{if(!menu.hidden){menu.hidden=true}},{passive:true});
+document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.altKey&&(e.key==='m'||e.key==='M'||e.code==='KeyM')){e.preventDefault();onSel();startNew('own')}});
+
+/* Spør Claude om den markerte teksten; svaret lagres under kommentaren */
+function context(c){const m=app.querySelector(`mark.cmk[data-cid="${CSS.escape(c.id)}"]`);let blk=m&&m.closest('p,li,td,figcaption,details,.box,section,div');
+ const around=blk?(blk.innerText||'').slice(0,1500):'';const [k,t]=c.page.split(':');
+ const where=MOD[k]?('Modul '+MOD[k].num+' «'+MOD[k].title+'», fanen '+((TABS.find(x=>x[0]===t)||[,t])[1])):k;
+ return{around,where}}
+function prompt(c){const{around,where}=context(c);
+ return `Du er en tålmodig læringsassistent for emnet ECON2220 Mikroøkonomi 2 ved UiO (lærebok Varian, kurset bruker MSB, MTSB og MTB). Svar på norsk bokmål, kort og presist (helst under 200 ord). Bruk matematikk med \\( \\) og \\[ \\]. Forklar den økonomiske intuisjonen, og si fra hvis du er usikker.\n\nStudenten leser ${where} og har markert denne teksten:\n«${c.quote}»\n\nAvsnittet rundt:\n${around}\n\nStudentens ${c.kind==='claude'?'spørsmål':'kommentar (svar på den, rett opp misforståelser og forklar)'}: ${c.text}`}
+async function ask(c){let sm=null;try{sm=await A.getSample()}catch(e){}
+ const pr=prompt(c);
+ if(!sm){let ok=true;try{await navigator.clipboard.writeText(pr)}catch(e){ok=false}
+  aiTemp[c.id]={html:ok?'Her på nettsiden er ikke Claude koblet til. Spørsmålet ditt (med den markerte teksten) er kopiert. Lim det inn i chatten som åpnes, og lim gjerne svaret inn i kommentaren med <b>Rediger</b>.':'Her på nettsiden er ikke Claude koblet til, og spørsmålet kunne ikke kopieres automatisk.'};
+  render();if(ok)window.open('https://claude.ai/new','_blank','noopener');setTimeout(()=>{delete aiTemp[c.id];render()},12000);return}
+ aiTemp[c.id]={html:'<span class="cmthink">Tenker …</span>'};active=c.id;if(!open)setOpen(true);else render();
+ let last='';const upd=()=>{const el=list.querySelector(`.cmc[data-cid="${CSS.escape(c.id)}"] .cmait`);if(el){el.innerHTML=md(last);}layout()};
+ try{await sm([{role:'user',content:pr}],{cache:false,onText:({text})=>{last=text;aiTemp[c.id].html=md(text);upd()}});
+  const cc=cms().find(x=>x.id===c.id);if(cc&&last){cc.ai={text:last,ts:Date.now()};save()}delete aiTemp[c.id]}
+ catch(e){aiTemp[c.id]={html:'<span class="bad">'+(e&&e.code==='rate_limited'?'For mange spørsmål akkurat nå. Prøv igjen om litt.':'Kunne ikke få svar ('+h(e&&(e.message||e.code)||'feil')+').')+'</span>'};setTimeout(()=>{delete aiTemp[c.id];render()},8000)}
+ render()}
 
 addEventListener('resize',()=>{clearTimeout(refT);refT=setTimeout(layout,150)});
 document.addEventListener('toggle',()=>setTimeout(layout,30),true);
