@@ -341,10 +341,10 @@
   const ixFailed = (key, kind, ref) => { if (ixSolved(key, kind, ref)) return false; const r = kind === 'c' ? (st.inl || {})[ref] : kind === 'p' ? (st.prob || {})[ref] : null; return !!(r && r.n && !r.ok); };
   const ixStatHTML = (key, kind, ref) => { const sv = ixSolved(key, kind, ref); if (sv) return `<span class="solved-badge">✓ ${sv === 'manual' && kind === 'l' ? 'Gjennomgått' : 'Løst'}</span>`; if (ixFailed(key, kind, ref)) { const r = kind === 'c' ? st.inl[ref] : st.prob[ref]; return `<span class="failed-badge">✗ Ikke fått til ennå${r.n > 1 ? ` · ${r.n} forsøk` : ''}</span>`; } return ''; };
   function ixWrap(key, kind, ref, label, inner) {
-    const gone = (st.ixGone || {})[key], fold = (st.ixFold || {})[key], sv = ixSolved(key, kind, ref);
+    const gone = (st.ixGone || {})[key], fold = true, sv = ixSolved(key, kind, ref);
     return `<div class="ix${sv ? ' ixsolved' : ''}${ixFailed(key, kind, ref) ? ' ixfailed' : ''}${gone ? ' ixgone' : ''}" data-ix="${esc(key)}" data-ixk="${kind}" data-ixr="${esc(ref)}">
       <details class="ixd" ${fold ? '' : 'open'}><summary><span class="ixlab">${label}</span><span class="ixstat">${ixStatHTML(key, kind, ref)}</span></summary><div class="ixbody">${inner}</div></details>
-      <select class="ixmenu" data-ixmenu title="Valg for denne øvingen"><option value="">Valg ▾</option><option value="fold">${fold ? 'Vis øvingen' : 'Skjul (legg sammen)'}</option><option value="done">${(st.ixDone || {})[key] ? 'Fjern markering som løst' : (kind === 'l' ? 'Merk som gjennomgått' : 'Merk som løst')}</option><option value="gone">Fjern fra siden</option></select></div>`;
+      <select class="ixmenu" data-ixmenu title="Valg for denne øvingen"><option value="">Valg ▾</option><option value="fold">Vis øvingen</option><option value="done">${(st.ixDone || {})[key] ? 'Fjern markering som løst' : (kind === 'l' ? 'Merk som gjennomgått' : 'Merk som løst')}</option><option value="gone">Fjern fra siden</option></select></div>`;
   }
   function deepBody(m, x, si) {
     let h = x.html; const used = new Set(); let n = 0; const T = window.TRAIN;
@@ -359,17 +359,17 @@
     return h;
   }
   function ixBarHTML(mid) { const keys = Object.keys(st.ixGone || {}).filter(k => k.startsWith(mid + ':') && st.ixGone[k]);
-    return `<div class="ixbar small"><b>Øvinger på siden:</b> <button type="button" class="btn sm" data-ixall="open">Vis alle</button> <button type="button" class="btn sm" data-ixall="fold">Legg sammen alle</button> <button type="button" class="btn sm" data-ixall="foldsolved">Legg sammen løste</button>${keys.length ? ` <button type="button" class="btn sm" data-ixall="restore" data-mid="${mid}">Vis ${keys.length} fjernede igjen</button>` : ''}</div>`; }
+    return `<div class="ixbar small"><b>Øvinger på siden</b> <span class="faint">(lagt sammen – trykk på en øving for å åpne den)</span>: <button type="button" class="btn sm" data-ixall="open">Åpne alle</button> <button type="button" class="btn sm" data-ixall="fold">Legg sammen alle</button> <button type="button" class="btn sm" data-ixall="foldsolved">Legg sammen løste</button>${keys.length ? ` <button type="button" class="btn sm" data-ixall="restore" data-mid="${mid}">Vis ${keys.length} fjernede igjen</button>` : ''}</div>`; }
   function ixRefresh(w) { const key = w.dataset.ix, kind = w.dataset.ixk, ref = w.dataset.ixr, sv = ixSolved(key, kind, ref);
     w.classList.toggle('ixsolved', !!sv); w.classList.toggle('ixfailed', ixFailed(key, kind, ref)); w.querySelector('.ixstat').innerHTML = ixStatHTML(key, kind, ref);
-    const fold = (st.ixFold || {})[key], sel = w.querySelector('[data-ixmenu]'); sel.options[1].text = fold ? 'Vis øvingen' : 'Skjul (legg sammen)'; sel.options[2].text = (st.ixDone || {})[key] ? 'Fjern markering som løst' : (kind === 'l' ? 'Merk som gjennomgått' : 'Merk som løst'); }
+    const fold = !w.querySelector('details').open, sel = w.querySelector('[data-ixmenu]'); sel.options[1].text = fold ? 'Vis øvingen' : 'Skjul (legg sammen)'; sel.options[2].text = (st.ixDone || {})[key] ? 'Fjern markering som løst' : (kind === 'l' ? 'Merk som gjennomgått' : 'Merk som løst'); }
   function ixResize(w) { if (window.Plotly) w.querySelectorAll('.js-plotly-plot').forEach(p => { try { window.Plotly.Plots.resize(p); } catch (e) { } }); }
   document.addEventListener('change', e => { const sel = e.target.closest('[data-ixmenu]'); if (!sel) return; const w = sel.closest('[data-ix]'), key = w.dataset.ix, v = sel.value; sel.value = '';
     st.ixFold = st.ixFold || {}; st.ixDone = st.ixDone || {}; st.ixGone = st.ixGone || {};
     if (v === 'fold') { const d = w.querySelector('details'); d.open = !d.open; return; }
     if (v === 'done') { if (st.ixDone[key]) delete st.ixDone[key]; else st.ixDone[key] = 1; save(); ixRefresh(w); }
     if (v === 'gone') { st.ixGone[key] = 1; w.classList.add('ixgone'); save(); const bar = document.querySelector('.ixbar'); if (bar) bar.outerHTML = ixBarHTML(key.split(':')[0]); } });
-  document.addEventListener('toggle', e => { const d = e.target; if (!d.classList || !d.classList.contains('ixd')) return; const w = d.closest('[data-ix]'); st.ixFold = st.ixFold || {}; if (d.open) { delete st.ixFold[w.dataset.ix]; ixResize(w); } else st.ixFold[w.dataset.ix] = 1; save(); ixRefresh(w); }, true);
+  document.addEventListener('toggle', e => { const d = e.target; if (!d.classList || !d.classList.contains('ixd')) return; const w = d.closest('[data-ix]'); if (d.open) ixResize(w); ixRefresh(w); }, true);
   document.addEventListener('click', e => { const b = e.target.closest('[data-ixall]'); if (!b) return; const a = b.dataset.ixall;
     if (a === 'restore') { const mid = b.dataset.mid; Object.keys(st.ixGone || {}).forEach(k => { if (k.startsWith(mid + ':')) delete st.ixGone[k]; }); save(); document.querySelectorAll('.ix.ixgone').forEach(w => { w.classList.remove('ixgone'); ixResize(w); }); b.closest('.ixbar').outerHTML = ixBarHTML(mid); return; }
     document.querySelectorAll('.ix').forEach(w => { const d = w.querySelector('details'); if (a === 'open') d.open = true; else if (a === 'fold') d.open = false; else if (a === 'foldsolved' && w.classList.contains('ixsolved')) d.open = false; }); });
