@@ -1,4 +1,4 @@
-/* Oppgavebank modul 8 – GAM og trær. */
+/* Oppgavebank modul 7 – GAM og trær. */
 (function () {
   const R = String.raw, U = 'https://www.uio.no/studier/emner/matnat/math/STK2100/', L = U + 'v26/undervisningsmateriell/losningsforslag/';
   const add = o => window.STK.bank.push(Object.assign({ mod: 'm08' }, o));

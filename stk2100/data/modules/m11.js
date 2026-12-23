@@ -4,7 +4,7 @@ const U = 'https://www.uio.no/studier/emner/matnat/math/STK2100/';
 const L = U + 'v26/undervisningsmateriell/r-kode/';
 window.STK.modules.push({
 id: 'm11', num: 11, title: 'Nevrale nettverk', short: 'Nevrale nett',
-eslShort: 'ESL 11.1, 11.3–11.8, 11.10', deps: ['m04', 'm05'],
+eslShort: 'ESL 11.1, 11.3–11.8, 11.10', deps: ['m03', 'm05'],
 esl: R`11.1 Introduction (s. 389), 11.3 Neural Networks (s. 392), 11.4 Fitting Neural Networks (s. 395), 11.5 Some Issues in Training Neural Networks (s. 397: startverdier, overtilpasning, skalering, antall skjulte enheter og lag, flere minima), 11.6 Example: Simulated Data (s. 401), 11.7 Example: ZIP Code Data (s. 404), 11.8 Discussion (s. 408), 11.10 Computational Considerations (s. 414). <span class="faint">11.2 (Projection Pursuit Regression) og 11.9 er unntatt i 2025/2026. 2024 hadde bare 11.1–11.3. 2025-pensum nevnte i tillegg et eget notat om nevrale nett.</span>`,
 islr: R`Kap. 10 (Deep Learning), særlig 10.1–10.2 og 10.7.`,
 lectures: [{ label: 'STK2100-11: Neural networks (v26)', url: U + 'v26/undervisningsmateriell/presentasjoner-i-rekkefolge/stk2100-11.pdf' }],
@@ -17,7 +17,7 @@ goals: [
  'Tolke resultater fra gjentatte tilpasninger med ulikt antall noder (eksamen 2023 1e).',
  'Forklare sammenhengen mellom nevrale nett, PCR og lineære modeller.'
 ],
-prereq: ['Modul 4 (PCR, ridge/weight decay).', 'Modul 5 (logistisk regresjon, softmax).', 'Kjerneregelen for derivasjon (MAT1110).'],
+prereq: ['Modul 3 (PCR, ridge/weight decay).', 'Modul 4 (logistisk regresjon, softmax).', 'Kjerneregelen for derivasjon (MAT1110).'],
 intuition: R`
 <h2>Avledede kovariater som læres</h2>
 <p>I PCR lager vi nye kovariater $Z_m=\mathbf v_m^TX$ fra kovariatenes variasjon, uten å se på $Y$. Et nevralt nett lager også nye kovariater fra lineærkombinasjoner av $X$, men (i) sender dem gjennom en ikke-lineær funksjon og (ii) velger retningene slik at prediksjonen av $Y$ blir best mulig. Det gjør modellen svært fleksibel – en «universell approksimator» når antall skjulte enheter er stort nok.</p>
@@ -79,11 +79,11 @@ examples: R`
 <p>$p=784$ piksler, $M=100$ skjulte enheter, $K=10$ klasser: $100\cdot785+10\cdot101=78\,500+1\,010=79\,510$ parametre. Med 60 000 treningsbilder er weight decay eller tidlig stopp nødvendig.</p>
 `,
 connections: R`
-<ul><li><b>Modul 4:</b> Weight decay = ridge-straff. Lineær aktivering gir regresjon på avledede retninger (som PCR, men retningene velges med tanke på $Y$).</li>
-<li><b>Modul 5:</b> Softmax-utgang med kryssentropi er multinomisk logistisk regresjon på de skjulte enhetene. Et nett uten skjult lag er logistisk regresjon.</li>
-<li><b>Modul 6:</b> Nevrale nett er basisutvidelser der basisfunksjonene $\sigma(\alpha_m^Tx)$ tilpasses.</li>
+<ul><li><b>Modul 3:</b> Weight decay = ridge-straff. Lineær aktivering gir regresjon på avledede retninger (som PCR, men retningene velges med tanke på $Y$).</li>
+<li><b>Modul 4:</b> Softmax-utgang med kryssentropi er multinomisk logistisk regresjon på de skjulte enhetene. Et nett uten skjult lag er logistisk regresjon.</li>
+<li><b>Modul 5:</b> Nevrale nett er basisutvidelser der basisfunksjonene $\sigma(\alpha_m^Tx)$ tilpasses.</li>
 <li><b>Modul 3:</b> $M$, $\lambda$ og antall epoker velges med CV/validering.</li>
-<li><b>Modul 9:</b> Gjennomsnitt over tilfeldige starter eller bagging reduserer variansen fra lokale minima.</li></ul>
+<li><b>Modul 8:</b> Gjennomsnitt over tilfeldige starter eller bagging reduserer variansen fra lokale minima.</li></ul>
 `,
 summary: R`
 <h2>Viktigste formler</h2>

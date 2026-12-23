@@ -1,4 +1,4 @@
-/* Oppgavebank modul 9 – bagging og random forests. */
+/* Oppgavebank modul 8 – bagging og random forests. */
 (function () {
   const R = String.raw, U = 'https://www.uio.no/studier/emner/matnat/math/STK2100/', L = U + 'v26/undervisningsmateriell/losningsforslag/';
   const add = o => window.STK.bank.push(Object.assign({ mod: 'm09' }, o));

@@ -3,7 +3,7 @@ const R = String.raw;
 const U = 'https://www.uio.no/studier/emner/matnat/math/STK2100/';
 window.STK.modules.push({
 id: 'm12', num: 12, title: 'Ikke-styrt læring og klustring', short: 'Klustring',
-eslShort: 'ESL 14.1, 14.3 (unntatt 14.3.9)', deps: ['m01', 'm04'],
+eslShort: 'ESL 14.1, 14.3 (unntatt 14.3.9)', deps: ['m01', 'm03'],
 esl: R`14.1 Introduction (s. 485), 14.3 Cluster Analysis (s. 501): 14.3.1 Proximity Matrices (s. 503), 14.3.2 Dissimilarities Based on Attributes (s. 503), 14.3.3 Object Dissimilarity (s. 505), 14.3.4–14.3.5 Clustering/Combinatorial Algorithms (s. 507), 14.3.6 K-means (s. 509), 14.3.7 Gaussian Mixtures as Soft K-means (s. 510), 14.3.8 Microarray Example (s. 512), 14.3.10 K-medoids (s. 515), 14.3.11 Practical Issues (s. 518), 14.3.12 Hierarchical Clustering (s. 520). <span class="faint">14.3.9 Vector Quantization er unntatt (2025, 2026).</span>`,
 islr: R`12.1, 12.4 (Clustering Methods: K-means, hierarchical).`,
 lectures: [{ label: 'STK2100-12: Unsupervised learning (v26)', url: U + 'v26/undervisningsmateriell/presentasjoner-i-rekkefolge/stk2100-12.pdf' }],
@@ -16,7 +16,7 @@ goals: [
  'Beskrive K-medoids, Gaussiske blandinger og hierarkisk klustring (single, complete, average linkage, dendrogram).',
  'Diskutere valg av $K$ (albue, gap-statistikk) og hvorfor CV ikke virker.'
 ],
-prereq: ['Euklidsk avstand og normer.', 'Gjennomsnitt og varians av vektorer.', 'Modul 4 (PCA brukes ofte før klustring).'],
+prereq: ['Euklidsk avstand og normer.', 'Gjennomsnitt og varians av vektorer.', 'Modul 3 (PCA brukes ofte før klustring).'],
 intuition: R`
 <h2>Struktur uten fasit</h2>
 <p>En bank vil dele kundene inn i segmenter for å tilpasse produkter: unge med lite sparing, etablerte familier, pensjonister med formue. Ingen har fortalt banken hva segmentene er – de må oppdages fra data (alder, inntekt, saldo, transaksjonsmønster). Det er klustring. Andre eksempler: grupper av gener med lignende uttrykksmønster (eksamen 2020), vintyper (2026-foliene).</p>
@@ -93,8 +93,8 @@ examples: R`
 connections: R`
 <ul><li><b>Modul 1:</b> K-means-tilordningen ligner 1-NN-klassifikasjon til sentrene.</li>
 <li><b>Modul 3:</b> Valg av $K$ er modellvalg, men uten respons kan ikke CV brukes; BIC kan brukes for Gaussiske blandinger.</li>
-<li><b>Modul 4:</b> PCA reduserer dimensjonen før klustring og gjør visualisering mulig (eksamen 2020 1e: klustring på de to første komponentene).</li>
-<li><b>Modul 5:</b> Gaussiske blandinger med felles kovarians er LDA-modellen uten kjente klasser.</li></ul>
+<li><b>Modul 3:</b> PCA reduserer dimensjonen før klustring og gjør visualisering mulig (eksamen 2020 1e: klustring på de to første komponentene).</li>
+<li><b>Modul 4:</b> Gaussiske blandinger med felles kovarians er LDA-modellen uten kjente klasser.</li></ul>
 `,
 summary: R`
 <h2>Viktigste formler</h2>

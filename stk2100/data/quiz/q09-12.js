@@ -1,4 +1,4 @@
-/* Ekstra quizspørsmål, modul 9–12. Laget for plattformen. */
+/* Ekstra quizspørsmål, modul 8–11. Laget for plattformen. */
 (function () {
   const R = String.raw; const M = window.STK.quizMore = window.STK.quizMore || {};
   // Roterer svaralternativene med en fast, tekstavhengig forskyvning slik at riktig svar ikke alltid står samme sted.

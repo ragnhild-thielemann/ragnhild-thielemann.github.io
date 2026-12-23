@@ -94,9 +94,9 @@ examples: R`
 connections: R`
 <ul><li><b>Modul 1:</b> Alle metodene er forsøk på å etterligne Bayes-klassifikatoren.</li>
 <li><b>Modul 2:</b> Logistisk regresjon tolkes som lineær regresjon (på log-odds-skala); IRLS er gjentatt WLS.</li>
-<li><b>Modul 4:</b> Ridge/lasso-logistisk regresjon (eksamen 2020, 2026).</li>
-<li><b>Modul 6 og 8:</b> Additiv logistisk regresjon erstatter $\beta_jx_j$ med $f_j(x_j)$ (formelarket 4d; eksamen 2022 3f).</li>
-<li><b>Modul 8–11:</b> Klassifikasjonstrær, random forests, boosting og nevrale nett gir ikke-lineære grenser; ROC/AUC brukes til å sammenligne dem.</li>
+<li><b>Modul 3:</b> Ridge/lasso-logistisk regresjon (eksamen 2020, 2026).</li>
+<li><b>Modul 5 og 7:</b> Additiv logistisk regresjon erstatter $\beta_jx_j$ med $f_j(x_j)$ (formelarket 4d; eksamen 2022 3f).</li>
+<li><b>Modul 7–10:</b> Klassifikasjonstrær, random forests, boosting og nevrale nett gir ikke-lineære grenser; ROC/AUC brukes til å sammenligne dem.</li>
 <li><b>Bias–varians:</b> Full QDA har mange parametre og høy varians; diagonal QDA og LDA er to forskjellige måter å redusere variansen på (eksamen 2025 3b).</li></ul>
 `,
 summary: R`

@@ -19,7 +19,7 @@ goals: [
  'Forklare out-of-bag-feil og standardvalgene for $m$ og nodestørrelse.',
  'Forklare hvorfor random forests forverres når mange støyvariabler legges til, og regne ut sannsynligheten med den hypergeometriske fordelingen.'
 ],
-prereq: ['Modul 8 (trær).', 'Modul 3 (bootstrap).', 'Varians av summer med kovarians (formelarket 7).', 'Hypergeometrisk fordeling (STK1100).'],
+prereq: ['Modul 7 (trær).', 'Modul 3 (bootstrap).', 'Varians av summer med kovarians (formelarket 7).', 'Hypergeometrisk fordeling (STK1100).'],
 intuition: R`
 <h2>«Folkets visdom»</h2>
 <p>Spør 100 analytikere om neste års oljepris. Hver for seg er de usikre, men gjennomsnittet av anslagene er ofte bedre enn de fleste enkeltanslagene – forutsatt at de ikke alle gjør de samme feilene. Hvis alle analytikerne leser de samme rapportene og bruker de samme modellene, er feilene deres korrelerte, og gjennomsnittet hjelper lite.</p>
@@ -80,9 +80,9 @@ examples: R`
 `,
 connections: R`
 <ul><li><b>Modul 3:</b> Bootstrap-utvalg; OOB-feil ≈ leave-one-out bootstrap / LOOCV.</li>
-<li><b>Modul 8:</b> Trærne er byggeklossene; høy varians i trær er problemet som løses.</li>
-<li><b>Modul 10:</b> Boosting kombinerer også trær, men sekvensielt og med grunne trær, for å redusere <i>bias</i>. Random forests reduserer <i>varians</i>.</li>
-<li><b>Modul 1 og 7:</b> Random forests kan sees som en adaptiv nærmeste-nabo-metode: prediksjonen er et vektet gjennomsnitt av treningsresponsene, der vektene avhenger av hvor ofte $x_i$ havner i samme blad som $x$.</li></ul>
+<li><b>Modul 7:</b> Trærne er byggeklossene; høy varians i trær er problemet som løses.</li>
+<li><b>Modul 9:</b> Boosting kombinerer også trær, men sekvensielt og med grunne trær, for å redusere <i>bias</i>. Random forests reduserer <i>varians</i>.</li>
+<li><b>Modul 1 og 6:</b> Random forests kan sees som en adaptiv nærmeste-nabo-metode: prediksjonen er et vektet gjennomsnitt av treningsresponsene, der vektene avhenger av hvor ofte $x_i$ havner i samme blad som $x$.</li></ul>
 `,
 summary: R`
 <h2>Viktigste formler</h2>

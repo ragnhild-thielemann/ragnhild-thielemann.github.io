@@ -17,7 +17,7 @@ goals: [
  'Utlede prinsipalkomponenter som egenvektorer av kovariansmatrisen og forklare PCR.',
  'Forklare hvordan $\\lambda$ og antall komponenter velges med kryssvalidering.'
 ],
-prereq: ['Modul 2 (OLS, hattmatrise) og modul 3 (CV, frihetsgrader).', 'Egenverdier, egenvektorer og spektraldekomposisjon av symmetriske matriser (MAT1120).', 'Lagrange-multiplikatorer (MAT1110).', 'Singulærverdidekomposisjon (se Matematisk fundament).'],
+prereq: ['Modul 2 (OLS, hattmatrise) og del A av denne modulen (CV, frihetsgrader).', 'Egenverdier, egenvektorer og spektraldekomposisjon av symmetriske matriser (MAT1120).', 'Lagrange-multiplikatorer (MAT1110).', 'Singulærverdidekomposisjon (se Matematisk fundament).'],
 intuition: R`
 <h2>Problemet med mange kovariater</h2>
 <p>Tenk på en porteføljeforvalter som estimerer forventet avkastning for 100 aksjer fra noen få års data. De estimerte koeffisientene blir ekstreme og hopper fra periode til periode – estimatene har enorm varians. En kjent løsning i finans er å «krympe» estimatene mot et felles gjennomsnitt. Ridge-regresjon gjør akkurat dette: den trekker koeffisientene mot null, slik at ekstreme verdier dempes.</p>
@@ -95,11 +95,11 @@ examples: R`
 `,
 connections: R`
 <ul><li><b>Modul 2:</b> Gauss–Markov sier OLS er best <i>blant forventningsrette</i>; ridge viser at forventningsskjevhet kan lønne seg.</li>
-<li><b>Modul 3:</b> $\lambda$ og $M$ velges med CV; $\mathrm{df}(\lambda)=\tr\bS_\lambda$ er et eksempel på effektive frihetsgrader.</li>
-<li><b>Modul 5:</b> Regularisert logistisk regresjon (eksamen 2026 oppgave 2).</li>
-<li><b>Modul 6:</b> Glattende splines er en ridge-lignende straff på krumning; $\mathrm{df}_\lambda=\tr\bS_\lambda$ igjen.</li>
-<li><b>Modul 11:</b> Weight decay i nevrale nett er ridge-straff på vektene. Et nevralt nett med lineær aktivering er beslektet med regresjon på avledede retninger som PCR (eksamen 2021 3a).</li>
-<li><b>Modul 12:</b> PCA brukes også før klustring for å redusere dimensjonen (eksamen 2020 1e).</li></ul>
+<li><b>Del A (modellvalg):</b> $\lambda$ og $M$ velges med CV; $\mathrm{df}(\lambda)=\tr\bS_\lambda$ er et eksempel på effektive frihetsgrader.</li>
+<li><b>Modul 4:</b> Regularisert logistisk regresjon (eksamen 2026 oppgave 2).</li>
+<li><b>Modul 5:</b> Glattende splines er en ridge-lignende straff på krumning; $\mathrm{df}_\lambda=\tr\bS_\lambda$ igjen.</li>
+<li><b>Modul 10:</b> Weight decay i nevrale nett er ridge-straff på vektene. Et nevralt nett med lineær aktivering er beslektet med regresjon på avledede retninger som PCR (eksamen 2021 3a).</li>
+<li><b>Modul 11:</b> PCA brukes også før klustring for å redusere dimensjonen (eksamen 2020 1e).</li></ul>
 `,
 summary: R`
 <h2>Viktigste formler</h2>

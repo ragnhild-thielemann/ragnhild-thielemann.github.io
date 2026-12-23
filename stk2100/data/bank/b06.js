@@ -1,4 +1,4 @@
-/* Oppgavebank modul 6 – splines og regularisering. */
+/* Oppgavebank modul 5 – splines og regularisering. */
 (function () {
   const R = String.raw, U = 'https://www.uio.no/studier/emner/matnat/math/STK2100/', L = U + 'v26/undervisningsmateriell/losningsforslag/';
   const add = o => window.STK.bank.push(Object.assign({ mod: 'm06' }, o));

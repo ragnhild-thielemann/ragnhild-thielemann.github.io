@@ -7,6 +7,7 @@
 <meta name="claude:search" content="Personlig studieplattform for universitetsemnet STK2100 (maskinlæring og statistiske metoder). Inneholder dashboard, ukeplan fram til eksamen, tolv fagmoduler med teori, utledninger, eksempler, oppgaver og quiz, en eksamensbank og et repetisjonssystem. Rolig, akademisk design med matematikk satt med KaTeX.">
 <link rel="stylesheet" href="vendor/katex/katex.min.css">
 <link rel="stylesheet" href="css/style.css">
+<script async src="vendor/plotly-basic.min.js"></script>
 </head>
 <body>
 <header class="topbar">
@@ -22,11 +23,13 @@
     <a href="#/plan" data-nav="plan"><span>2</span>Studieplan</a>
     <a href="#/moduler" data-nav="moduler"><span>3</span>Pensum og moduler</a>
     <a href="#/matte" data-nav="matte"><span>4</span>Matematisk fundament</a>
-    <a href="#/oppgaver" data-nav="oppgaver"><span>5</span>Oppgaver</a>
-    <a href="#/eksamen" data-nav="eksamen"><span>6</span>Tidligere eksamener</a>
-    <a href="#/repetisjon" data-nav="repetisjon"><span>7</span>Repetisjon</a>
-    <a href="#/progresjon" data-nav="progresjon"><span>8</span>Progresjon</a>
-    <a href="#/bibliotek" data-nav="bibliotek"><span>9</span>Forelesninger og bøker</a>
+    <a href="#/modeller" data-nav="modeller"><span>5</span>Interaktive modeller</a>
+    <a href="#/oppgaver" data-nav="oppgaver"><span>6</span>Oppgaver</a>
+    <a href="#/trening" data-nav="trening"><span>7</span>Trening og øvingssett</a>
+    <a href="#/eksamen" data-nav="eksamen"><span>8</span>Tidligere eksamener</a>
+    <a href="#/repetisjon" data-nav="repetisjon"><span>9</span>Repetisjon</a>
+    <a href="#/progresjon" data-nav="progresjon"><span>10</span>Progresjon</a>
+    <a href="#/bibliotek" data-nav="bibliotek"><span>11</span>Forelesninger og bøker</a>
     <a href="#/notater" data-nav="notater"><span>★</span>Notater og stjerner</a>
     <div class="nav-sep"></div>
     <a href="#/kilder" data-nav="kilder"><span>ⓘ</span>Kilder og kartlegging</a>
@@ -36,7 +39,6 @@
 </div>
 <button id="pageStar" class="star page-star" data-id="" aria-label="Stjernemerk denne siden">☆</button>
 <button id="noteBtn" class="note-btn" aria-label="Notater for denne siden">✎ Notater</button>
-<div id="selBar" class="selbar" hidden><button data-q="more">Forklar mer</button><button data-q="ask">Spør Claude</button></div>
 <aside id="askPanel" class="ask-panel" hidden aria-label="Spør Claude">
   <div class="row"><b>Spør Claude</b><span class="spacer"></span><button id="askNew" class="btn sm">Ny samtale</button><button id="askClose" class="btn sm">Lukk</button></div>
   <details class="ask-ctx"><summary id="askCtx"></summary><div id="askCtxText" class="small muted"></div></details>
@@ -107,8 +109,14 @@
 <script src="data/exams.js"></script>
 <script src="data/plan.js"></script>
 <script src="data/sources.js"></script>
+<script src="data/modules/merge34.js"></script>
+<script src="js/stat.js"></script>
+<script src="js/problems.js"></script>
+<script src="js/labs.js"></script>
+<script src="js/train.js"></script>
 <script src="js/app.js"></script>
 <script src="js/claude.js"></script>
+<script src="js/comments.js"></script>
 <script>if (/github\.io$/.test(location.hostname)) document.getElementById('homeLink').hidden = false;</script>
 </body>
 </html>

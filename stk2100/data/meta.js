@@ -50,7 +50,7 @@
 <tr><td>18</td><td>18.4</td><td>–</td><td>–</td></tr>
 <tr><td>Annet</td><td>Azzalini & Scarpa kap. 6.3 (case)</td><td>Alle gitte oppgaver; notat om nevrale nett</td><td>–</td></tr>
 </tbody></table></div>
-<div class="callout small"><b>Konklusjon:</b> Kjernen har vært stabil i 2024–2026: ESL kap. 2, 3, 4, 5, 6, 7, 9, 10, 11, 14 og 15. 2025 og 2026 er nesten like, og med samme faglærer som i 2026 er det rimelig å forvente noe lignende i 2027 – men dette er <b>historisk materiale, ikke bekreftet pensum</b>. Plattformen dekker 2026-utvalget, med bagging (8.7) tatt med fordi det trengs for å forstå random forests og ble testet i 2024. SVM, kNN-klassifikasjon (13.3) og 18.4 er ikke egne moduler; se merknadene i modul 1, 4 og 9.</div>
+<div class="callout small"><b>Konklusjon:</b> Kjernen har vært stabil i 2024–2026: ESL kap. 2, 3, 4, 5, 6, 7, 9, 10, 11, 14 og 15. 2025 og 2026 er nesten like, og med samme faglærer som i 2026 er det rimelig å forvente noe lignende i 2027 – men dette er <b>historisk materiale, ikke bekreftet pensum</b>. Plattformen dekker 2026-utvalget, med bagging (8.7) tatt med fordi det trengs for å forstå random forests og ble testet i 2024. SVM, kNN-klassifikasjon (13.3) og 18.4 er ikke egne moduler; se merknadene i modul 1, 3 og 8.</div>
 
 <h2>ISLR-kobling (fra faglærers beskjed 27.02.2026)</h2>
 <p class="small">Faglærer publiserte denne koblingen mellom ESL-pensum og ISLR, og presiserte at ISLR bare er et lettere supplement som ikke dekker alt. Kapittelnumrene (f.eks. kap. 10 = nevrale nett, kap. 12 = ikke-styrt læring) passer med <b>2. utgave av ISLR (2021)</b>, selv om beskjeden henviser til James mfl. (2013). Ukeoppgavene bruker også 2. utgave (f.eks. «islr2_4_9»).</p>

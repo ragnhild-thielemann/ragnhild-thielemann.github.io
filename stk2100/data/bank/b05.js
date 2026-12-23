@@ -1,4 +1,4 @@
-/* Oppgavebank modul 5 – lineære metoder for klassifikasjon. */
+/* Oppgavebank modul 4 – lineære metoder for klassifikasjon. */
 (function () {
   const R = String.raw, U = 'https://www.uio.no/studier/emner/matnat/math/STK2100/', L = U + 'v26/undervisningsmateriell/losningsforslag/';
   const add = o => window.STK.bank.push(Object.assign({ mod: 'm05' }, o));

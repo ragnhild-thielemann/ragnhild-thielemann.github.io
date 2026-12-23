@@ -17,7 +17,7 @@ goals: [
  'Definere glattematrisen $\\bS_\\lambda$ og effektive frihetsgrader $\\mathrm{df}_\\lambda=\\tr\\bS_\\lambda$.',
  'Forklare valg av $\\lambda$ (fast df, CV/GCV) og ikke-parametrisk logistisk regresjon.'
 ],
-prereq: ['Modul 2 (OLS på matriseform), modul 3 (df og CV), modul 4 (ridge-type straff).', 'Polynomer, kontinuitet og deriverte; integraler av kvadrater.'],
+prereq: ['Modul 2 (OLS på matriseform), modul 3 (df og CV), modul 3 (ridge-type straff).', 'Polynomer, kontinuitet og deriverte; integraler av kvadrater.'],
 intuition: R`
 <h2>Når sammenhengen ikke er en rett linje</h2>
 <p>Sykkelutleie gjennom døgnet (eksamen 2025) har topper morgen og ettermiddag; betongstyrke mot vannmengde (2026) er ikke lineær; lønn mot alder (oblig 2) flater ut. Et globalt polynom av høy grad kan følge slike mønstre, men oppfører seg vilt i endene og reagerer på data langt unna. <b>Splines</b> løser dette ved å bruke lavgradspolynomer lokalt, mellom knuter, og sy dem glatt sammen.</p>
@@ -71,7 +71,7 @@ en generalisert ridge-regresjon.</div>
 <h2>Ikke-parametrisk logistisk regresjon (ESL 5.6)</h2>
 <p>Erstatt den lineære log-oddsen med en glatt funksjon: $\log\frac{\Pr(Y=1\mid x)}{\Pr(Y=0\mid x)}=f(x)$, og maksimer den straffede log-likelihooden</p>
 $$\ell(f;\lambda)=\sum_i\big[y_if(x_i)-\log(1+e^{f(x_i)})\big]-\tfrac12\lambda\int f''(t)^2\,dt.$$
-<p>Løsningen er igjen en naturlig spline, og tilpasses med en straffet versjon av IRLS (Newton–Raphson). Utvidet til flere kovariater får vi additiv logistisk regresjon (formelarket 4d, modul 8).</p>
+<p>Løsningen er igjen en naturlig spline, og tilpasses med en straffet versjon av IRLS (Newton–Raphson). Utvidet til flere kovariater får vi additiv logistisk regresjon (formelarket 4d, modul 7).</p>
 `,
 examples: R`
 <h2>Eksempel 1 (intuisjon): frihetsgrader</h2>
@@ -97,10 +97,10 @@ examples: R`
 connections: R`
 <ul><li><b>Modul 2:</b> Regresjonssplines er OLS med en annen designmatrise; tester og intervaller virker som før.</li>
 <li><b>Modul 3:</b> $\mathrm{df}_\lambda=\tr\bS_\lambda$ og LOOCV-snarveien.</li>
-<li><b>Modul 4:</b> Glattende spline = generalisert ridge, $\hat\theta=(\mathbf N^T\mathbf N+\lambda\Omega)^{-1}\mathbf N^T\by$.</li>
-<li><b>Modul 7:</b> Kjerneglattere er en annen type lineær glatter; både splines og kjerner kan skrives $\hat{\mathbf f}=\bS\by$.</li>
-<li><b>Modul 8:</b> GAM: $f(x)=\alpha+\sum_jf_j(x_j)$ med en glattende spline for hver $f_j$, tilpasset med backfitting.</li>
-<li><b>Modul 11:</b> Nevrale nett er også basisutvidelser – men basisfunksjonene læres fra data.</li></ul>
+<li><b>Modul 3:</b> Glattende spline = generalisert ridge, $\hat\theta=(\mathbf N^T\mathbf N+\lambda\Omega)^{-1}\mathbf N^T\by$.</li>
+<li><b>Modul 6:</b> Kjerneglattere er en annen type lineær glatter; både splines og kjerner kan skrives $\hat{\mathbf f}=\bS\by$.</li>
+<li><b>Modul 7:</b> GAM: $f(x)=\alpha+\sum_jf_j(x_j)$ med en glattende spline for hver $f_j$, tilpasset med backfitting.</li>
+<li><b>Modul 10:</b> Nevrale nett er også basisutvidelser – men basisfunksjonene læres fra data.</li></ul>
 `,
 summary: R`
 <h2>Viktigste formler</h2>

@@ -1,4 +1,4 @@
-/* Oppgavebank modul 11 – nevrale nett. */
+/* Oppgavebank modul 10 – nevrale nett. */
 (function () {
   const R = String.raw, U = 'https://www.uio.no/studier/emner/matnat/math/STK2100/', K = U + 'v26/undervisningsmateriell/r-kode/';
   const add = o => window.STK.bank.push(Object.assign({ mod: 'm11' }, o));

@@ -1,4 +1,4 @@
-/* Oppgavebank modul 7 – kjernemetoder (ESL kap. 6). Ingen ukeoppgaver i v26 for dette temaet. */
+/* Oppgavebank modul 6 – kjernemetoder (ESL kap. 6). Ingen ukeoppgaver i v26 for dette temaet. */
 (function () {
   const R = String.raw;
   const add = o => window.STK.bank.push(Object.assign({ mod: 'm07' }, o));

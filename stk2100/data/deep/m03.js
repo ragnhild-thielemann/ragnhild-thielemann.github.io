@@ -111,11 +111,11 @@ $$C_p=\overline{\mathrm{err}}+2\frac dN\hat\sigma^2.$$
 $$\hat\beta^{\text{ridge}}=\arg\min_\beta\Big\{\underbrace{\sum_{i=1}^N\big(y_i-\beta_0-x_i^T\beta\big)^2}_{\text{RSS}}+\lambda\sum_{j=1}^p\beta_j^2\Big\},\qquad\hat\beta^{\text{lasso}}=\arg\min_\beta\Big\{\text{RSS}+\lambda\sum_{j=1}^p|\beta_j|\Big\}.$$
 <ul>
 <li>$\lambda=0$: minste kvadrater (størst modell). $\lambda\to\infty$: alle $\beta_j\to0$ (bare skjæringsledd).</li>
-<li>Skjæringsleddet straffes ikke. Med sentrerte data er $\hat\beta_0=\bar y$, og resten regnes på sentrerte $\bX$ og $\by$ (bevis i modul 4, ESL 3.5).</li>
+<li>Skjæringsleddet straffes ikke. Med sentrerte data er $\hat\beta_0=\bar y$, og resten regnes på sentrerte $\bX$ og $\by$ (bevis i avsnittet om sentrering under, ESL 3.5).</li>
 <li>Kovariatene <b>standardiseres</b> nesten alltid først, fordi straffen avhenger av skalaen.</li>
 <li>Kompleksiteten måles med <b>effektive frihetsgrader</b> $\mathrm{df}(\lambda)$, som erstatter $d$ i $C_p$/AIC/GCV.</li>
 </ul>
-<p>Avsnittene under regner alt ut på ett lite datasett du kan følge med blyant, og viser deretter valg av $\lambda$ med 10-fold CV på et større simulert datasett. Utledningene av formlene (SVD, subderivert) står i modul 4.</p>
+<p>Avsnittene under regner alt ut på ett lite datasett du kan følge med blyant, og viser deretter valg av $\lambda$ med 10-fold CV på et større simulert datasett. Utledningene av formlene (SVD, subderivert) står i egne avsnitt like etter.</p>
 <h4>Eksempeldataene (allerede sentrert)</h4>
 <table><thead><tr><th>$i$</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody>
 <tr><td>$x_{i1}$</td><td>$-2$</td><td>$-1$</td><td>0</td><td>1</td><td>2</td></tr>

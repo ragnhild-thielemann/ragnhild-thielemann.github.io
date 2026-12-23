@@ -28,7 +28,7 @@ data/meta.js          emneinfo, TP-timeplan v27, kildekartlegging, eksamensanaly
 data/modules/mNN.js   de 12 modulene (teori, utledninger, eksempler, oppgaver, quiz, sjekkliste)
 data/math.js          seksjonen «Matematisk fundament»
 data/mathex.js        28 øvingsoppgaver i matematisk fundament
-data/deep/mNN.js      «Grundig gjennomgang» for modul 1–4
+data/deep/mNN.js      «Grundig gjennomgang» for modul 1–3
 data/exams.js         eksamensbank 2017–2026 med lenker til UiO
 data/plan.js          ukeplan 14.12.2026–26.05.2027
 data/sources.js       forelesninger, ESL-lesepensum, dokumenter (for PDF-leseren)

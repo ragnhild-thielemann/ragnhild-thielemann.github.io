@@ -18,12 +18,12 @@ goals: [
  'Lese av prediksjoner fra et tre og forklare hvordan trær fanger interaksjoner.',
  'Diskutere fordeler og ulemper ved trær (tolkbarhet, varians, glatthet, additiv struktur).'
 ],
-prereq: ['Modul 6 (glattende splines, df).', 'Modul 5 (logistisk regresjon, log-odds).', 'Modul 3 (CV).'],
+prereq: ['Modul 5 (glattende splines, df).', 'Modul 4 (logistisk regresjon, log-odds).', 'Modul 3 (CV).'],
 intuition: R`
 <h2>Additive modeller: fleksibilitet uten å miste oversikten</h2>
 <p>En bank vil vite hvordan misligholdsrisiko avhenger av inntekt, alder og gjeldsgrad – men risikoen er neppe lineær i alder. En additiv modell $\log\text{odds}=\alpha+f_1(\text{inntekt})+f_2(\text{alder})+f_3(\text{gjeld})$ lar hver effekt ha sin egen form, og hver $f_j$ kan plottes og tolkes «alt annet likt». Prisen er at interaksjoner ikke fanges automatisk.</p>
 <h2>Trær: som en serie ja/nei-spørsmål</h2>
-<p>«Er boligen større enn 80 m²? Hvis ja: ligger den sentralt?» Et regresjonstre stiller slike spørsmål etter tur og gir en prediksjon i hver ende (blad). Trær ligner menneskelig beslutningstaking, håndterer kategoriske kovariater naturlig og fanger interaksjoner: effekten av «sentralt» kan være forskjellig i grenen for store og små boliger. Men trær er ustabile – litt endrede data kan gi et helt annet tre. Det løses i modul 9 og 10 ved å kombinere mange trær.</p>
+<p>«Er boligen større enn 80 m²? Hvis ja: ligger den sentralt?» Et regresjonstre stiller slike spørsmål etter tur og gir en prediksjon i hver ende (blad). Trær ligner menneskelig beslutningstaking, håndterer kategoriske kovariater naturlig og fanger interaksjoner: effekten av «sentralt» kan være forskjellig i grenen for store og små boliger. Men trær er ustabile – litt endrede data kan gi et helt annet tre. Det løses i modul 8 og 9 ved å kombinere mange trær.</p>
 `,
 theory: R`
 <h2>Additive modeller (ESL 9.1)</h2>
@@ -67,7 +67,7 @@ $$C_\alpha(T)=\sum_{m=1}^{|T|}N_mQ_m(T)+\alpha|T|,\qquad Q_m(T)=\frac1{N_m}\sum_
 <li><b>Tapsmatrise:</b> ulike kostnader for feilklassifisering kan bygges inn ved å vekte observasjonene.</li>
 <li><b>Manglende verdier:</b> egen kategori «mangler», eller surrogatsplitter (kovariater som etterligner primærsplitten).</li>
 <li><b>Hvorfor binære splitter?</b> Flerveissplitter fragmenterer data for raskt; de kan uansett oppnås med flere binære.</li>
-<li><b>Ustabilitet / høy varians:</b> en liten endring i data kan endre første splitt, og hele treet under. Bagging og random forests reduserer dette (modul 9).</li>
+<li><b>Ustabilitet / høy varians:</b> en liten endring i data kan endre første splitt, og hele treet under. Bagging og random forests reduserer dette (modul 8).</li>
 <li><b>Manglende glatthet:</b> prediksjonsflaten er stykkevis konstant.</li>
 <li><b>Vanskelig å fange additiv struktur:</b> $Y=c_1I(X_1\lt t_1)+c_2I(X_2\lt t_2)+\varepsilon$ krever at splitten på $X_2$ gjentas i begge grener.</li></ul>
 <h3>Trær og interaksjoner</h3>
@@ -97,11 +97,11 @@ examples: R`
 <p>Et tre for betongstyrke splitter først på alder ≤ 21 dager, deretter (for eldre betong) på sement ≤ 355, og deretter på superplastifiserer ≤ 6,5. For en prøve på 70 dager, 400 kg sement og 8 kg superplastifiserer følger vi høyre–høyre–høyre og leser av bladverdien. Med superplastifiserer 0,7 går vi til venstre i siste splitt. Forskjellen mellom bladene er treets «effekt» av superplastifiserer – men bare i denne grenen. I en lineær modell er effekten derimot den samme uansett alder: $\hat\beta\cdot(8-0{,}7)$. (Konstruert eksempel; eksamen 2025 1e og 2026 1d spør om akkurat slike utfyllinger.)</p>
 `,
 connections: R`
-<ul><li><b>Modul 6:</b> Hver $f_j$ i en GAM er en glattende spline (eller regresjonsspline med <code>ns()</code>).</li>
-<li><b>Modul 7:</b> Additiv struktur er en måte å unngå forbannelsen ved høy dimensjon på: hver glatting er endimensjonal.</li>
-<li><b>Modul 5:</b> Additiv logistisk regresjon generaliserer logistisk regresjon; klassifikasjonstrær gir ikke-lineære grenser.</li>
+<ul><li><b>Modul 5:</b> Hver $f_j$ i en GAM er en glattende spline (eller regresjonsspline med <code>ns()</code>).</li>
+<li><b>Modul 6:</b> Additiv struktur er en måte å unngå forbannelsen ved høy dimensjon på: hver glatting er endimensjonal.</li>
+<li><b>Modul 4:</b> Additiv logistisk regresjon generaliserer logistisk regresjon; klassifikasjonstrær gir ikke-lineære grenser.</li>
 <li><b>Modul 3:</b> Treets størrelse ($\alpha$) og GAM-ens df velges med CV eller AIC/BIC.</li>
-<li><b>Modul 9–10:</b> Trær er byggeklossene i bagging, random forests og boosting, som reduserer variansen eller biasen.</li></ul>
+<li><b>Modul 8–9:</b> Trær er byggeklossene i bagging, random forests og boosting, som reduserer variansen eller biasen.</li></ul>
 `,
 summary: R`
 <h2>Viktigste formler</h2>

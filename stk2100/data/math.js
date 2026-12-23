@@ -9,7 +9,7 @@ const D = (want, assume, rules, steps, meaning) => R`<div class="deriv">
 <p><b>5. Statistisk betydning:</b> ${meaning}</p></div>`;
 
 /* ---------------- Lineær algebra ---------------- */
-M.push({ id: 'matrisederivasjon', group: 'Lineær algebra og optimering', title: 'Matrisederivasjon', must: false, mods: ['m02', 'm04', 'm07'], html: R`
+M.push({ id: 'matrisederivasjon', group: 'Lineær algebra og optimering', title: 'Matrisederivasjon', must: false, mods: ['m02', 'm03', 'm07'], html: R`
 <p>For $\theta\in\R^q$ definerer vi gradienten $\partial f/\partial\theta$ som vektoren av partielle deriverte. Regnereglene under gis i eksamensoppgavene (f.eks. 2026, oppgave 3a) og må kunne brukes flytende.</p>
 <div class="formula-box">$$\frac{\partial}{\partial\theta}\mathbf a^T\theta=\mathbf a,\qquad \frac{\partial}{\partial\theta}\theta^TA\theta=(A+A^T)\theta=2A\theta\ \ (A\text{ symmetrisk}),\qquad \frac{\partial^2}{\partial\theta\partial\theta^T}\theta^TA\theta=2A$$</div>
 ${D('$\\partial(\\theta^TA\\theta)/\\partial\\theta=(A+A^T)\\theta$.', '$A$ er $q\\times q$ og konstant.', 'Definisjonen av partiell derivert; produktregelen.',
@@ -25,13 +25,13 @@ ${D('$\\E[\\boldsymbol\\varepsilon^TA\\boldsymbol\\varepsilon]=\\sigma^2\\tr A$ 
  ['$\\boldsymbol\\varepsilon^TA\\boldsymbol\\varepsilon=\\tr(\\boldsymbol\\varepsilon^TA\\boldsymbol\\varepsilon)=\\tr(A\\boldsymbol\\varepsilon\\boldsymbol\\varepsilon^T)$.', '$\\E\\tr(A\\boldsymbol\\varepsilon\\boldsymbol\\varepsilon^T)=\\tr(A\\,\\E\\boldsymbol\\varepsilon\\boldsymbol\\varepsilon^T)=\\tr(A\\sigma^2\\bI)=\\sigma^2\\tr A$.'],
  'Med $A=\\bI-\\bH$ gir dette $\\E(\\mathrm{RSS})=\\sigma^2(N-p-1)$, som forklarer nevneren i $\\hat\\sigma^2$. Spor er også grunnlaget for «effektive frihetsgrader» $\\tr\\bS$.')}` });
 
-M.push({ id: 'egenverdier', group: 'Lineær algebra og optimering', title: 'Egenverdier, spektraldekomposisjon og SVD', must: false, mods: ['m04', 'm06', 'm12'], html: R`
+M.push({ id: 'egenverdier', group: 'Lineær algebra og optimering', title: 'Egenverdier, spektraldekomposisjon og SVD', must: false, mods: ['m03', 'm06', 'm12'], html: R`
 <div class="def"><b>Spektralteoremet</b><br>En symmetrisk $p\times p$-matrise $A$ kan skrives $A=\mathbf V\Lambda\mathbf V^T$ med ortonormale egenvektorer i $\mathbf V$ og reelle egenverdier i $\Lambda$. $A$ er positivt (semi)definit ⇔ alle egenverdier $\gt 0$ ($\ge0$). Da er $A^{-1}=\mathbf V\Lambda^{-1}\mathbf V^T$ og $A+\lambda\bI=\mathbf V(\Lambda+\lambda\bI)\mathbf V^T$.</div>
 <div class="def"><b>Singulærverdidekomposisjon</b><br>$\bX=\mathbf U\mathbf D\mathbf V^T$ ($N\times p$), $\mathbf U^T\mathbf U=\bI_p$, $\mathbf V^T\mathbf V=\bI_p$, $\mathbf D=\mathrm{diag}(d_1\ge\dots\ge d_p\ge0)$. Da er $\bX^T\bX=\mathbf V\mathbf D^2\mathbf V^T$: høyresingulærvektorene er egenvektorene til $\bX^T\bX$ og $d_j^2$ egenverdiene.</div>
 <p><b>Bruk i faget:</b> ridge ($d_j^2/(d_j^2+\lambda)$), PCA ($\mathbf v_j$ er prinsipalkomponentretningene, $d_j^2/N$ variansene), glattematriser ($\rho_k=1/(1+\lambda d_k)$), LDA-beregninger (sfæring med $\hat\Sigma^{-1/2}$).</p>
 <p><b>2×2-oppskrift:</b> egenverdiene til $\begin{pmatrix}a&b\\b&c\end{pmatrix}$ løser $\lambda^2-(a+c)\lambda+(ac-b^2)=0$.</p>` });
 
-M.push({ id: 'optimering', group: 'Lineær algebra og optimering', title: 'Optimering: førsteordensbetingelser, Lagrange, konveksitet og gradientmetoder', must: false, mods: ['m04', 'm05', 'm11'], html: R`
+M.push({ id: 'optimering', group: 'Lineær algebra og optimering', title: 'Optimering: førsteordensbetingelser, Lagrange, konveksitet og gradientmetoder', must: false, mods: ['m03', 'm05', 'm11'], html: R`
 <ul><li><b>Ubetinget:</b> sett gradienten lik null; sjekk at Hessematrisen er positivt definit (minimum). En konveks funksjon har bare globale minima.</li>
 <li><b>Med likhetsbetingelse</b> $g(\theta)=c$: Lagrange-funksjon $\mathcal L=f(\theta)-\gamma(g(\theta)-c)$; løs $\nabla_\theta\mathcal L=0$ og $g=c$. Brukes for PCA og ESL 4.1.</li>
 <li><b>Straff vs. begrensning:</b> $\min\mathrm{RSS}+\lambda J(\beta)$ ⇔ $\min\mathrm{RSS}$ gitt $J(\beta)\le t$ (for konvekse $J$).</li>
@@ -41,7 +41,7 @@ M.push({ id: 'optimering', group: 'Lineær algebra og optimering', title: 'Optim
 <li><b>Koordinatvis optimering:</b> optimer én blokk om gangen – backfitting (GAM), K-means (alternerer tilordning og sentre), koordinatvis nedstigning for lasso.</li></ul>` });
 
 /* ---------------- Sannsynlighet ---------------- */
-M.push({ id: 'lineaertransf', group: 'Sannsynlighetsregning', title: 'Forventning og kovarians av lineære transformasjoner', must: false, mods: ['m02', 'm04', 'm09'], html: R`
+M.push({ id: 'lineaertransf', group: 'Sannsynlighetsregning', title: 'Forventning og kovarians av lineære transformasjoner', must: false, mods: ['m02', 'm03', 'm09'], html: R`
 <div class="formula-box">$$\E(A\mathbf Z+\mathbf b)=A\E\mathbf Z+\mathbf b,\qquad \Var(A\mathbf Z+\mathbf b)=A\Var(\mathbf Z)A^T,\qquad \Cov(A\mathbf Z,B\mathbf Z)=A\Var(\mathbf Z)B^T$$
 $$\Var\Big(\sum_ib_iX_i\Big)=\sum_ib_i^2\Var X_i+\sum_{i\ne j}b_ib_j\Cov(X_i,X_j)$$</div>
 ${D('$\\Var(A\\mathbf Z)=A\\Var(\\mathbf Z)A^T$.', '$\\mathbf Z$ har endelige andremomenter; $A$ konstant.', 'Definisjonen $\\Var\\mathbf Y=\\E[(\\mathbf Y-\\E\\mathbf Y)(\\mathbf Y-\\E\\mathbf Y)^T]$; linearitet av forventning.',
@@ -84,7 +84,7 @@ M.push({ id: 'wls', group: 'Sentrale utledninger', title: 'Vektet minste kvadrat
  ['$\\sum_iw_i(y_i-x_i^T\\beta)^2=(\\by-\\bX\\beta)^T\\bW(\\by-\\bX\\beta)$.', 'Gradient: $-2\\bX^T\\bW\\by+2\\bX^T\\bW\\bX\\beta=\\mathbf0$.', '$\\hat\\beta_W-\\beta=(\\bX^T\\bW\\bX)^{-1}\\bX^T\\bW\\boldsymbol\\varepsilon$ ⇒ forventning $\\mathbf0$.', '$\\Var\\hat\\beta_W=(\\bX^T\\bW\\bX)^{-1}\\bX^T\\bW\\,\\sigma^2\\bW^{-1}\\,\\bW\\bX(\\bX^T\\bW\\bX)^{-1}=\\sigma^2(\\bX^T\\bW\\bX)^{-1}$.', 'Transformasjon $\\tilde y_i=\\sqrt{w_i}y_i$, $\\tilde x_i=\\sqrt{w_i}x_i$ gir homoskedastiske feil, og OLS på transformerte data gir $\\hat\\beta_W$.'],
  'Observasjoner med lav varians får mest vekt. Samme formel med $w_i=K_\\lambda(x_0,x_i)$ gir lokal regresjon (eksamen 2026 oppg. 3), og med $w_i=p_i(1-p_i)$ et IRLS-steg i logistisk regresjon.') });
 
-M.push({ id: 'ridge', group: 'Sentrale utledninger', title: 'Ridge-estimatoren og det ortonormale tilfellet', must: true, mods: ['m04'], html: D(
+M.push({ id: 'ridge', group: 'Sentrale utledninger', title: 'Ridge-estimatoren og det ortonormale tilfellet', must: true, mods: ['m03'], html: D(
  '$\\hat\\beta_0=\\bar y$ og $\\hat\\beta^{\\rm ridge}=(\\bX^T\\bX+\\lambda\\bI)^{-1}\\bX^T\\by$; for $\\bX^T\\bX=\\bI$ er $\\hat\\beta^{\\rm ridge}=\\hat\\beta^{\\rm ls}/(1+\\lambda)$.',
  'Sentrerte kovariater ($\\sum_ix_{ij}=0$); $\\beta_0$ straffes ikke; $\\lambda\\gt 0$.',
  'Partiell derivasjon; matrisederivasjon.',
@@ -133,7 +133,7 @@ M.push({ id: 'bagging', group: 'Sentrale utledninger', title: 'Bagging og varian
  ['(i) $Y-\\hat f^*=(Y-f_{\\rm ag})+(f_{\\rm ag}-\\hat f^*)$; kryssleddet har forventning 0; $\\E(f_{\\rm ag}-\\hat f^*)^2=\\Var\\hat f^*\\ge0$.', '(ii) $\\Var\\sum_bT_b=B\\sigma^2+B(B-1)\\rho\\sigma^2$; del på $B^2$.'],
  'Aggregering fjerner variansen til enkeltestimatet; korrelasjon mellom trærne setter en nedre grense $\\rho\\sigma^2$, som random forests senker ved å trekke $m\\lt p$ kovariater per splitt. Eksamen 2024 oppg. 2.') });
 
-M.push({ id: 'pca', group: 'Sentrale utledninger', title: 'Prinsipalkomponenter via Lagrange', must: true, mods: ['m04', 'm12'], html: D(
+M.push({ id: 'pca', group: 'Sentrale utledninger', title: 'Prinsipalkomponenter via Lagrange', must: true, mods: ['m03', 'm12'], html: D(
  '$\\argmax_{\\mathbf a^T\\mathbf a=1}\\mathbf a^T\\bS\\mathbf a$ er egenvektoren til største egenverdi, og maksimal varians er egenverdien.',
  '$\\bS$ symmetrisk positivt semidefinit (utvalgskovariansmatrise).',
  'Lagrange-multiplikator; $\\partial(\\mathbf a^T\\bS\\mathbf a)/\\partial\\mathbf a=2\\bS\\mathbf a$.',

@@ -68,7 +68,7 @@ $$\E\hat f(x_0)=\sum_il_i(x_0)f(x_i)=f(x_0)\sum_il_i+f'(x_0)\sum_i(x_i-x_0)l_i+\
 
 <h2>Lokal regresjon i $\mathbb R^p$ (ESL 6.3)</h2>
 <p>Med $b(X)$ som inneholder $1,X_1,\dots,X_p$ (eventuelt kvadrater og kryssledd) og radial kjerne $K_\lambda(x_0,x)=D(\lVert x-x_0\rVert/\lambda)$. Kovariatene bør <b>standardiseres</b>, fordi den euklidske normen ellers domineres av kovariaten med størst skala.</p>
-<div class="callout bad small"><b>Forbannelsen ved høy dimensjon</b> (eksamen 2019 3b, 2026 3c): For å ha nok observasjoner i et nabolag når $p$ er stor, må nabolaget være enormt (modul 1: $e_p(r)=r^{1/p}$). Da er ikke estimatet lokalt lenger: $k$-NN gjennomsnitter over punkter langt unna, og kjernemetoder trenger så stor båndbredde at biasen blir stor. Velger man liten båndbredde, blir variansen stor fordi nesten ingen punkter får vekt. I tillegg ligger en stor andel av punktene nær randen, der lokale metoder er dårligst. Mulige løsninger: strukturerte modeller som additive modeller (modul 8), dimensjonsreduksjon (modul 4), eller sterkere parametriske antakelser.</div>
+<div class="callout bad small"><b>Forbannelsen ved høy dimensjon</b> (eksamen 2019 3b, 2026 3c): For å ha nok observasjoner i et nabolag når $p$ er stor, må nabolaget være enormt (modul 1: $e_p(r)=r^{1/p}$). Da er ikke estimatet lokalt lenger: $k$-NN gjennomsnitter over punkter langt unna, og kjernemetoder trenger så stor båndbredde at biasen blir stor. Velger man liten båndbredde, blir variansen stor fordi nesten ingen punkter får vekt. I tillegg ligger en stor andel av punktene nær randen, der lokale metoder er dårligst. Mulige løsninger: strukturerte modeller som additive modeller (modul 7), dimensjonsreduksjon (modul 3), eller sterkere parametriske antakelser.</div>
 <p>Lokal regresjon i to–tre dimensjoner er fortsatt nyttig; ESL anbefaler den sjelden for $p$ mye større enn 3.</p>
 `,
 examples: R`
@@ -88,9 +88,9 @@ examples: R`
 connections: R`
 <ul><li><b>Modul 1:</b> $k$-NN er lokal konstant regresjon med indikatorvekter; forbannelsen ved høy dimensjon gjelder alle lokale metoder.</li>
 <li><b>Modul 2:</b> Hvert lokale estimat er vektet minste kvadrat.</li>
-<li><b>Modul 3 og 6:</b> Kjerneglattere og splines er begge lineære glattere $\bS\by$, med df $=\tr\bS$; båndbredde ↔ $\lambda$ i glattende splines.</li>
-<li><b>Modul 8:</b> Additive modeller unngår forbannelsen ved å glatte én kovariat om gangen; backfitting kan bruke kjerneglattere eller splines.</li>
-<li><b>Modul 9:</b> Random forests kan tolkes som adaptive nærmeste naboer der nabolaget bestemmes av trærne.</li></ul>
+<li><b>Modul 3 og 5:</b> Kjerneglattere og splines er begge lineære glattere $\bS\by$, med df $=\tr\bS$; båndbredde ↔ $\lambda$ i glattende splines.</li>
+<li><b>Modul 7:</b> Additive modeller unngår forbannelsen ved å glatte én kovariat om gangen; backfitting kan bruke kjerneglattere eller splines.</li>
+<li><b>Modul 8:</b> Random forests kan tolkes som adaptive nærmeste naboer der nabolaget bestemmes av trærne.</li></ul>
 `,
 summary: R`
 <h2>Viktigste formler</h2>

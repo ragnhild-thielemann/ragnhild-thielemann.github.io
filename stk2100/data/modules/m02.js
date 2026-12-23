@@ -118,9 +118,9 @@ Residual standard error: 180.3 on 407 degrees of freedom</pre>
 connections: R`
 <ul>
 <li><b>Modul 3:</b> AIC, BIC og CV brukes til å velge modellstørrelse i forlengs/baklengs seleksjon. $\tr\bH=p+1$ er utgangspunktet for «effektivt antall parametre» $\tr\bS$.</li>
-<li><b>Modul 4:</b> Ridge og lasso er glatte alternativer til delmengdeseleksjon; Gauss–Markov forklarer hvorfor forventningsskjevhet kan lønne seg.</li>
-<li><b>Modul 5:</b> Logistisk regresjon er en lineær modell for log-oddsen; tolkning av koeffisienter og dummyer går helt tilsvarende.</li>
-<li><b>Modul 6–8:</b> Basisutvidelser (splines) er lineær regresjon på transformerte kovariater; lokal regresjon er vektet minste kvadrat i hvert punkt (eksamen 2026, 3a).</li>
+<li><b>Modul 3:</b> Ridge og lasso er glatte alternativer til delmengdeseleksjon; Gauss–Markov forklarer hvorfor forventningsskjevhet kan lønne seg.</li>
+<li><b>Modul 4:</b> Logistisk regresjon er en lineær modell for log-oddsen; tolkning av koeffisienter og dummyer går helt tilsvarende.</li>
+<li><b>Modul 5–7:</b> Basisutvidelser (splines) er lineær regresjon på transformerte kovariater; lokal regresjon er vektet minste kvadrat i hvert punkt (eksamen 2026, 3a).</li>
 </ul>
 `,
 summary: R`
