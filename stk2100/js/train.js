@@ -78,23 +78,39 @@
   }
 
   /* ---------- øvingsoppgaver underveis i teksten ---------- */
-  function inlineHTML(mid, ch) { const key = mid + ':' + ch.id; const r = (st().inl || {})[key];
+  function inlineHTML(mid, ch) { const key = mid + ':' + ch.id; const r = ch.isVar ? null : (st().inl || {})[key];
     const mc = ch.opts; const body = mc ? `<div class="ovopts">${ch.opts.map((o, k) => `<button class="opt" data-ovo="${k}">${o}</button>`).join('')}</div>`
-      : `<div class="pfields">${ch.ans.map((a, k) => `<label class="pfield"><span>${a.l}</span><input type="text" inputmode="decimal" autocomplete="off" data-pf="${k}" placeholder="svar"><i class="pmark" data-pm="${k}"></i></label>`).join('')}</div><div class="row pbtns"><button class="btn primary sm" data-ov="check">Sjekk</button>${ch.hint ? '<button class="btn sm" data-ov="hint">Hint</button>' : ''}<button class="btn sm" data-ov="sol">Vis løsning</button></div>`;
-    return `<div class="ov${r && r.ok ? ' solved' : ''}" data-ovk="${esc(key)}"><div class="ovh">✎ Øv underveis${r && r.ok ? `<span class="solved-badge">✓ Løst</span>` : ''}${r ? `<span class="small faint"> · ${r.last ? 'sist riktig' : 'sist feil'}${r.n > 1 ? ` · ${r.ok} av ${r.n} forsøk riktig` : ''}</span>` : ''}</div><div class="prose">${ch.q}</div>${body}<div class="pmsg small"></div><div class="ovsol prose" hidden>${ch.sol}</div></div>`; }
+      : `<div class="pfields">${ch.ans.map((a, k) => `<label class="pfield"><span>${a.l}</span><input type="text" inputmode="decimal" autocomplete="off" data-pf="${k}" placeholder="svar"><i class="pmark" data-pm="${k}"></i></label>`).join('')}</div><div class="row pbtns"><button class="btn primary sm" data-ov="check">Sjekk</button>${ch.hint ? '<button class="btn sm" data-ov="hint">Hint</button>' : ''}${ch.steps ? '<button class="btn sm" data-ov="step">Neste steg</button>' : ''}<button class="btn sm" data-ov="sol">${ch.steps ? 'Vis full løsning' : 'Vis løsning'}</button>${hasGen(mid + ':' + ch.id) ? '<button class="btn sm newnum" data-ov="new" title="Samme oppgave med nye tall">🎲 Nye tall</button>' : ''}</div>`;
+    return `<div class="ov${r && r.ok ? ' solved' : ''}" data-ovk="${esc(key)}"><div class="ovh">✎ Øv underveis${ch.isVar ? '<span class="tag gen">Nye tall</span>' : ''}${r && r.ok ? `<span class="solved-badge">✓ Løst</span>` : ''}${r ? `<span class="small faint"> · ${r.last ? 'sist riktig' : 'sist feil'}${r.n > 1 ? ` · ${r.ok} av ${r.n} forsøk riktig` : ''}</span>` : ''}</div><div class="prose">${ch.q}</div>${body}<div class="pmsg small"></div>${ch.steps ? '<ol class="steps ovsteps"></ol>' : ''}<div class="ovsol prose" hidden>${ch.steps ? '<b>Full løsning</b>' : ''}${ch.sol}</div></div>`; }
+  /* Nye tall: STK.gen[mid][id] = { gen(r) → P, q(P), ans(P), hint?(P), sol(P), errs?(P) } */
+  const VAR = new WeakMap();
+  const hasGen = key => { const [mid, id] = key.split(':'); return !!(S.gen && S.gen[mid] && S.gen[mid][id]); };
+  function variantOf(key, seed) { const [mid, id] = key.split(':'); const g = S.gen && S.gen[mid] && S.gen[mid][id]; const base = findInline(key); if (!g || !base) return null;
+    const r = window.STAT.rng(seed || (1 + Math.floor(Math.random() * 2e9))); const P = g.gen(r);
+    const steps = g.steps ? g.steps(P) : null;
+    return Object.assign({}, base, { q: g.q(P), ans: g.ans(P), hint: g.hint ? g.hint(P) : base.hint, steps, sol: g.sol ? g.sol(P) : `<ol class="steps">${(steps || []).map(x => `<li>${x}</li>`).join('')}</ol>`, errs: g.errs ? g.errs(P) : null, isVar: true }); }
+  /* oppgavesett i avsnittet: nye tall fra generatorene til avsnittets øvingsoppgaver */
+  function sectionSetFill(box) { const [mid, si] = box.dataset.sset.split(':'); const x = S.deep[mid] && S.deep[mid].sections[+si]; if (!x) return;
+    const ids = (x.checks || []).filter(ch => hasGen(mid + ':' + ch.id)).map(ch => ch.id); if (!ids.length) { box.remove(); return; }
+    const n = Math.max(3, Math.min(4, ids.length)); const list = box.querySelector('.ssetlist'); list.innerHTML = '';
+    for (let k = 0; k < n; k++) { const v = variantOf(mid + ':' + ids[k % ids.length]); const t = document.createElement('div'); t.innerHTML = inlineHTML(mid, v).replace('✎ Øv underveis', `Oppgave ${k + 1}`); const el = t.firstElementChild; list.appendChild(el); VAR.set(el, v); }
+    math(list); }
   const findInline = key => { const [mid, id] = key.split(':'); const d = S.deep[mid]; if (!d) return null; for (const x of d.sections) for (const ch of x.checks || []) if (ch.id === id) return ch; return null; };
   function markSolved(el) { if (!el || el.classList.contains('solved')) return; el.classList.remove('failed'); el.classList.add('solved'); const h = el.querySelector('.ovh, .pmeta'); if (h && !h.querySelector('.solved-badge')) h.insertAdjacentHTML('beforeend', '<span class="solved-badge">✓ Løst</span>'); refreshToc(); }
   function refreshToc() { /* oppdater tellerne i innholdslisten uten å tegne siden på nytt */
     const m = /#\/modul\/(\w+)\/grundig/.exec(location.hash); if (!m || !S.deep[m[1]]) return; const d = S.deep[m[1]];
     const lis = document.querySelectorAll('.toc li'); d.sections.forEach((x, i) => { const li = lis[i]; if (!li || !(x.checks || []).length) return; const n = x.checks.length, k = x.checks.filter(ch => ((st().inl || {})[m[1] + ':' + ch.id] || {}).ok).length; const sp = li.querySelector('span.small'); if (sp) { sp.className = 'small ' + (k === n ? 'good' : 'faint'); sp.textContent = `· ${k}/${n} løst${k === n ? ' ✓' : ''}`; } }); }
   function onInline(btn) {
-    const el = btn.closest('.ov'), key = el.dataset.ovk, ch = findInline(key); if (!ch) return; const msg = el.querySelector('.pmsg'), sol = el.querySelector('.ovsol');
+    let el = btn.closest('.ov'); const key = el.dataset.ovk; const ch = VAR.get(el) || findInline(key); if (!ch) return;
+    if (btn.dataset.ov === 'newset') return;
+    if (btn.dataset.ov === 'new') { const v = variantOf(key); if (!v) return; const t = document.createElement('div'); t.innerHTML = inlineHTML(key.split(':')[0], v); const ne = t.firstElementChild; el.replaceWith(ne); VAR.set(ne, v); math(ne); const ix = ne.closest('[data-ix]'); if (ix) ix.classList.add('ixvar'); const f = ne.querySelector('[data-pf="0"]'); if (f) f.focus({ preventScroll: true }); return; } const msg = el.querySelector('.pmsg'), sol = el.querySelector('.ovsol');
     if (btn.dataset.ovo !== undefined) { if (el.dataset.done) return; el.dataset.done = 1; const j = +btn.dataset.ovo, ok = j === ch.a; el.querySelectorAll('[data-ovo]').forEach((o, k) => { if (k === ch.a) o.classList.add('right'); else if (k === j) o.classList.add('wrong'); }); record('d', key, ok); if (ok) markSolved(el); else el.classList.add('failed'); el.dispatchEvent(new CustomEvent('stk:answered', { bubbles: true })); msg.innerHTML = ok ? '<span class="good">Riktig.</span>' : '<span class="bad">Ikke riktig.</span>' + (ch.why && ch.why[j] ? `<div class="diag">${ch.why[j]}</div>` : ''); math(msg); sol.hidden = false; math(sol); return; }
     const a = btn.dataset.ov;
     if (a === 'check' && ![...el.querySelectorAll('[data-pf]')].some(i => i.value.trim())) { msg.innerHTML = '<span class="faint">Skriv inn et svar først.</span>'; return; }
     if (a === 'check') { let all = true; ch.ans.forEach((x, k) => { const inp = el.querySelector(`[data-pf="${k}"]`), ok = close(parseVal(inp.value), x.v, x.tol); all = all && ok; const m = el.querySelector(`[data-pm="${k}"]`); m.textContent = inp.value.trim() ? (ok ? '✓' : '✗') : ''; m.className = 'pmark ' + (ok ? 'ok' : 'bad'); });
       if (!el.dataset.done) { el.dataset.done = 1; record('d', key, all); } if (all) markSolved(el); else if (!(st().inl[key] || {}).ok) el.classList.add('failed'); el.dispatchEvent(new CustomEvent('stk:answered', { bubbles: true })); msg.innerHTML = all ? '<span class="good">Riktig!</span>' : '<span class="bad">Ikke riktig ennå.</span> Prøv igjen eller se løsningen.' + diagnose(ch.errs, el); math(msg); if (all) { sol.hidden = false; math(sol); } }
     else if (a === 'hint') { msg.innerHTML = '<b>Hint:</b> ' + ch.hint; math(msg); }
+    else if (a === 'step') { const ol = el.querySelector('.ovsteps'); const k = ol.children.length; if (k < ch.steps.length) { if (!el.dataset.done && k === ch.steps.length - 1) { el.dataset.done = 1; record('d', key, false); el.dispatchEvent(new CustomEvent('stk:answered', { bubbles: true })); } const li = document.createElement('li'); li.innerHTML = ch.steps[k]; ol.appendChild(li); math(li); } if (ol.children.length >= ch.steps.length) btn.disabled = true; }
     else if (a === 'sol') { if (!el.dataset.done) { el.dataset.done = 1; record('d', key, false); } sol.hidden = false; math(sol); el.dispatchEvent(new CustomEvent('stk:answered', { bubbles: true })); }
   }
 
@@ -116,7 +132,7 @@
   const SETS = {};
   function taskHTML(ref) {
     if (ref.t === 'q') { const q = S.modules.find(m => m.id === ref.mod).quiz[ref.i]; return { html: `<div class="pmeta"><span class="tag">${esc(modName(ref.mod))}</span><span class="tag">Flervalg</span></div><div class="prose">${q.q}</div><div class="ovopts">${q.opts.map((o, k) => `<button class="opt" data-so="${k}">${o}</button>`).join('')}</div>`, q }; }
-    if (ref.t === 'd') { const ch = findInline(ref.key); const mc = !!ch.opts;
+    if (ref.t === 'd') { const ch = variantOf(ref.key) || findInline(ref.key); const mc = !!ch.opts;
       return { html: `<div class="pmeta"><span class="tag">${esc(modName(ref.mod))}</span><span class="tag">Fra grundig gjennomgang</span></div><div class="prose">${ch.q}</div>` + (mc ? `<div class="ovopts">${ch.opts.map((o, k) => `<button class="opt" data-so="${k}">${o}</button>`).join('')}</div>` : `<div class="pfields">${ch.ans.map((a, k) => `<label class="pfield"><span>${a.l}</span><input type="text" inputmode="decimal" autocomplete="off" data-pf="${k}"><i class="pmark" data-pm="${k}"></i></label>`).join('')}</div><div class="row pbtns"><button class="btn primary sm" data-sa="check">Sjekk svar</button></div>`), ch }; }
     const p = PR().find(x => x.id === ref.id); const id = newCard(p, 'set'); const c = CARDS[id];
     return { html: `<div data-card="${id}">${cardInner(id).replace(/<div class="row pbtns">[\s\S]*?<\/div>/, '<div class="row pbtns"><button class="btn primary sm" data-sa="check">Sjekk svar</button><button class="btn sm" data-pc="hint">Hint</button></div>')}</div>`, card: id, c }; }
@@ -210,12 +226,14 @@
   function mount(root) {
     root.querySelectorAll('.labhost').forEach(h => { if (!h.dataset.mounted) { h.dataset.mounted = 1; window.LABS.mount(h, h.dataset.labid); } });
     mountSets(root); mountExam(root);
+    root.querySelectorAll('.sset').forEach(b => { if (!b.dataset.mounted) { b.dataset.mounted = 1; sectionSetFill(b); } });
     const pm = root.querySelector('#probMod'); if (pm && !pm.dataset.mounted) { pm.dataset.mounted = 1; const lst = root.querySelector('#probList'); const draw = () => { lst.innerHTML = probListHTML(pm.value); math(lst); }; pm.addEventListener('change', draw); draw(); }
   }
   document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.pc && !b.closest('.pset')) onCard(b); else if (b.dataset.pc === 'hint' && b.closest('.pset')) { const el = b.closest('[data-card]'), c = CARDS[el.dataset.card]; c.hinted = true; const msg = el.querySelector('.pmsg'); msg.innerHTML = '<b>Hint:</b> ' + c.p.hint(c.P) + ' <span class="faint">(Med hint teller oppgaven ikke som riktig i settet.)</span>'; math(msg); }
+    else if (b.dataset.sset !== undefined) { const box = b.closest('.sset'); sectionSetFill(box); }
     else if ((b.dataset.ov || b.dataset.ovo !== undefined) && b.closest('.ov')) onInline(b); });
   document.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const t = e.target; if (!t.dataset || t.dataset.pf === undefined) return; if (t.closest('.pset') || t.closest('.examhost')) return; e.preventDefault(); const host = t.closest('[data-card]') || t.closest('.ov'); const b = host && host.querySelector('[data-pc=check],[data-ov=check]'); if (b) b.click(); });
 
-  window.TRAIN = { cardHTML, mount, treningPage, modellerPage, modellTab, modTrainHTML, inlineHTML, parseVal, close, rankOf, pool };
+  window.TRAIN = { cardHTML, mount, _var: el => VAR.get(el), treningPage, modellerPage, modellTab, modTrainHTML, inlineHTML, parseVal, close, rankOf, pool };
 })();
