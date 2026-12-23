@@ -331,3 +331,8 @@ tr.exst3 td,tr.exst4 td{background:#eef8f1}tr.exst2 td{background:#f4faf6}
 .notyet{margin-top:14px;border-left:5px solid #b4472f}
 .notyet details{margin:6px 0}.notyet summary{cursor:pointer}
 .notyet ul{margin:6px 0 4px 18px}.notyet li{margin:3px 0}
+ol.steps{margin:8px 0 6px 20px;padding:0}ol.steps li{margin:6px 0;padding:6px 10px;background:#f6f4ee;border-radius:6px}
+.newnum{border-color:#7b5ea7;color:#5b3f86}
+.sset .ov{margin:10px 0}
+.ixbody .sset .ov>.ovh{display:block;color:#5b3f86}
+.sset .ov{background:#fff}

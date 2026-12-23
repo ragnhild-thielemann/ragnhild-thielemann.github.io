@@ -353,7 +353,10 @@
     const rest = (x.checks || []).filter(ch => !used.has(ch.id));
     h = h.replace(/<div data-lab="([\w-]+)"><\/div>/g, (z, id) => { const l = window.LABS && window.LABS.list.find(y => y.id === id); return l ? ixWrap(m.id + ':l:' + id, 'l', id, `▶ Interaktiv modell: ${esc(l.title)}`, `<div class="inl-lab"><div class="labhost" data-labid="${id}"></div></div>`) : ''; });
     h = h.replace(/<div data-prob="([\w-]+)"><\/div>/g, (z, id) => { const p = (window.PROBLEMS || []).find(y => y.id === id); return p && T ? ixWrap(m.id + ':p:' + id, 'p', id, `✎ Regneoppgave med nye tall: ${esc(p.title)}`, `<div class="inl-prob">${T.cardHTML(p, 'free')}</div>`) : ''; });
-    return h + (rest.length && T ? rest.map(chk).join('') : '');
+    h += (rest.length && T ? rest.map(chk).join('') : '');
+    const gens = (x.checks || []).filter(ch => S.gen && S.gen[m.id] && S.gen[m.id][ch.id]).length;
+    if (gens) { const key = m.id + ':set:' + si; h += ixWrap(key, 's', key, `📝 Oppgavesett til avsnittet – nye tall hver gang`, `<div class="sset" data-sset="${m.id}:${si}"><p class="small muted">Samme type oppgaver som over, med nye tall. Prøv selv først; bruk «Neste steg» for en forklart løsning ett steg om gangen.</p><div class="ssetlist"></div><div class="row"><button type="button" class="btn sm" data-sset>🎲 Nytt sett med nye tall</button></div></div>`); }
+    return h;
   }
   function ixBarHTML(mid) { const keys = Object.keys(st.ixGone || {}).filter(k => k.startsWith(mid + ':') && st.ixGone[k]);
     return `<div class="ixbar small"><b>Øvinger på siden:</b> <button type="button" class="btn sm" data-ixall="open">Vis alle</button> <button type="button" class="btn sm" data-ixall="fold">Legg sammen alle</button> <button type="button" class="btn sm" data-ixall="foldsolved">Legg sammen løste</button>${keys.length ? ` <button type="button" class="btn sm" data-ixall="restore" data-mid="${mid}">Vis ${keys.length} fjernede igjen</button>` : ''}</div>`; }
