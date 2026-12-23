@@ -143,6 +143,10 @@
     const n = st.itemNotes[key]; const has = n && n.text && n.text.trim();
     return `<details class="mynote"${has ? ' open' : ''}><summary>${label || 'Mine notater'}${has ? ' <span class="dot" title="Har notat"></span>' : ''}</summary><div class="inner"><textarea data-act="itemnote" data-id="${esc(key)}" placeholder="Egne løsningsforsøk, feil du gjorde, spørsmål til gruppetimen …">${esc(has ? n.text : '')}</textarea></div></details>`;
   }
+  function solvedBadge(v) { return v >= 3 ? `<span class="solved-badge">✓ ${v === 4 ? 'Behersket' : 'Løst'}</span>` : v === 2 ? '<span class="solved-badge help">✓ Løst med hjelp</span>' : v === 1 ? '<span class="solved-badge started">Påbegynt</span>' : ''; }
+  function refreshExMark(kind, id) { const v = (kind === 'ex' ? st.ex : st.exam)[id] || 0;
+    if (kind === 'ex') { const el = document.getElementById('ex-' + id); if (!el) return; el.className = el.className.replace(/\bexst\d\b/, '') + ' exst' + v; const h = el.querySelector('.ex-head'); const old = h.querySelector('.solved-badge'); if (old) old.remove(); const sp = h.querySelector('.spacer'); if (sp) sp.insertAdjacentHTML('beforebegin', solvedBadge(v)); const md = h.querySelector('.markdone'); if (md && v >= 3) md.remove(); const sel = h.querySelector('select[data-act=exstatus]'); if (sel) sel.value = v; }
+    else { document.querySelectorAll(`select[data-act=exstatus][data-kind=exam][data-id="${id}"]`).forEach(sel => { const tr = sel.closest('tr'); if (tr) { tr.className = tr.className.replace(/\bexst\d\b/, '') + ' exst' + v; } const td = sel.parentElement, ob = td.querySelector('.solved-badge'); if (ob) ob.remove(); sel.insertAdjacentHTML('beforebegin', solvedBadge(v)); }); } }
   function exStatusSelect(kind, id) {
     const v = (kind === 'ex' ? st.ex : st.exam)[id] || 0;
     return `<select data-act="exstatus" data-kind="${kind}" data-id="${esc(id)}">${EX_STATES.map((l, i) => `<option value="${i}" ${i === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
@@ -152,10 +156,11 @@
   function exerciseHTML(e, showMod) {
     const m = modById(e.mod);
     const modTag = e.mod === 'matte' ? `<a class="tag" href="#/matte/oppgaver">Matematisk fundament: ${esc(e.topic)}</a>` : (m ? `<a class="tag" href="#/modul/${m.id}/oppgaver">Modul ${m.num}: ${esc(m.short)}</a>` : '');
-    return `<div class="exercise" id="ex-${e.id}">
+    const sv = st.ex[e.id] || 0;
+    return `<div class="exercise exst${sv}" id="ex-${e.id}">
       <div class="ex-head">${star('ex:' + e.id, (e.mod === 'matte' ? 'Matteoppgave: ' : 'Oppgave: ') + e.title, e.mod === 'matte' ? '#/matte/oppgaver' : '#/modul/' + e.mod + '/oppgaver')}<span class="lvl lvl${e.level}">Nivå ${e.level}</span><b>${e.title}</b>
         ${srcTag(e)}${showMod ? modTag : ''}
-        <span class="spacer"></span><button class="btn sm ask" data-askctx="ex:${esc(e.id)}" title="Spør Claude om oppgaven">Spør Claude</button>${exStatusSelect('ex', e.id)}</div>
+        ${solvedBadge(sv)}<span class="spacer"></span><button class="btn sm ask" data-askctx="ex:${esc(e.id)}" title="Spør Claude om oppgaven">Spør Claude</button>${sv < 3 ? `<button class="btn sm markdone" data-act="markdone" data-id="${esc(e.id)}" title="Merk oppgaven som løst selvstendig">✓ Merk som løst</button>` : ''}${exStatusSelect('ex', e.id)}</div>
       ${e.src ? `<div class="small faint">${e.kind === 'uke' ? `Gitt som ukeoppgave ${esc(e.week || '')} i STK2100 v26. ` : e.kind === 'ekstra' ? (e.week ? `UiOs ekstraoppgave (exer.pdf), gitt ${esc(e.week)} i v26. ` : 'UiOs ekstraoppgave (exer.pdf), ikke gitt som ukeoppgave i v26. ') : 'Lærebokoppgave som ikke var ukeoppgave i v26. '}Oppgaveteksten er omformulert på norsk; originalen står i ${/^ESL/.test(e.src) ? '<a href="https://hastie.su.domains/ElemStatLearn/" target="_blank" rel="noopener">ESL</a>' : /^ISLR/.test(e.src) ? '<a href="https://www.statlearning.com/" target="_blank" rel="noopener">ISLR</a>' : 'kilden'}. Løsningen er skrevet for plattformen${e.data ? '; tallene er regnet ut på de ekte datasettene' : ''}.${e.ext ? ` UiO-løsning: ${e.ext.map(x => `<a href="${x.url}" target="_blank" rel="noopener">${esc(x.t)}</a>`).join(', ')}.` : ''}</div>` : ''}
       <div class="prose">${e.q}</div>
       ${e.hint ? `<details><summary>Hint</summary><div class="inner prose">${e.hint}</div></details>` : ''}
@@ -314,14 +319,20 @@
     let h = x.html; const used = new Set();
     (x.checks || []).forEach(ch => { const ph = `<div data-ov="${ch.id}"></div>`; if (h.includes(ph) && window.TRAIN) { h = h.replace(ph, window.TRAIN.inlineHTML(m.id, ch)); used.add(ch.id); } });
     const rest = (x.checks || []).filter(ch => !used.has(ch.id));
+    h = h.replace(/<div data-lab="([\w-]+)"><\/div>/g, (z, id) => { const l = window.LABS && window.LABS.list.find(y => y.id === id); return l ? `<div class="inl-lab"><div class="ovh">▶ Prøv selv: ${esc(l.title)}</div><div class="labhost" data-labid="${id}"></div></div>` : ''; });
+    h = h.replace(/<div data-prob="([\w-]+)"><\/div>/g, (z, id) => { const p = (window.PROBLEMS || []).find(y => y.id === id); return p && window.TRAIN ? `<div class="inl-prob"><div class="ovh">✎ Regn selv – nye tall hver gang</div>${window.TRAIN.cardHTML(p, 'free')}</div>` : ''; });
     return h + (rest.length && window.TRAIN ? rest.map(ch => window.TRAIN.inlineHTML(m.id, ch)).join('') : '');
   }
+  const SLV = ['Ikke lest', 'Lest', 'Forstått', 'Kan forklare det selv'];
+  function secLvlHTML(key) { const v = (st.secLvl || {})[key] || 0; return `<div class="seclvl" data-sl="${esc(key)}"><span class="small muted">Hvor godt sitter dette avsnittet?</span>${SLV.map((t, i) => `<button type="button" class="${i === v ? 'on l' + i : ''}" data-slv="${i}">${t}</button>`).join('')}</div>`; }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-slv]'); if (!b) return; const box = b.closest('[data-sl]'), key = box.dataset.sl, v = +b.dataset.slv; st.secLvl = st.secLvl || {}; if (v) st.secLvl[key] = v; else delete st.secLvl[key];
+    box.querySelectorAll('[data-slv]').forEach(x => { x.className = +x.dataset.slv === v ? 'on l' + v : ''; }); const [mid] = key.split(':'); if (v && S.modules.find(mm => mm.id === mid)) touch(mid); save(); });
   function deepHTML(m) {
     const d = S.deep[m.id]; const nCh = d.sections.reduce((a, x) => a + (x.checks || []).length, 0);
     const okCh = d.sections.reduce((a, x) => a + (x.checks || []).filter(ch => ((st.inl || {})[m.id + ':' + ch.id] || {}).last).length, 0);
-    return `<div class="callout small">${d.intro}${nCh ? `<br><b>${nCh} øvingsoppgaver underveis</b> – ${okCh} sist besvart riktig. Svarene sjekkes med en gang, og oppgavene er også med i øvingssettene under «Trening».` : ''}</div>
-      <div class="card"><b class="small">Innhold</b><ol class="toc">${d.sections.map((x, i) => `<li><a href="#/modul/${m.id}/grundig/${secKey(x, i)}">${esc(x.title)}</a>${(x.checks || []).length ? ` <span class="small faint">· ${(x.checks || []).length} ✎</span>` : ''}</li>`).join('')}</ol></div>
-      ${d.sections.map((x, i) => { const k = secKey(x, i); return `${x.part && (i === 0 || d.sections[i - 1].part !== x.part) ? `<h2 class="part-head">${x.part === 'A' ? 'Del A: Modellvurdering og modellvalg' : 'Del B: Regularisering – ridge, lasso, PCA og PCR'}</h2>` : ''}<section id="d-${k}"><h2>${star('deep:' + m.id + ':' + k, 'Modul ' + m.num + ' grundig: ' + x.title, '#/modul/' + m.id + '/grundig/' + k)} ${i + 1}. ${esc(x.title)}</h2>${askBtns('deep:' + m.id + ':' + k)}<div class="prose">${deepBody(m, x)}</div></section>`; }).join('')}`;
+    return `<div class="callout small">${d.intro}${nCh ? `<br><b>${nCh} øvingsoppgaver underveis</b> – ${d.sections.reduce((a, x) => a + (x.checks || []).filter(ch => ((st.inl || {})[m.id + ':' + ch.id] || {}).ok).length, 0)} løst (${okCh} sist besvart riktig). Svarene sjekkes med en gang, og oppgavene er også med i øvingssettene under «Trening».` : ''}</div>
+      <div class="card"><b class="small">Innhold</b><ol class="toc">${d.sections.map((x, i) => `<li><i class="sldot l${(st.secLvl || {})[m.id + ':' + secKey(x, i)] || 0}" title="${SLV[(st.secLvl || {})[m.id + ':' + secKey(x, i)] || 0]}"></i><a href="#/modul/${m.id}/grundig/${secKey(x, i)}">${esc(x.title)}</a>${(x.checks || []).length ? (() => { const n = x.checks.length, k = x.checks.filter(ch => ((st.inl || {})[m.id + ':' + ch.id] || {}).ok).length; return ` <span class="small ${k === n ? 'good' : 'faint'}">· ${k}/${n} løst${k === n ? ' ✓' : ''}</span>`; })() : ''}</li>`).join('')}</ol></div>
+      ${d.sections.map((x, i) => { const k = secKey(x, i); return `${x.part && (i === 0 || d.sections[i - 1].part !== x.part) ? `<h2 class="part-head">${x.part === 'A' ? 'Del A: Modellvurdering og modellvalg' : 'Del B: Regularisering – ridge, lasso, PCA og PCR'}</h2>` : ''}<section id="d-${k}"><h2>${star('deep:' + m.id + ':' + k, 'Modul ' + m.num + ' grundig: ' + x.title, '#/modul/' + m.id + '/grundig/' + k)} ${i + 1}. ${esc(x.title)}</h2>${askBtns('deep:' + m.id + ':' + k)}<div class="prose">${deepBody(m, x)}</div>${secLvlHTML(m.id + ':' + k)}</section>`; }).join('')}`;
   }
   function modExercises(m) {
     const gen = (m.exercises || []).map(e => Object.assign({ mod: m.id }, e)); const bk = bankFor(m.id);
@@ -425,11 +436,11 @@
       <span class="small faint">${xs.length} oppgaver</span>
     </div>
     <table><thead><tr><th>År</th><th>Oppg.</th><th>Innhold (sammendrag)</th><th>Moduler</th><th>Nivå</th><th>Lenker</th><th>Status</th></tr></thead><tbody>
-    ${xs.map(x => `<tr><td>${star('exam:' + x.id, 'Eksamen ' + x.year + ' oppg. ' + x.problem + (x.parts ? ' ' + x.parts : '') + ': ' + x.title, '#/eksamen')} ${x.year}</td><td>${x.problem}</td><td class="small"><b>${esc(x.title)}</b><br>${x.desc}${x.note ? `<br><span class="faint">${x.note}</span>` : ''}<br>${x.skills.map(s => `<span class="tag">${esc(s)}</span>`).join('')}<div style="margin-top:4px"><button class="btn sm ask" data-askctx="exam:${esc(x.id)}">Spør Claude</button></div>${itemNote('exam:' + x.id)}</td>
+    ${xs.map(x => `<tr class="exst${st.exam[x.id] || 0}"><td>${star('exam:' + x.id, 'Eksamen ' + x.year + ' oppg. ' + x.problem + (x.parts ? ' ' + x.parts : '') + ': ' + x.title, '#/eksamen')} ${x.year}</td><td>${x.problem}</td><td class="small"><b>${esc(x.title)}</b><br>${x.desc}${x.note ? `<br><span class="faint">${x.note}</span>` : ''}<br>${x.skills.map(s => `<span class="tag">${esc(s)}</span>`).join('')}<div style="margin-top:4px"><button class="btn sm ask" data-askctx="exam:${esc(x.id)}">Spør Claude</button></div>${itemNote('exam:' + x.id)}</td>
       <td class="small">${x.topics.map(t => `<a class="tag" href="#/modul/${t}">${modById(t).num}. ${esc(modById(t).short)}</a>`).join(' ')}</td>
       <td>${'●'.repeat(x.diff)}<span class="faint">${'●'.repeat(3 - x.diff)}</span></td>
       <td class="small"><a href="${x.exam}" target="_blank" rel="noopener">Oppgave</a>${here(x.exam)}${x.sol ? `<br><a href="${x.sol}" target="_blank" rel="noopener">Løsning</a>${here(x.sol)}` : '<br><span class="faint">ingen løsning</span>'}<br><span class="faint">${esc(x.lang)}</span></td>
-      <td>${exStatusSelect('exam', x.id)}</td></tr>`).join('')}
+      <td>${solvedBadge(st.exam[x.id] || 0)}${exStatusSelect('exam', x.id)}</td></tr>`).join('')}
     </tbody></table>`;
   }
 
@@ -611,6 +622,7 @@ Windows:     powershell -ExecutionPolicy Bypass -File .\\last-ned-kilder.ps1</pr
       else if (a === 'star') { e.preventDefault(); e.stopPropagation(); toggleStar(b); }
       else if (a === 'modstatus') { const m = mod(id); m.status = +b.dataset.v; m.last = new Date().toISOString(); log(`Modul ${modById(id).num} satt til «${MOD_STATES[m.status]}»`); save(); rerender(); }
       else if (a === 'session') { const inp = document.getElementById('sessMin'); const min = inp ? inp.value : '60'; st.sessions.push({ t: new Date().toISOString(), mod: id, min: parseInt(min, 10) || null }); touch(id); log(`Læringsøkt registrert: modul ${modById(id).num} (${parseInt(min, 10) || '?'} min)`); save(); rerender(); }
+      else if (a === 'markdone') { st.ex[id] = 3; const ex = allExercises().find(x => x.id === id); if (ex && ex.mod !== 'matte' && modById(ex.mod)) touch(ex.mod); log(`Oppgave ${id}: ${EX_STATES[3]}`); save(); refreshExMark('ex', id); }
       else if (a === 'quizopt') { quizAnswer(b); }
       else if (a === 'quizretry') { quizRetry(id); }
       else if (a === 'quizstart') { quizStart(id, b.dataset.k); }
@@ -629,7 +641,7 @@ Windows:     powershell -ExecutionPolicy Bypass -File .\\last-ned-kilder.ps1</pr
       else if (a === 'check') { if (b.checked) st.check[id] = true; else delete st.check[id]; touch(id.split(':')[0]); save(); }
       else if (a === 'hard') { mod(id).hard = b.checked; log(`Modul ${modById(id).num} ${b.checked ? 'markert' : 'avmerket'} som vanskelig`); save(); }
       else if (a === 'modstatus-sel') { const m = mod(id); m.status = +b.value; m.last = new Date().toISOString(); log(`Modul ${modById(id).num} satt til «${MOD_STATES[m.status]}»`); save(); }
-      else if (a === 'exstatus') { const store = b.dataset.kind === 'ex' ? st.ex : st.exam; store[id] = +b.value; const lbl = b.dataset.kind === 'ex' ? 'Oppgave' : 'Eksamensoppgave'; log(`${lbl} ${id}: ${EX_STATES[+b.value]}`); if (b.dataset.kind === 'ex') { const e = allExercises().find(x => x.id === id); if (e) touch(e.mod); } else { const x = S.exams.find(x => x.id === id); if (x) x.topics.forEach(touch); } save(); }
+      else if (a === 'exstatus') { const store = b.dataset.kind === 'ex' ? st.ex : st.exam; store[id] = +b.value; const lbl = b.dataset.kind === 'ex' ? 'Oppgave' : 'Eksamensoppgave'; log(`${lbl} ${id}: ${EX_STATES[+b.value]}`); if (b.dataset.kind === 'ex') { const e = allExercises().find(x => x.id === id); if (e) touch(e.mod); } else { const x = S.exams.find(x => x.id === id); if (x) x.topics.forEach(touch); } save(); refreshExMark(b.dataset.kind, id); }
       else if (a === 'exf') { window.__exFilter = Object.assign(window.__exFilter || { mod: '', lvl: '', st: '' }, { [b.dataset.k]: b.value }); rerender(); }
       else if (a === 'examtopic') { window.__examFilter = Object.assign(window.__examFilter || { sort: 'year' }, { topic: b.value }); rerender(); }
       else if (a === 'note') { st.notes[id] = b.value; save(); }

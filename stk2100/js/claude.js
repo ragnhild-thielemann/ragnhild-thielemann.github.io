@@ -156,14 +156,23 @@ Regler: Svar på norsk bokmål. Skriv matematikk i LaTeX med $...$ (i tekst) og 
     return { key: 'sel:' + location.hash + ':' + text.slice(0, 60), title: 'Markert tekst · ' + title, text: `Markert tekst: «${text.slice(0, 2500)}»` + (around ? `\n\nOmkringliggende avsnitt:\n${around}` : '') };
   }
   function showSelBar() {
-    const bar = $('#selBar'); const sel = window.getSelection();
+    const bar = $('#selBar'); if (!bar) return; const sel = window.getSelection();
     if (!sel || sel.isCollapsed || !sel.rangeCount || !$('#app').contains(sel.getRangeAt(0).commonAncestorContainer) || sel.toString().trim().length < 3) { bar.hidden = true; return; }
-    const r = sel.getRangeAt(0).getBoundingClientRect();
-    bar.hidden = false; bar.style.top = Math.max(60, r.top + window.scrollY - 46) + 'px'; bar.style.left = Math.min(window.innerWidth - 260, Math.max(8, r.left + window.scrollX)) + 'px';
+    const ae = sel.getRangeAt(0).commonAncestorContainer; const el = ae.nodeType === 1 ? ae : ae.parentElement; if (el && el.closest('textarea,input,.lab-plot,.cmui')) { bar.hidden = true; return; }
+    const r = sel.getRangeAt(0).getBoundingClientRect(); bar.hidden = false;
+    const cm = document.getElementById('cmadd'); let x, y;
+    if (cm && !cm.hidden) { const c = cm.getBoundingClientRect(); x = c.right + 6; y = c.top + (c.height - bar.offsetHeight) / 2; if (x + bar.offsetWidth > innerWidth - 8) { x = Math.max(8, c.left - bar.offsetWidth - 6); } }
+    else { x = r.left; y = r.top - bar.offsetHeight - 8; if (y < 70) y = r.bottom + 8; }
+    bar.style.left = Math.min(innerWidth - bar.offsetWidth - 8, Math.max(8, x)) + 'px'; bar.style.top = y + 'px';
   }
 
   /* ---------- init ---------- */
-  // Markeringsverktøyet er erstattet av kommentarknappen (js/comments.js), som også kan spørre Claude.
+  // Hvit markeringslinje (Forklar mer / Spør Claude) ved siden av den brune kommentarknappen.
+  let selT2; document.addEventListener('selectionchange', () => { clearTimeout(selT2); selT2 = setTimeout(showSelBar, 160); });
+  window.addEventListener('scroll', () => { const b = $('#selBar'); if (b && !b.hidden) showSelBar(); }, { passive: true });
+  document.addEventListener('mousedown', e => { if (e.target.closest('#selBar')) e.preventDefault(); });
+  { document.addEventListener('click', e => { const b = e.target.closest('#selBar button'); if (!b) return; const ctx = selectionCtx(); $('#selBar').hidden = true; if (!ctx) return;
+      open(ctx, b.dataset.q === 'more' ? 'Forklar den markerte teksten mer utfyllende. Bygg opp forståelsen gradvis, forklar intuisjonen i ord, vis alle mellomregninger, og gi et lite gjennomregnet eksempel.' : null); window.getSelection().removeAllRanges(); }); }
   $('#askClose').addEventListener('click', () => { $('#askPanel').hidden = true; if (ctrl) ctrl.abort(); });
   $('#askStop').addEventListener('click', () => { if (ctrl) ctrl.abort(); });
   $('#askForm').addEventListener('submit', e => { e.preventDefault(); const i = $('#askInput'); const q = i.value; i.value = ''; send(q); });
