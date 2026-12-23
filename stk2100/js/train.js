@@ -138,8 +138,8 @@
     return { html: `<div data-card="${id}">${cardInner(id).replace(/<div class="row pbtns">[\s\S]*?<\/div>/, '<div class="row pbtns"><button class="btn primary sm" data-sa="check">Sjekk svar</button><button class="btn sm" data-pc="hint">Hint</button></div>')}</div>`, card: id, c }; }
   function mountSets(root) {
     root.querySelectorAll('.pset').forEach(el => {
-      if (el.dataset.mounted) return; el.dataset.mounted = '1'; const bid = el.dataset.smod || 'ALL';
-      let S1 = SETS[bid] || null; const cfg = S1 ? S1.cfg : { mod: bid, type: 'alle', lvl: '', n: 10 };
+      if (el.dataset.mounted) return; el.dataset.mounted = '1'; const bid = el.dataset.sid || el.dataset.smod || 'ALL';
+      let S1 = SETS[bid] || null; const cfg = S1 ? S1.cfg : { mod: el.dataset.smod || 'ALL', type: el.dataset.stype || 'alle', lvl: '', n: +el.dataset.sn || 10 };
       const modSel = () => `<select data-sc="mod" aria-label="Modul"><option value="ALL"${cfg.mod === 'ALL' ? ' selected' : ''}>Alle moduler</option>${S.modules.map(m => `<option value="${m.id}"${m.id === cfg.mod ? ' selected' : ''}>Modul ${m.num}: ${esc(m.short)}</option>`).join('')}</select>`;
       function setup() {
         const all = pool(cfg), unseen = all.filter(r => rankOf(r) === 0).length, wrong = all.filter(r => rankOf(r) === 1).length;
