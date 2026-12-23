@@ -167,12 +167,7 @@ Regler: Svar på norsk bokmål. Skriv matematikk i LaTeX med $...$ (i tekst) og 
   }
 
   /* ---------- init ---------- */
-  // Hvit markeringslinje (Forklar mer / Spør Claude) ved siden av den brune kommentarknappen.
-  let selT2; document.addEventListener('selectionchange', () => { clearTimeout(selT2); selT2 = setTimeout(showSelBar, 160); });
-  window.addEventListener('scroll', () => { const b = $('#selBar'); if (b && !b.hidden) showSelBar(); }, { passive: true });
-  document.addEventListener('mousedown', e => { if (e.target.closest('#selBar')) e.preventDefault(); });
-  { document.addEventListener('click', e => { const b = e.target.closest('#selBar button'); if (!b) return; const ctx = selectionCtx(); $('#selBar').hidden = true; if (!ctx) return;
-      open(ctx, b.dataset.q === 'more' ? 'Forklar den markerte teksten mer utfyllende. Bygg opp forståelsen gradvis, forklar intuisjonen i ord, vis alle mellomregninger, og gi et lite gjennomregnet eksempel.' : null); window.getSelection().removeAllRanges(); }); }
+  // Markeringslinjen er fjernet; «Spør Claude» og «Forklar mer» ligger i menyen til kommentarknappen (js/comments.js).
   $('#askClose').addEventListener('click', () => { $('#askPanel').hidden = true; if (ctrl) ctrl.abort(); });
   $('#askStop').addEventListener('click', () => { if (ctrl) ctrl.abort(); });
   $('#askForm').addEventListener('submit', e => { e.preventDefault(); const i = $('#askInput'); const q = i.value; i.value = ''; send(q); });
