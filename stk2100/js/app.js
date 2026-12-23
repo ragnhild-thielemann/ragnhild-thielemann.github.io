@@ -171,6 +171,62 @@
   function examRef(id) { const x = S.exams.find(e => e.id === id); if (!x) return ''; return `<li><span class="tag uio">UiO ${x.year}</span> <b>Oppgave ${x.problem}${x.parts ? ' ' + x.parts : ''}</b> – ${x.title}. <a href="${x.exam}" target="_blank" rel="noopener">Oppgavetekst</a>${here(x.exam)}${x.sol ? ` · <a href="${x.sol}" target="_blank" rel="noopener">Løsningsforslag</a>${here(x.sol)}` : ' · <span class="faint">ingen løsning publisert</span>'} ${statusPill((st.exam[x.id] || 0))}</li>`; }
 
   /* ---------- 1. Dashboard ---------- */
+  /* ---------- Forside: studielogg som i ECON2220/MAT1125 ---------- */
+  const PK = ['Ikke startet', 'Lest', 'Øvd på oppgaver', 'Sitter (kan forklare og bruke)'];
+  function pkCells(m) { const d = S.deep[m.id]; return d ? d.sections.map((x, i) => ({ key: m.id + ':' + secKey(x, i), title: x.title.replace(/\$[^$]*\$/g, '…'), lbl: `${m.num}.${i + 1}` })) : []; }
+  function pkPct(m) { const c = pkCells(m); return c.length ? Math.round(100 * c.reduce((a, x) => a + ((st.secLvl || {})[x.key] || 0), 0) / (3 * c.length)) : 0; }
+  function practiceStats(m) {
+    const qs = (st.quizStat || {})[m.id] || {}, inl = st.inl || {}, prob = st.prob || {}, done = st.ixDone || {};
+    const quiz = { n: m.quiz.length, ok: Object.keys(qs).filter(i => qs[i].last).length, tr: Object.keys(qs).filter(i => qs[i].n && !qs[i].last).length };
+    const ps = (window.PROBLEMS || []).filter(p => p.mod === m.id); const gen = { n: ps.length, ok: ps.filter(p => (prob[p.id] || {}).ok || done[m.id + ':p:' + p.id]).length, tr: ps.filter(p => (prob[p.id] || {}).n && !(prob[p.id] || {}).ok).length };
+    const chs = []; (S.deep[m.id] ? S.deep[m.id].sections : []).forEach(x => (x.checks || []).forEach(ch => chs.push(m.id + ':' + ch.id)));
+    const ov = { n: chs.length, ok: chs.filter(k => (inl[k] || {}).ok || done[k]).length, tr: chs.filter(k => (inl[k] || {}).n && !(inl[k] || {}).ok && !done[k]).length };
+    const ex = modAllEx(m); const opp = { n: ex.length, ok: ex.filter(e => (st.ex[e.id] || 0) >= 3).length, tr: ex.filter(e => [1, 2].includes(st.ex[e.id] || 0)).length };
+    const xs = S.exams.filter(e => e.topics.includes(m.id)); const eks = { n: xs.length, ok: xs.filter(e => (st.exam[e.id] || 0) >= 3).length, tr: xs.filter(e => [1, 2].includes(st.exam[e.id] || 0)).length };
+    return { quiz, gen, ov, opp, eks };
+  }
+  function mastery(m) { const p = practiceStats(m), f = x => x.n ? x.ok / x.n : 0; return Math.round(0.4 * pkPct(m) + 100 * (0.15 * f(p.quiz) + 0.15 * f(p.gen) + 0.15 * f(p.ov) + 0.15 * f(p.opp))); }
+  const masteryAll = () => Math.round(S.modules.reduce((a, m) => a + mastery(m), 0) / S.modules.length);
+  const stLabel = v => v >= 80 ? 'sitter' : v >= 40 ? 'godt i gang' : v > 0 ? 'påbegynt' : 'ikke startet';
+  function bar(x) { const a = x.n ? 100 * x.ok / x.n : 0, b = x.n ? 100 * x.tr / x.n : 0; return `<div class="pbar"><i class="ok" style="width:${a}%"></i><i class="tr" style="width:${b}%"></i></div>`; }
+  const DERIV = [['m01', 'Bias–varians-dekomponeringen av forventet prediksjonsfeil'], ['m02', 'Minste kvadrater: $\\hat\\beta=(\\bX^T\\bX)^{-1}\\bX^T\\by$ fra normallikningene'], ['m02', '$\\E\\hat\\beta=\\beta$ og $\\Cov\\hat\\beta=\\sigma^2(\\bX^T\\bX)^{-1}$'], ['m02', '$\\E(\\mathrm{RSS})=\\sigma^2(N-p-1)$'],
+    ['m03', 'Optimisme $=\\frac2N\\sum\\Cov(\\hat y_i,y_i)$ og $C_p$'], ['m03', 'LOOCV-snarveien $\\frac{y_i-\\hat y_i}{1-h_{ii}}$'], ['m03', 'Ridge-løsningen og krymping $\\frac{d_j^2}{d_j^2+\\lambda}$ langs egenvektorene'], ['m03', 'Lasso med ortonormal $\\bX$: myk terskling'], ['m03', 'PCR via SVD og koeffisientene $\\hat\\theta_m=\\frac{z_m^Ty}{z_m^Tz_m}$'],
+    ['m05', 'LDA-diskriminanten fra normalfordelingen og Bayes'], ['m05', 'Score, Hesse-matrise og IRLS for logistisk regresjon'], ['m06', 'Frihetsgrader for kubiske og naturlige kubiske splines'], ['m06', 'Glattende spline som generalisert ridge, $\\mathrm{df}=\\tr(\\mathbf S_\\lambda)$'], ['m07', 'Lokal lineær regresjon og den ekvivalente kjernen'],
+    ['m09', '$\\Var$ av snitt av korrelerte trær: $\\rho\\sigma^2+\\frac{1-\\rho}B\\sigma^2$'], ['m10', 'AdaBoost-oppdateringen og trinnvis tilpasning med kvadratisk tap'], ['m11', 'Backpropagation for ett skjult lag'], ['m12', 'At $K$-means aldri øker kriteriet']];
+  /* «Du må kunne forklare»-kort hentet fra oppsummeringene */
+  function fcList() { const out = []; S.modules.forEach(m => { const h = String(m.summary || ''); const i = h.indexOf('Du må kunne forklare'); if (i < 0) return; const ul = h.slice(i).match(/<ul>([\s\S]*?)<\/ul>/); if (!ul) return; (ul[1].match(/<li>([\s\S]*?)<\/li>/g) || []).forEach((li, j) => out.push({ m, key: m.id + ':' + j, txt: li.replace(/<\/?li>/g, '') })); }); return out; }
+  function fcHTML() { const L = fcList(), fc = st.fc || {}; if (!L.length) return '<p class="empty">Ingen kort.</p>';
+    const order = L.filter(c => fc[c.key] !== 1).concat(L.filter(c => fc[c.key] === 1)); const c = order[0]; const known = L.filter(x => fc[x.key] === 1).length;
+    return `<p class="small muted">Forklar høyt eller på papir, uten å se i notatene. Vær ærlig: «Kunne det» betyr at du kunne forklart det på eksamen. Kortene du ikke kan, kommer først.</p>
+      <div class="fcard"><div class="small faint">Modul ${c.m.num}: ${esc(c.m.short)}</div><div class="fq">${c.txt}</div>
+      <div class="row"><button class="btn primary sm" data-fc="1" data-k="${esc(c.key)}">✓ Kunne det</button><button class="btn sm" data-fc="0" data-k="${esc(c.key)}">Øv mer</button><a class="btn sm" href="#/modul/${c.m.id}/grundig">Les gjennomgangen</a></div></div>
+      <p class="small">${known} av ${L.length} kort sitter.${known ? ' <button class="linkbtn" data-fc="reset">Nullstill</button>' : ''}</p>`; }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-fc]'); if (b) { st.fc = st.fc || {}; if (b.dataset.fc === 'reset') st.fc = {}; else st.fc[b.dataset.k] = +b.dataset.fc; save(); const box = document.getElementById('fcbox'); if (box) { box.innerHTML = fcHTML(); renderMath(box); } return; }
+    const c = e.target.closest('[data-pk]'); if (c) { st.secLvl = st.secLvl || {}; const k = c.dataset.pk, v = (((st.secLvl[k] || 0) + 1) % 4); if (v) st.secLvl[k] = v; else delete st.secLvl[k]; const [mid] = k.split(':'); if (v) touch(mid); save(); rerender(); return; }
+    const d = e.target.closest('[data-derv]'); if (d) { st.derv = st.derv || {}; const i = d.dataset.derv; st.derv[i] = !st.derv[i]; save(); rerender(); return; }
+    const t = e.target.closest('[data-hub]'); if (t) { document.querySelectorAll('[data-hub]').forEach(x => x.classList.toggle('on', x === t)); document.querySelectorAll('[data-hubp]').forEach(p => { p.hidden = p.dataset.hubp !== t.dataset.hub; }); st.hub = t.dataset.hub; save(); } });
+  function homeTop() {
+    const days = daysBetween(today(), new Date(2027, 4, 26)), ms = masteryAll(), hub = st.hub || 'quiz';
+    const HUB = [['quiz', 'Blandet quiz'], ['reg', 'Regneoppgaver'], ['inl', 'Øvingsoppgaver'], ['fc', 'Forklar-kort'], ['tid', 'Prøve på tid']];
+    return `<div class="card logg"><div class="loggtop"><div><h1>STK2100 – studielogg</h1><p class="muted">Maskinlæring og statistiske metoder. Klikk en rute i pensumkartet for å flytte avsnittet ett steg fram: lest, øvd, sitter.</p></div>
+      <div class="bignum"><b>${days >= 0 ? days : '✓'}</b><span>${days >= 0 ? 'dager til eksamen 26. mai' : 'eksamen er gjennomført'}</span></div><div class="bignum"><b>${ms} %</b><span>samlet mestring</span></div></div>
+      <div class="pkmap">${S.modules.map(m => { const c = pkCells(m), pc = pkPct(m); return `<div class="pkrow"><div class="pkname"><a href="#/modul/${m.id}/grundig">${m.num}. ${esc(m.title)}</a><span class="small faint">${c.length} avsnitt · ${stLabel(pc)}</span></div><div class="pkcells">${c.map(x => { const v = (st.secLvl || {})[x.key] || 0; return `<button type="button" class="pk l${v}" data-pk="${esc(x.key)}" title="${esc(x.title)} – ${PK[v]}">${x.lbl}</button>`; }).join('')}</div><div class="pkpct">${pc} %</div></div>`; }).join('')}</div>
+      <div class="legend small">${PK.map((t, i) => `<span><i class="pk l${i}"></i>${t}</span>`).join('')}</div>
+      <h2>Oppgaver per modul</h2>
+      <div class="ppm">${S.modules.map(m => { const p = practiceStats(m), v = mastery(m); const rows = [['Kunnskapstest', p.quiz, `#/modul/${m.id}/quiz`], ['Regneoppgaver', p.gen, `#/modul/${m.id}/oppgaver/reg`], ['Øvingsoppgaver', p.ov, `#/modul/${m.id}/grundig`], ['Oppgaver', p.opp, `#/modul/${m.id}/oppgaver`], ['Eksamen', p.eks, '#/eksamen']].filter(r => r[1].n);
+        return `<div class="ppmod"><div class="pphead"><a href="#/modul/${m.id}"><b>${m.num}. ${esc(m.title)}</b></a> <span class="tag">${stLabel(v)} · ${v} %</span></div>${rows.map(([l, x, h]) => `<a class="pprow" href="${h}"><span>${l}</span>${bar(x)}<span class="ppn">${x.ok}/${x.n}</span></a>`).join('')}</div>`; }).join('')}</div>
+      <div class="legend small"><span><i class="sw ok"></i>Riktig / løst selvstendig</span><span><i class="sw tr"></i>Forsøkt / løst med hjelp</span><span><i class="sw"></i>Ikke gjort</span></div>
+      <details class="small"><summary>Slik regnes mestring per modul</summary><p>40 % pensumkartet (gjennomsnittlig nivå på avsnittene, der «sitter» teller fullt), og 15 % hver for andelen riktige i kunnskapstesten (siste svar), regneoppgaver løst, øvingsoppgaver i gjennomgangen løst, og oppgaver satt til «Løst» eller «Behersket». Eksamensoppgavene vises, men teller ikke i mestringen siden de dekker flere moduler.</p></details></div>
+    <div class="card hub"><h2 style="margin-top:0">Øv nå</h2><div class="hubtabs">${HUB.map(([k, l]) => `<button type="button" data-hub="${k}" class="${k === hub ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div data-hubp="quiz" ${hub === 'quiz' ? '' : 'hidden'}><div class="pset" data-smod="ALL" data-sid="home-mc" data-stype="mc" data-sn="10"></div></div>
+      <div data-hubp="reg" ${hub === 'reg' ? '' : 'hidden'}><div class="pset" data-smod="ALL" data-sid="home-reg" data-stype="reg" data-sn="5"></div></div>
+      <div data-hubp="inl" ${hub === 'inl' ? '' : 'hidden'}><div class="pset" data-smod="ALL" data-sid="home-inl" data-stype="inl" data-sn="8"></div></div>
+      <div data-hubp="fc" ${hub === 'fc' ? '' : 'hidden'}><div id="fcbox">${fcHTML()}</div></div>
+      <div data-hubp="tid" ${hub === 'tid' ? '' : 'hidden'}><div class="examhost"></div></div></div>
+    <div class="grid g2" style="margin-top:14px"><div>${notYetHTML()}</div>
+      <div class="card"><h3>Utledninger jeg må kunne gjengi</h3><p class="small muted">${DERIV.filter((_, i) => (st.derv || {})[i]).length} av ${DERIV.length} kan gjengis uten hjelp</p>${progressBar(pct(DERIV.filter((_, i) => (st.derv || {})[i]).length, DERIV.length))}
+        <ul class="derv">${DERIV.map(([mid, t], i) => `<li><button type="button" class="dbox${(st.derv || {})[i] ? ' on' : ''}" data-derv="${i}" aria-label="Kan gjengis">${(st.derv || {})[i] ? '✓' : ''}</button><span>${t} <a class="small faint" href="#/modul/${mid}/grundig">M${modById(mid).num}</a></span></li>`).join('')}</ul></div></div>`;
+  }
   /* Oppgaver studenten har prøvd, men ikke fått til ennå */
   function notYet() {
     const out = []; const inl = st.inl || {}, prob = st.prob || {}, done = st.ixDone || {};
@@ -201,15 +257,7 @@
     const rev = S.modules.map(m => ({ m, r: reviewInfo(m) })).filter(x => x.r && x.r.over >= -1).sort((a, b) => b.r.prio - a.r.prio).slice(0, 5);
     const hard = S.modules.filter(m => mod(m.id).hard);
     const lectures = S.meta.timetable.filter(l => parseD(l.date) >= today()).slice(0, 3);
-    return `<h1>God dag!</h1>
-    <p class="lead">Oversikt over hvor du står i STK2100. Alt du krysser av lagres lokalt i denne nettleseren.</p>
-    <div class="grid g4" style="margin-top:16px">
-      <div class="card stat"><div class="num">${overall()} %</div><div class="lbl">Samlet fremdrift i pensum</div>${progressBar(overall())}</div>
-      <div class="card stat"><div class="num">${sessions}</div><div class="lbl">Gjennomførte læringsøkter<br><span class="faint">${tDone} planoppgaver + ${st.sessions.length} egne økter</span></div></div>
-      <div class="card stat"><div class="num">${exDone}<span class="faint" style="font-size:1rem"> / ${ex.length}</span></div><div class="lbl">Egne oppgaver løst selvstendig</div></div>
-      <div class="card stat"><div class="num">${examDone}<span class="faint" style="font-size:1rem"> / ${exams.length}</span></div><div class="lbl">UiO-eksamensoppgaver løst selvstendig</div></div>
-    </div>
-    ${notYetHTML()}
+    return `${homeTop()}
     <div class="grid g2" style="margin-top:14px">
       <div class="card"><h3>Denne uken${cw ? ` · ${esc(cw.label)}` : ''}</h3>
         ${cw ? `<p class="small muted">Fase ${cw.phase}: ${esc(S.plan.phases[cw.phase - 1].name)} · ${esc(cw.title)}</p>
@@ -224,11 +272,7 @@
         ${hard.length ? `<h4>Markert som vanskelig</h4><div class="chip-row">${hard.map(m => `<a class="tag must" href="#/modul/${m.id}">${esc(m.short)}</a>`).join('')}</div>` : ''}
       </div>
     </div>
-    <h2>Progresjon per modul</h2>
-    <table><thead><tr><th>Modul</th><th>Status</th><th style="width:34%">Fremdrift</th><th>Quiz</th></tr></thead><tbody>
-    ${S.modules.map(m => { const p = moduleProgress(m); const q = st.quiz[m.id]; return `<tr><td><a href="#/modul/${m.id}">${m.num}. ${esc(m.title)}</a></td><td>${statusPill(mod(m.id).status, MOD_STATES)}</td><td>${progressBar(p, p >= 80)}<span class="small faint">${p} %</span></td><td class="small">${q ? `${q.best}/${q.n}` : '–'}</td></tr>`; }).join('')}
-    </tbody></table>
-    <div class="callout small">Fremdrift per modul = 30 % status, 30 % sjekkliste, 25 % egne oppgaver løst selvstendig, 15 % beste quizresultat.</div>`;
+    `;
   }
 
   /* ---------- 2. Studieplan ---------- */
