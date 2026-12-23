@@ -282,3 +282,24 @@ body.cm-open .cmp{display:block}
 @media (max-width:1149px){ body.cm-open .cmp{position:fixed;right:0;top:53px;bottom:0;width:min(360px,92vw);overflow:auto;z-index:45;box-shadow:-8px 0 30px #0003} .cmh{top:-12px} }
 @media (max-width:600px){ .cmlbl{display:none} .cmico{display:inline} }
 @media print{ .cmp,.cmadd,.cmbtn{display:none!important} mark.cmk{background:none;border:0} }
+/* interaktive elementer i grundig gjennomgang */
+.inl-lab,.inl-prob{margin:18px 0;border:1px solid #b9d3c6;border-radius:10px;padding:10px 14px 4px;background:#f3faf6}
+.inl-lab .ovh,.inl-prob .ovh{color:#2f6b4f;font-weight:600;font-size:.9rem;margin-bottom:6px}
+.inl-prob .pcard{margin:0 0 10px;background:var(--card,#fff)}
+.diag{margin-top:6px;padding:6px 10px;border-left:3px solid #b5651d;background:#fbf3ea;border-radius:4px}
+.seclvl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0 6px;padding-top:10px;border-top:1px dashed #d8d4cc}
+.seclvl button{font:inherit;font-size:.8rem;padding:4px 10px;border-radius:14px;border:1px solid #cfcac0;background:#fff;cursor:pointer;color:inherit}
+.seclvl button.on.l0{background:#eee}.seclvl button.on.l1{background:#fde9c8;border-color:#e3b768}.seclvl button.on.l2{background:#d8ecdf;border-color:#7fb393}.seclvl button.on.l3{background:#2f6b4f;border-color:#2f6b4f;color:#fff}
+.sldot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#ddd;vertical-align:middle}
+.sldot.l1{background:#e3b768}.sldot.l2{background:#7fb393}.sldot.l3{background:#2f6b4f}
+.selbar.light{position:fixed;background:#fff;border:1px solid #cfcac0}
+.selbar.light button{color:var(--ink,#222)}.selbar.light button:hover{background:#f1eee8}
+/* løste oppgaver */
+.solved-badge{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:12px;background:#2f7a52;color:#fff;font-size:.78rem;font-weight:600;white-space:nowrap;vertical-align:middle}
+.solved-badge.help{background:#7fb393}.solved-badge.started{background:#e9e4da;color:#6b5f4b;font-weight:500}
+.ov.solved{border-color:#5fa57d;background:#eef8f1}.ov.solved .ovh{color:#2f6b4f}
+.pcard.solved{border-left:5px solid #2f7a52}
+.exercise.exst3,.exercise.exst4{border-left:5px solid #2f7a52;background:#f3faf6}.exercise.exst2{border-left:5px solid #7fb393}.exercise.exst1{border-left:5px solid #e3b768}
+tr.exst3 td,tr.exst4 td{background:#eef8f1}tr.exst2 td{background:#f4faf6}
+.markdone{border-color:#2f7a52;color:#2f7a52}
+.toc .good{color:#2f7a52;font-weight:600}
