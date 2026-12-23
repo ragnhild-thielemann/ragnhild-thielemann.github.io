@@ -171,6 +171,25 @@
   function examRef(id) { const x = S.exams.find(e => e.id === id); if (!x) return ''; return `<li><span class="tag uio">UiO ${x.year}</span> <b>Oppgave ${x.problem}${x.parts ? ' ' + x.parts : ''}</b> – ${x.title}. <a href="${x.exam}" target="_blank" rel="noopener">Oppgavetekst</a>${here(x.exam)}${x.sol ? ` · <a href="${x.sol}" target="_blank" rel="noopener">Løsningsforslag</a>${here(x.sol)}` : ' · <span class="faint">ingen løsning publisert</span>'} ${statusPill((st.exam[x.id] || 0))}</li>`; }
 
   /* ---------- 1. Dashboard ---------- */
+  /* Oppgaver studenten har prøvd, men ikke fått til ennå */
+  function notYet() {
+    const out = []; const inl = st.inl || {}, prob = st.prob || {}, done = st.ixDone || {};
+    S.modules.forEach(m => { const d = S.deep[m.id];
+      if (d) d.sections.forEach((x, i) => (x.checks || []).forEach((ch, j) => { const k = m.id + ':' + ch.id, r = inl[k]; if (r && r.n && !r.ok && !done[k]) out.push({ m, kind: 'Øvingsoppgave i grundig gjennomgang', title: `${i + 1}. ${x.title}`, href: `#/modul/${m.id}/grundig/${secKey(x, i)}`, n: r.n, t: r.t || '' }); }));
+      (window.PROBLEMS || []).filter(p => p.mod === m.id).forEach(p => { const r = prob[p.id]; if (r && r.n && !r.ok && !done[m.id + ':p:' + p.id]) out.push({ m, kind: 'Regneoppgave med nye tall', title: p.title, href: `#/modul/${m.id}/oppgaver/reg`, n: r.n, t: r.t || '' }); });
+      const qs = (st.quizStat || {})[m.id] || {}; const qw = Object.keys(qs).filter(i => qs[i].n && !qs[i].last).length;
+      if (qw) out.push({ m, kind: 'Kunnskapstest', title: `${qw} spørsmål sist besvart feil – bruk «Øv på feil»`, href: `#/modul/${m.id}/quiz`, n: qw, t: '' });
+      modAllEx(m).forEach(e => { if ((st.ex[e.id] || 0) === 1) out.push({ m, kind: 'Påbegynt oppgave', title: e.title.replace(/<[^>]+>/g, ''), href: `#/modul/${m.id}/oppgaver`, n: 0, t: '' }); });
+    });
+    return out;
+  }
+  function notYetHTML() {
+    const xs = notYet(); if (!xs.length) return `<div class="card notyet"><h3>Ikke fått til ennå</h3><p class="small muted">Ingenting her nå. Oppgaver du prøver uten å få riktig – øvingsoppgaver i teksten, regneoppgaver, quizspørsmål og oppgaver du har satt til «Påbegynt» – samles her til du får dem til.</p></div>`;
+    const by = {}; xs.forEach(x => { (by[x.m.id] = by[x.m.id] || []).push(x); });
+    return `<div class="card notyet"><h3>Ikke fått til ennå <span class="failed-badge">${xs.length}</span></h3><p class="small muted">Oppgaver du har prøvd uten å få riktig. De forsvinner herfra når du løser dem.</p>
+      ${Object.keys(by).map(mid => { const m = modById(mid), ys = by[mid]; return `<details ${Object.keys(by).length <= 3 ? 'open' : ''}><summary><b>Modul ${m.num}: ${esc(m.short)}</b> <span class="small faint">· ${ys.length}</span></summary><ul class="small">${ys.map(y => `<li><span class="tag">${y.kind}</span> <a href="${y.href}">${esc(y.title)}</a>${y.n && y.kind !== 'Kunnskapstest' ? ` <span class="faint">· ${y.n} forsøk</span>` : ''}</li>`).join('')}</ul></details>`; }).join('')}
+      <p class="small"><a href="#/trening">Lag et øvingssett med det du har bommet på →</a></p></div>`;
+  }
   function dashboard() {
     const ex = allExercises(); const exDone = ex.filter(e => (st.ex[e.id] || 0) >= 3).length;
     const exams = S.exams; const examDone = exams.filter(e => (st.exam[e.id] || 0) >= 3).length;
@@ -190,6 +209,7 @@
       <div class="card stat"><div class="num">${exDone}<span class="faint" style="font-size:1rem"> / ${ex.length}</span></div><div class="lbl">Egne oppgaver løst selvstendig</div></div>
       <div class="card stat"><div class="num">${examDone}<span class="faint" style="font-size:1rem"> / ${exams.length}</span></div><div class="lbl">UiO-eksamensoppgaver løst selvstendig</div></div>
     </div>
+    ${notYetHTML()}
     <div class="grid g2" style="margin-top:14px">
       <div class="card"><h3>Denne uken${cw ? ` · ${esc(cw.label)}` : ''}</h3>
         ${cw ? `<p class="small muted">Fase ${cw.phase}: ${esc(S.plan.phases[cw.phase - 1].name)} · ${esc(cw.title)}</p>
@@ -315,14 +335,43 @@
     <h2>Sjekkliste før du går videre</h2>
     <div class="card">${ck.map((c, i) => `<label class="check-item small"><input type="checkbox" data-act="check" data-id="${m.id}:${i}" ${st.check[m.id + ':' + i] ? 'checked' : ''}><span>${c}</span></label>`).join('')}</div>`;
   }
-  function deepBody(m, x) {
-    let h = x.html; const used = new Set();
-    (x.checks || []).forEach(ch => { const ph = `<div data-ov="${ch.id}"></div>`; if (h.includes(ph) && window.TRAIN) { h = h.replace(ph, window.TRAIN.inlineHTML(m.id, ch)); used.add(ch.id); } });
-    const rest = (x.checks || []).filter(ch => !used.has(ch.id));
-    h = h.replace(/<div data-lab="([\w-]+)"><\/div>/g, (z, id) => { const l = window.LABS && window.LABS.list.find(y => y.id === id); return l ? `<div class="inl-lab"><div class="ovh">▶ Prøv selv: ${esc(l.title)}</div><div class="labhost" data-labid="${id}"></div></div>` : ''; });
-    h = h.replace(/<div data-prob="([\w-]+)"><\/div>/g, (z, id) => { const p = (window.PROBLEMS || []).find(y => y.id === id); return p && window.TRAIN ? `<div class="inl-prob"><div class="ovh">✎ Regn selv – nye tall hver gang</div>${window.TRAIN.cardHTML(p, 'free')}</div>` : ''; });
-    return h + (rest.length && window.TRAIN ? rest.map(ch => window.TRAIN.inlineHTML(m.id, ch)).join('') : '');
+  /* ---- øvinger i grundig gjennomgang: sammenleggbare, med meny (skjul, fjern, merk som løst) ---- */
+  const ixSolved = (key, kind, ref) => { const man = (st.ixDone || {})[key]; if (man) return 'manual';
+    if (kind === 'c') return ((st.inl || {})[ref] || {}).ok ? 'auto' : ''; if (kind === 'p') return ((st.prob || {})[ref] || {}).ok ? 'auto' : ''; return ''; };
+  const ixFailed = (key, kind, ref) => { if (ixSolved(key, kind, ref)) return false; const r = kind === 'c' ? (st.inl || {})[ref] : kind === 'p' ? (st.prob || {})[ref] : null; return !!(r && r.n && !r.ok); };
+  const ixStatHTML = (key, kind, ref) => { const sv = ixSolved(key, kind, ref); if (sv) return `<span class="solved-badge">✓ ${sv === 'manual' && kind === 'l' ? 'Gjennomgått' : 'Løst'}</span>`; if (ixFailed(key, kind, ref)) { const r = kind === 'c' ? st.inl[ref] : st.prob[ref]; return `<span class="failed-badge">✗ Ikke fått til ennå${r.n > 1 ? ` · ${r.n} forsøk` : ''}</span>`; } return ''; };
+  function ixWrap(key, kind, ref, label, inner) {
+    const gone = (st.ixGone || {})[key], fold = (st.ixFold || {})[key], sv = ixSolved(key, kind, ref);
+    return `<div class="ix${sv ? ' ixsolved' : ''}${ixFailed(key, kind, ref) ? ' ixfailed' : ''}${gone ? ' ixgone' : ''}" data-ix="${esc(key)}" data-ixk="${kind}" data-ixr="${esc(ref)}">
+      <details class="ixd" ${fold ? '' : 'open'}><summary><span class="ixlab">${label}</span><span class="ixstat">${ixStatHTML(key, kind, ref)}</span></summary><div class="ixbody">${inner}</div></details>
+      <select class="ixmenu" data-ixmenu title="Valg for denne øvingen"><option value="">Valg ▾</option><option value="fold">${fold ? 'Vis øvingen' : 'Skjul (legg sammen)'}</option><option value="done">${(st.ixDone || {})[key] ? 'Fjern markering som løst' : (kind === 'l' ? 'Merk som gjennomgått' : 'Merk som løst')}</option><option value="gone">Fjern fra siden</option></select></div>`;
   }
+  function deepBody(m, x, si) {
+    let h = x.html; const used = new Set(); let n = 0; const T = window.TRAIN;
+    const chk = ch => { n++; return ixWrap(m.id + ':' + ch.id, 'c', m.id + ':' + ch.id, `✎ Øvingsoppgave ${si + 1}.${n}`, T.inlineHTML(m.id, ch)); };
+    (x.checks || []).forEach(ch => { const ph = `<div data-ov="${ch.id}"></div>`; if (h.includes(ph) && T) { h = h.replace(ph, () => chk(ch)); used.add(ch.id); } });
+    const rest = (x.checks || []).filter(ch => !used.has(ch.id));
+    h = h.replace(/<div data-lab="([\w-]+)"><\/div>/g, (z, id) => { const l = window.LABS && window.LABS.list.find(y => y.id === id); return l ? ixWrap(m.id + ':l:' + id, 'l', id, `▶ Interaktiv modell: ${esc(l.title)}`, `<div class="inl-lab"><div class="labhost" data-labid="${id}"></div></div>`) : ''; });
+    h = h.replace(/<div data-prob="([\w-]+)"><\/div>/g, (z, id) => { const p = (window.PROBLEMS || []).find(y => y.id === id); return p && T ? ixWrap(m.id + ':p:' + id, 'p', id, `✎ Regneoppgave med nye tall: ${esc(p.title)}`, `<div class="inl-prob">${T.cardHTML(p, 'free')}</div>`) : ''; });
+    return h + (rest.length && T ? rest.map(chk).join('') : '');
+  }
+  function ixBarHTML(mid) { const keys = Object.keys(st.ixGone || {}).filter(k => k.startsWith(mid + ':') && st.ixGone[k]);
+    return `<div class="ixbar small"><b>Øvinger på siden:</b> <button type="button" class="btn sm" data-ixall="open">Vis alle</button> <button type="button" class="btn sm" data-ixall="fold">Legg sammen alle</button> <button type="button" class="btn sm" data-ixall="foldsolved">Legg sammen løste</button>${keys.length ? ` <button type="button" class="btn sm" data-ixall="restore" data-mid="${mid}">Vis ${keys.length} fjernede igjen</button>` : ''}</div>`; }
+  function ixRefresh(w) { const key = w.dataset.ix, kind = w.dataset.ixk, ref = w.dataset.ixr, sv = ixSolved(key, kind, ref);
+    w.classList.toggle('ixsolved', !!sv); w.classList.toggle('ixfailed', ixFailed(key, kind, ref)); w.querySelector('.ixstat').innerHTML = ixStatHTML(key, kind, ref);
+    const fold = (st.ixFold || {})[key], sel = w.querySelector('[data-ixmenu]'); sel.options[1].text = fold ? 'Vis øvingen' : 'Skjul (legg sammen)'; sel.options[2].text = (st.ixDone || {})[key] ? 'Fjern markering som løst' : (kind === 'l' ? 'Merk som gjennomgått' : 'Merk som løst'); }
+  function ixResize(w) { if (window.Plotly) w.querySelectorAll('.js-plotly-plot').forEach(p => { try { window.Plotly.Plots.resize(p); } catch (e) { } }); }
+  document.addEventListener('change', e => { const sel = e.target.closest('[data-ixmenu]'); if (!sel) return; const w = sel.closest('[data-ix]'), key = w.dataset.ix, v = sel.value; sel.value = '';
+    st.ixFold = st.ixFold || {}; st.ixDone = st.ixDone || {}; st.ixGone = st.ixGone || {};
+    if (v === 'fold') { const d = w.querySelector('details'); d.open = !d.open; return; }
+    if (v === 'done') { if (st.ixDone[key]) delete st.ixDone[key]; else st.ixDone[key] = 1; save(); ixRefresh(w); }
+    if (v === 'gone') { st.ixGone[key] = 1; w.classList.add('ixgone'); save(); const bar = document.querySelector('.ixbar'); if (bar) bar.outerHTML = ixBarHTML(key.split(':')[0]); } });
+  document.addEventListener('toggle', e => { const d = e.target; if (!d.classList || !d.classList.contains('ixd')) return; const w = d.closest('[data-ix]'); st.ixFold = st.ixFold || {}; if (d.open) { delete st.ixFold[w.dataset.ix]; ixResize(w); } else st.ixFold[w.dataset.ix] = 1; save(); ixRefresh(w); }, true);
+  document.addEventListener('click', e => { const b = e.target.closest('[data-ixall]'); if (!b) return; const a = b.dataset.ixall;
+    if (a === 'restore') { const mid = b.dataset.mid; Object.keys(st.ixGone || {}).forEach(k => { if (k.startsWith(mid + ':')) delete st.ixGone[k]; }); save(); document.querySelectorAll('.ix.ixgone').forEach(w => { w.classList.remove('ixgone'); ixResize(w); }); b.closest('.ixbar').outerHTML = ixBarHTML(mid); return; }
+    document.querySelectorAll('.ix').forEach(w => { const d = w.querySelector('details'); if (a === 'open') d.open = true; else if (a === 'fold') d.open = false; else if (a === 'foldsolved' && w.classList.contains('ixsolved')) d.open = false; }); });
+  /* når en oppgave løses i teksten, oppdater overskriften i øvingen */
+  document.addEventListener('stk:answered', e => { const w = e.target.closest && e.target.closest('[data-ix]'); if (w) ixRefresh(w); });
   const SLV = ['Ikke lest', 'Lest', 'Forstått', 'Kan forklare det selv'];
   function secLvlHTML(key) { const v = (st.secLvl || {})[key] || 0; return `<div class="seclvl" data-sl="${esc(key)}"><span class="small muted">Hvor godt sitter dette avsnittet?</span>${SLV.map((t, i) => `<button type="button" class="${i === v ? 'on l' + i : ''}" data-slv="${i}">${t}</button>`).join('')}</div>`; }
   document.addEventListener('click', e => { const b = e.target.closest('[data-slv]'); if (!b) return; const box = b.closest('[data-sl]'), key = box.dataset.sl, v = +b.dataset.slv; st.secLvl = st.secLvl || {}; if (v) st.secLvl[key] = v; else delete st.secLvl[key];
@@ -331,8 +380,8 @@
     const d = S.deep[m.id]; const nCh = d.sections.reduce((a, x) => a + (x.checks || []).length, 0);
     const okCh = d.sections.reduce((a, x) => a + (x.checks || []).filter(ch => ((st.inl || {})[m.id + ':' + ch.id] || {}).last).length, 0);
     return `<div class="callout small">${d.intro}${nCh ? `<br><b>${nCh} øvingsoppgaver underveis</b> – ${d.sections.reduce((a, x) => a + (x.checks || []).filter(ch => ((st.inl || {})[m.id + ':' + ch.id] || {}).ok).length, 0)} løst (${okCh} sist besvart riktig). Svarene sjekkes med en gang, og oppgavene er også med i øvingssettene under «Trening».` : ''}</div>
-      <div class="card"><b class="small">Innhold</b><ol class="toc">${d.sections.map((x, i) => `<li><i class="sldot l${(st.secLvl || {})[m.id + ':' + secKey(x, i)] || 0}" title="${SLV[(st.secLvl || {})[m.id + ':' + secKey(x, i)] || 0]}"></i><a href="#/modul/${m.id}/grundig/${secKey(x, i)}">${esc(x.title)}</a>${(x.checks || []).length ? (() => { const n = x.checks.length, k = x.checks.filter(ch => ((st.inl || {})[m.id + ':' + ch.id] || {}).ok).length; return ` <span class="small ${k === n ? 'good' : 'faint'}">· ${k}/${n} løst${k === n ? ' ✓' : ''}</span>`; })() : ''}</li>`).join('')}</ol></div>
-      ${d.sections.map((x, i) => { const k = secKey(x, i); return `${x.part && (i === 0 || d.sections[i - 1].part !== x.part) ? `<h2 class="part-head">${x.part === 'A' ? 'Del A: Modellvurdering og modellvalg' : 'Del B: Regularisering – ridge, lasso, PCA og PCR'}</h2>` : ''}<section id="d-${k}"><h2>${star('deep:' + m.id + ':' + k, 'Modul ' + m.num + ' grundig: ' + x.title, '#/modul/' + m.id + '/grundig/' + k)} ${i + 1}. ${esc(x.title)}</h2>${askBtns('deep:' + m.id + ':' + k)}<div class="prose">${deepBody(m, x)}</div>${secLvlHTML(m.id + ':' + k)}</section>`; }).join('')}`;
+      <div class="card"><b class="small">Innhold</b><ol class="toc">${d.sections.map((x, i) => `<li><i class="sldot l${(st.secLvl || {})[m.id + ':' + secKey(x, i)] || 0}" title="${SLV[(st.secLvl || {})[m.id + ':' + secKey(x, i)] || 0]}"></i><a href="#/modul/${m.id}/grundig/${secKey(x, i)}">${esc(x.title)}</a>${(x.checks || []).length ? (() => { const n = x.checks.length, k = x.checks.filter(ch => ((st.inl || {})[m.id + ':' + ch.id] || {}).ok).length; return ` <span class="small ${k === n ? 'good' : 'faint'}">· ${k}/${n} løst${k === n ? ' ✓' : ''}</span>`; })() : ''}</li>`).join('')}</ol></div>${ixBarHTML(m.id)}
+      ${d.sections.map((x, i) => { const k = secKey(x, i); return `${x.part && (i === 0 || d.sections[i - 1].part !== x.part) ? `<h2 class="part-head">${x.part === 'A' ? 'Del A: Modellvurdering og modellvalg' : 'Del B: Regularisering – ridge, lasso, PCA og PCR'}</h2>` : ''}<section id="d-${k}"><h2>${star('deep:' + m.id + ':' + k, 'Modul ' + m.num + ' grundig: ' + x.title, '#/modul/' + m.id + '/grundig/' + k)} ${i + 1}. ${esc(x.title)}</h2>${askBtns('deep:' + m.id + ':' + k)}<div class="prose">${deepBody(m, x, i)}</div>${secLvlHTML(m.id + ':' + k)}</section>`; }).join('')}`;
   }
   function modExercises(m) {
     const gen = (m.exercises || []).map(e => Object.assign({ mod: m.id }, e)); const bk = bankFor(m.id);
