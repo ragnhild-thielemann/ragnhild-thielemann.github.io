@@ -1,4 +1,4 @@
-/* Ekstra quizspørsmål, modul 1–4. Laget for plattformen. Format: q, opts, a (indeks til riktig svar), expl. */
+/* Ekstra quizspørsmål, modul 1–3. Laget for plattformen. Format: q, opts, a (indeks til riktig svar), expl. */
 (function () {
   const R = String.raw; const M = window.STK.quizMore = window.STK.quizMore || {};
   // Roterer svaralternativene med en fast, tekstavhengig forskyvning slik at riktig svar ikke alltid står samme sted.

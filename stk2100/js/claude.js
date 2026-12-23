@@ -140,7 +140,7 @@ Regler: Svar på norsk bokmål. Skriv matematikk i LaTeX med $...$ (i tekst) og 
     const title = (h1 ? h1.textContent.replace(/[☆★]/g, '').trim() : 'STK2100') + (tab ? ' – ' + tab.textContent.trim() : '');
     return { key: 'page:' + location.hash, title, text: 'Innholdet på siden studenten ser på nå:\n' + text };
   }
-  window.STKChat = { openPage: () => open(pageCtx()) };
+  window.STKChat = { openPage: () => open(pageCtx()), open: (ctx, preset) => open(ctx, preset), backend: () => backend(), system: () => SYSTEM };
 
   /* ---------- markeringsverktøy ---------- */
   function selectionCtx() {
@@ -163,16 +163,7 @@ Regler: Svar på norsk bokmål. Skriv matematikk i LaTeX med $...$ (i tekst) og 
   }
 
   /* ---------- init ---------- */
-  document.addEventListener('mouseup', () => setTimeout(showSelBar, 10));
-  document.addEventListener('keyup', e => { if (e.key === 'Shift' || e.key.startsWith('Arrow')) showSelBar(); });
-  document.addEventListener('touchend', () => setTimeout(showSelBar, 300));
-  document.addEventListener('selectionchange', () => { const s = window.getSelection(); if (!s || s.isCollapsed) $('#selBar').hidden = true; });
-  $('#selBar').addEventListener('mousedown', e => e.preventDefault());
-  $('#selBar').addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return; const ctx = selectionCtx(); if (!ctx) return;
-    $('#selBar').hidden = true;
-    open(ctx, b.dataset.q === 'more' ? 'Forklar den markerte teksten mer utfyllende: hva betyr den, hvorfor er det slik, og vis eventuelle mellomregninger steg for steg. Avslutt med et lite eksempel.' : null);
-  });
+  // Markeringsverktøyet er erstattet av kommentarknappen (js/comments.js), som også kan spørre Claude.
   $('#askClose').addEventListener('click', () => { $('#askPanel').hidden = true; if (ctrl) ctrl.abort(); });
   $('#askStop').addEventListener('click', () => { if (ctrl) ctrl.abort(); });
   $('#askForm').addEventListener('submit', e => { e.preventDefault(); const i = $('#askInput'); const q = i.value; i.value = ''; send(q); });

@@ -1,4 +1,4 @@
-/* Oppgavebank modul 12 – klyngeanalyse. */
+/* Oppgavebank modul 11 – klyngeanalyse. */
 (function () {
   const R = String.raw;
   const add = o => window.STK.bank.push(Object.assign({ mod: 'm12' }, o));

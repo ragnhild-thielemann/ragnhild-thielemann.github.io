@@ -1,7 +1,7 @@
-/* Oppgavebank modul 4 – ridge, lasso og PCR. */
+/* Oppgavebank modul 3 – ridge, lasso og PCR. */
 (function () {
   const R = String.raw, U = 'https://www.uio.no/studier/emner/matnat/math/STK2100/', L = U + 'v26/undervisningsmateriell/losningsforslag/';
-  const add = o => window.STK.bank.push(Object.assign({ mod: 'm04' }, o));
+  const add = o => window.STK.bank.push(Object.assign({ mod: 'm03' }, o));
 
   add({ id: 'b04-islr6-2', kind: 'bok', src: 'ISLR 6.2', level: 1, title: 'Lasso, ridge og ikke-lineære metoder mot minste kvadrater',
     q: R`<p>For hver av (a) lasso, (b) ridge og (c) ikke-lineære metoder, sammenlignet med minste kvadrater: hvilket utsagn er riktig?</p><ol type="i"><li>Mer fleksibel; bedre prediksjon når økningen i bias er mindre enn reduksjonen i varians.</li><li>Mer fleksibel; bedre prediksjon når økningen i varians er mindre enn reduksjonen i bias.</li><li>Mindre fleksibel; bedre prediksjon når økningen i bias er mindre enn reduksjonen i varians.</li><li>Mindre fleksibel; bedre prediksjon når økningen i varians er mindre enn reduksjonen i bias.</li></ol>`,

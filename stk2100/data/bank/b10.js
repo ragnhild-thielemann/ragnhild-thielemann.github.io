@@ -1,4 +1,4 @@
-/* Oppgavebank modul 10 – boosting. */
+/* Oppgavebank modul 9 – boosting. */
 (function () {
   const R = String.raw, U = 'https://www.uio.no/studier/emner/matnat/math/STK2100/', L = U + 'v26/undervisningsmateriell/losningsforslag/';
   const add = o => window.STK.bank.push(Object.assign({ mod: 'm10' }, o));

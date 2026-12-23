@@ -42,7 +42,7 @@ $$\E\big[(Y-\hat f(x))^2\big]=\underbrace{\big(f(x)-\hat f(x)\big)^2}_{\text{red
 <tr><td>C</td><td>0,2</td><td>0,2</td><td>0</td><td>0,2</td></tr></tbody></table>
 <p>Bayes-raten er gjennomsnittet av feilsannsynlighetene: $0{,}5\cdot0{,}1+0{,}3\cdot0{,}4+0{,}2\cdot0{,}2=0{,}05+0{,}12+0{,}04=0{,}21$. Til sammenligning gir «alltid klasse 1» feil $0{,}5\cdot0{,}1+0{,}3\cdot0{,}6+0{,}2\cdot0{,}8=0{,}39$. Ingen regel basert på $X$ kan gjøre det bedre enn 0,21, fordi klassene overlapper (i B er 40 % av klasse 1).</p>
 <p><b>I praksis</b> kjenner vi ikke $\Pr(G=g\mid x)$. Alle klassifikasjonsmetoder i faget er måter å <i>estimere</i> den på: $k$-NN med andeler i nabolaget, logistisk regresjon med en lineær log-odds, LDA via Bayes' formel med normalfordelte klasser, trær med andeler i bladene.</p>
-<p><b>Med ulike kostnader</b> (f.eks. er det mye dyrere å godkjenne en som misligholder enn å avvise en som ville betalt) blir regelen: velg klasse 1 når $\Pr(G=1\mid x)>\frac{c_{01}}{c_{01}+c_{10}}$, der $c_{01}$ er kostnaden ved å si 1 når sannheten er 0, og $c_{10}$ omvendt. Med like kostnader er terskelen 1/2. Det er dette som gjør at ROC-kurven (modul 5) ser på alle terskler.</p>
+<p><b>Med ulike kostnader</b> (f.eks. er det mye dyrere å godkjenne en som misligholder enn å avvise en som ville betalt) blir regelen: velg klasse 1 når $\Pr(G=1\mid x)>\frac{c_{01}}{c_{01}+c_{10}}$, der $c_{01}$ er kostnaden ved å si 1 når sannheten er 0, og $c_{10}$ omvendt. Med like kostnader er terskelen 1/2. Det er dette som gjør at ROC-kurven (modul 4) ser på alle terskler.</p>
 ` },
 { title: 'Minste kvadrater og k-NN på samme datasett', html: R`
 <p>For å se forskjellen konkret, ta seks observasjoner:</p>
@@ -75,7 +75,7 @@ $$\tr\bS=\sum_{i=1}^N\frac1k=\frac Nk.$$
 </div>
 <p>For $N=500$: $1-(1/2)^{1/500}=0{,}00139$. Da er $d=0{,}00139^{1/p}$: $0{,}0014$ ($p=1$), $0{,}037$ ($p=2$), $0{,}52$ ($p=10$). I ti dimensjoner er nærmeste nabo typisk mer enn halvveis ut mot kanten.</p>
 <h4>4. Hvor mye data trengs?</h4>
-<p>Hvis 100 punkter gir tett nok dekning i én dimensjon, trengs $100^p$ for samme tetthet i $p$ dimensjoner – $10^{20}$ for $p=10$. Det er derfor vi i høy dimensjon må anta <i>struktur</i>: linearitet (modul 2), additivitet (modul 8), sparsitet (lasso, modul 4) eller lav dimensjon i dataene (PCA).</p>
+<p>Hvis 100 punkter gir tett nok dekning i én dimensjon, trengs $100^p$ for samme tetthet i $p$ dimensjoner – $10^{20}$ for $p=10$. Det er derfor vi i høy dimensjon må anta <i>struktur</i>: linearitet (modul 2), additivitet (modul 7), sparsitet (lasso, modul 3) eller lav dimensjon i dataene (PCA).</p>
 ` },
 { title: 'Bias–varians for k-NN: hver mellomregning', html: R`
 <p><b>Oppsett:</b> $y_i=f(x_i)+\varepsilon_i$, uavhengige $\varepsilon_i$ med forventning 0 og varians $\sigma^2$. Treningspunktene $x_i$ er faste. Vi predikerer en ny observasjon $Y_0=f(x_0)+\varepsilon_0$ med $\hat f(x_0)=\frac1k\sum_{\ell=1}^ky_{(\ell)}$, der $y_{(\ell)}$ er responsen til den $\ell$-te nærmeste naboen.</p>

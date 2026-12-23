@@ -16,11 +16,50 @@
   S.modules.forEach(m => { const more = (S.quizMore || {})[m.id]; if (more && !m.__qm) { m.quiz = m.quiz.concat(more); m.__qm = 1; } });
   let st;
   try { st = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { st = blank(); }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { console.warn('Kunne ikke lagre', e); } }
+  // Engangsflytting av lagret fremgang fra den tidligere modul 4 til den sammenslåtte modul 3 (desember 2026).
+  function migrate34() {
+    if (st.__m34) return; const qo = S.m34QuizOffset || 0, co = S.m34CheckOffset || 0;
+    const renum = t => typeof t === 'string' ? t.replace(/\b(Modul(?:ene)?) (\d{1,2})\b/g, (m, w, n) => w + ' ' + (+n <= 3 ? n : +n - 1)) : t;
+    const rk = k => k.replace(/^deep:m04:(\d+)$/, 'deep:m03:m4-$1').replace(/modul\/m04\/grundig\/(\d+)/, 'modul/m03/grundig/m4-$1').replace(/modul\/m04\b/, 'modul/m03').replace(/^(\w+):m04(?=:|$)/, '$1:m03');
+    const remapObj = (o, merge) => { if (!o) return; Object.keys(o).forEach(k => { const n = rk(k); const v = o[k];
+      if (v && typeof v === 'object') { if (v.href && v.href.startsWith('#/')) v.href = '#/' + rk(v.href.slice(2)); if (v.title) v.title = renum(v.title); }
+      if (n !== k) { if (o[n] && merge) o[n] = merge(o[n], v); else o[n] = v; delete o[k]; } }); };
+    const A = st.modules.m03, B = st.modules.m04;
+    if (B) { if (!A) st.modules.m03 = B; else {
+      A.status = A.status && B.status ? Math.min(A.status, B.status) : Math.max(A.status, B.status); A.hard = A.hard || B.hard;
+      A.last = [A.last, B.last].filter(Boolean).sort().pop() || null; A.level = Math.min(A.level || 0, B.level || 0);
+      A.reviews = (A.reviews || []).concat(B.reviews || []).sort((x, y) => (x.t < y.t ? -1 : 1)); }
+      delete st.modules.m04; }
+    const qB = st.quiz.m04; if (qB) { const qA = st.quiz.m03; const shift = a => { const o = {}; Object.entries(a || {}).forEach(([i, j]) => { o[+i + qo] = j; }); return o; };
+      (qB.history || []).forEach(h => { h.ans = shift(h.ans); });
+      if (!qA) st.quiz.m03 = qB; else { qA.history = (qA.history || []).concat(qB.history || []).sort((x, y) => (x.t < y.t ? -1 : 1)); qA.attempts = (qA.attempts || 0) + (qB.attempts || 0);
+        if (qB.n && (!qA.n || qB.best / qB.n > qA.best / qA.n)) { qA.best = qB.best; qA.n = qB.n; } }
+      delete st.quiz.m04; }
+    if (st.quizStat && st.quizStat.m04) { const t = st.quizStat.m03 = st.quizStat.m03 || {}; Object.entries(st.quizStat.m04).forEach(([i, v]) => { t[+i + qo] = v; }); delete st.quizStat.m04; }
+    if (st.quizCur) delete st.quizCur.m04;
+    Object.keys(st.check || {}).forEach(k => { const m = /^m04:(\d+)$/.exec(k); if (m) { st.check['m03:' + (+m[1] + co)] = st.check[k]; delete st.check[k]; } });
+    const joinNote = (a, b) => ({ text: (a.text || '') + '\n\n' + (b.text || ''), title: a.title, t: [a.t, b.t].sort().pop() });
+    remapObj(st.pageNotes, joinNote); remapObj(st.itemNotes, joinNote); remapObj(st.stars, a => a);
+    (st.sessions || []).forEach(x => { if (x.mod === 'm04') x.mod = 'm03'; });
+    st.__m34 = 1; save();
+  }
+  let dbDoc = null, saveT = null, storeMode = 'lokalt i denne nettleseren';
+  function save() { st.ts = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { console.warn('Kunne ikke lagre', e); }
+    clearTimeout(saveT); if (dbDoc) saveT = setTimeout(() => { dbDoc.set({ json: JSON.stringify(st), ts: st.ts }).catch(() => {}); }, 1500); }
+  // Lagring på Claude-kontoen (når siden kjører som artefakt på claude.ai): én privat rad per bruker, nyeste vinner.
+  (async () => { try {
+    const db = await window.claude?.use?.('db'), user = await window.claude?.use?.('user'); if (!db || !user) return;
+    const id = await user.id(); if (!id) return; dbDoc = db.doc('data/users/' + id + '/state');
+    const snap = await dbDoc.get();
+    if (snap.exists) { const d = snap.data(); if (d && d.json && (d.ts || 0) > (st.ts || 0)) { const r = JSON.parse(d.json); if (r && r.modules) { st = Object.assign(blank(), r); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } rerender(); } } else if ((st.ts || 0) > ((d && d.ts) || 0)) dbDoc.set({ json: JSON.stringify(st), ts: st.ts }).catch(() => {}); }
+    else if (!snap.metadata?.fromCache && st.ts) dbDoc.set({ json: JSON.stringify(st), ts: st.ts }).catch(() => {});
+    storeMode = 'på Claude-kontoen din (og lokalt)'; const f = document.querySelector('.nav-foot'); if (f) f.textContent = 'Fremdrift lagres ' + storeMode + '.';
+  } catch (e) { } })();
   function log(msg) { st.log.unshift({ t: new Date().toISOString(), msg }); if (st.log.length > 600) st.log.length = 600; }
   function mod(id) { if (!st.modules[id]) st.modules[id] = { status: 0, hard: false, last: null, level: 0, reviews: [] }; return st.modules[id]; }
   function touch(id) { const m = mod(id); m.last = new Date().toISOString(); if (m.status === 0) m.status = 1; }
 
+  migrate34();
   /* ---------- hjelpere ---------- */
   const $ = (sel, el = document) => el.querySelector(sel);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -72,12 +111,12 @@
   function currentWeek() { const t = today(); return S.plan.weeks.find(w => { const a = parseD(w.start); return t >= a && t < addDays(a, 7); }) || (t < parseD(S.plan.weeks[0].start) ? S.plan.weeks[0] : null); }
 
   /* ---------- ruting ---------- */
-  const routes = { notater, dashboard, plan, moduler, modul, matte, oppgaver, eksamen, repetisjon, progresjon, kilder, bibliotek, les };
+  const routes = { notater, dashboard, plan, moduler, modul, matte, oppgaver, eksamen, repetisjon, progresjon, kilder, bibliotek, les, modeller: a => window.TRAIN ? window.TRAIN.modellerPage(a) : '', trening: () => window.TRAIN ? window.TRAIN.treningPage() : '' };
   function route() {
     const h = location.hash.replace(/^#\/?/, '') || 'dashboard';
     const [name, arg, arg2, arg3] = h.split('/');
     const fn = routes[name] || dashboard;
-    const app = $('#app'); app.innerHTML = fn(arg, arg2) || ''; renderMath(app); bind(app, name, arg, arg2, arg3);
+    const app = $('#app'); app.innerHTML = fn(arg, arg2) || ''; renderMath(app); if (window.TRAIN) window.TRAIN.mount(app); bind(app, name, arg, arg2, arg3);
     document.querySelectorAll('.sidebar a').forEach(a => a.classList.toggle('active', a.dataset.nav === (name === 'modul' ? 'moduler' : name === 'les' ? 'bibliotek' : name)));
     $('#sidebar').classList.remove('open');
     if (!arg2) window.scrollTo(0, 0);
@@ -213,7 +252,7 @@
   }
   function depFigure() {
     // enkel lagdelt avhengighetsgraf
-    const layers = [['m01'], ['m02', 'm03'], ['m04', 'm05', 'm06'], ['m07', 'm08', 'm12'], ['m09', 'm10', 'm11']];
+    const layers = [['m01'], ['m02', 'm03'], ['m05', 'm06'], ['m07', 'm08', 'm12'], ['m09', 'm10', 'm11']];
     const W = 860, H = 380, pos = {};
     layers.forEach((L, i) => L.forEach((id, j) => { pos[id] = { x: 90 + i * 170, y: (H / (L.length + 1)) * (j + 1) }; }));
     let svg = `<svg class="svgfig" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Avhengighetsgraf mellom modulene"><defs><marker id="ar" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" opacity=".5"/></marker></defs>`;
@@ -222,7 +261,7 @@
     return svg + '</svg><p class="figcap">Pilene viser hvilke moduler som bygger direkte på hvilke. Klikk på en boks for å åpne modulen.</p>';
   }
 
-  const tabsFor = m => TABS.slice(0, 2).concat(S.deep && S.deep[m.id] ? [['grundig', 'Grundig gjennomgang']] : [], TABS.slice(2));
+  const tabsFor = m => { const t = TABS.slice(0, 2).concat(S.deep && S.deep[m.id] ? [['grundig', 'Grundig gjennomgang']] : [], TABS.slice(2)); if (window.LABS && window.LABS.forModule(m.id).length) t.splice(t.findIndex(x => x[0] === 'eksempler') + 1, 0, ['modell', 'Interaktiv modell']); return t; };
   const TABS = [['oversikt', 'Oversikt'], ['intuisjon', 'Intuisjon'], ['teori', 'Matematisk fundament'], ['eksempler', 'Eksempler'], ['sammenhenger', 'Sammenhenger'], ['oppgaver', 'Oppgaver'], ['oppsummering', 'Oppsummering'], ['quiz', 'Kunnskapstest']];
   function modul(id, tab) {
     const m = modById(id); if (!m) return '<p>Fant ikke modulen.</p>';
@@ -234,6 +273,7 @@
     else if (tab === 'oppsummering') body = `<div class="askbar">${askBtns('tab:' + m.id + ':oppsummering')}</div><div class="prose">${m.summary}</div>`;
     else if (tab === 'quiz') body = quizHTML(m);
     else if (tab === 'grundig') body = deepHTML(m);
+    else if (tab === 'modell') body = window.TRAIN ? window.TRAIN.modellTab(m) : '';
     else body = `<div class="askbar">${askBtns('tab:' + m.id + ':' + tab)}<span class="small faint">… eller marker tekst for å spørre om akkurat den.</span></div><div class="prose">${m[{ intuisjon: 'intuition', teori: 'theory', eksempler: 'examples', sammenhenger: 'connections' }[tab]] || ''}</div>`;
     return `<p class="small"><a href="#/moduler">← Alle moduler</a></p>
       <div class="mod-num">MODUL ${m.num} · ${esc(m.eslShort)}</div>
@@ -270,18 +310,25 @@
     <h2>Sjekkliste før du går videre</h2>
     <div class="card">${ck.map((c, i) => `<label class="check-item small"><input type="checkbox" data-act="check" data-id="${m.id}:${i}" ${st.check[m.id + ':' + i] ? 'checked' : ''}><span>${c}</span></label>`).join('')}</div>`;
   }
+  function deepBody(m, x) {
+    let h = x.html; const used = new Set();
+    (x.checks || []).forEach(ch => { const ph = `<div data-ov="${ch.id}"></div>`; if (h.includes(ph) && window.TRAIN) { h = h.replace(ph, window.TRAIN.inlineHTML(m.id, ch)); used.add(ch.id); } });
+    const rest = (x.checks || []).filter(ch => !used.has(ch.id));
+    return h + (rest.length && window.TRAIN ? rest.map(ch => window.TRAIN.inlineHTML(m.id, ch)).join('') : '');
+  }
   function deepHTML(m) {
-    const d = S.deep[m.id];
-    return `<div class="callout small">${d.intro}</div>
-      <div class="card"><b class="small">Innhold</b><ol class="toc">${d.sections.map((x, i) => `<li><a href="#/modul/${m.id}/grundig/${secKey(x, i)}">${esc(x.title)}</a></li>`).join('')}</ol></div>
-      ${d.sections.map((x, i) => { const k = secKey(x, i); return `<section id="d-${k}"><h2>${star('deep:' + m.id + ':' + k, 'Modul ' + m.num + ' grundig: ' + x.title, '#/modul/' + m.id + '/grundig/' + k)} ${i + 1}. ${esc(x.title)}</h2>${askBtns('deep:' + m.id + ':' + k)}<div class="prose">${x.html}</div></section>`; }).join('')}`;
+    const d = S.deep[m.id]; const nCh = d.sections.reduce((a, x) => a + (x.checks || []).length, 0);
+    const okCh = d.sections.reduce((a, x) => a + (x.checks || []).filter(ch => ((st.inl || {})[m.id + ':' + ch.id] || {}).last).length, 0);
+    return `<div class="callout small">${d.intro}${nCh ? `<br><b>${nCh} øvingsoppgaver underveis</b> – ${okCh} sist besvart riktig. Svarene sjekkes med en gang, og oppgavene er også med i øvingssettene under «Trening».` : ''}</div>
+      <div class="card"><b class="small">Innhold</b><ol class="toc">${d.sections.map((x, i) => `<li><a href="#/modul/${m.id}/grundig/${secKey(x, i)}">${esc(x.title)}</a>${(x.checks || []).length ? ` <span class="small faint">· ${(x.checks || []).length} ✎</span>` : ''}</li>`).join('')}</ol></div>
+      ${d.sections.map((x, i) => { const k = secKey(x, i); return `${x.part && (i === 0 || d.sections[i - 1].part !== x.part) ? `<h2 class="part-head">${x.part === 'A' ? 'Del A: Modellvurdering og modellvalg' : 'Del B: Regularisering – ridge, lasso, PCA og PCR'}</h2>` : ''}<section id="d-${k}"><h2>${star('deep:' + m.id + ':' + k, 'Modul ' + m.num + ' grundig: ' + x.title, '#/modul/' + m.id + '/grundig/' + k)} ${i + 1}. ${esc(x.title)}</h2>${askBtns('deep:' + m.id + ':' + k)}<div class="prose">${deepBody(m, x)}</div></section>`; }).join('')}`;
   }
   function modExercises(m) {
     const gen = (m.exercises || []).map(e => Object.assign({ mod: m.id }, e)); const bk = bankFor(m.id);
     const LV = ['', 'Grunnleggende forståelse', 'Anvendelse og beregninger', 'Eksamenstilpasset'];
     const byLvl = xs => [1, 2, 3].map(l => { const ys = xs.filter(e => e.level === l); return ys.length ? `<h3>Nivå ${l}: ${LV[l]}</h3>` + ys.map(e => exerciseHTML(e)).join('') : ''; }).join('');
     const uke = bk.filter(e => e.kind === 'uke' || e.kind === 'ekstra'), bok = bk.filter(e => e.kind === 'bok');
-    return `<div class="card small"><b>${gen.length + bk.length} oppgaver i denne modulen</b>: ${uke.length} ukeoppgaver og ekstraoppgaver fra UiO, ${bok.length} flere lærebokoppgaver og ${gen.length} genererte. · <a href="#/modul/${m.id}/oppgaver/uke">Ukeoppgaver</a> · <a href="#/modul/${m.id}/oppgaver/bok">Lærebok</a> · <a href="#/modul/${m.id}/oppgaver/gen">Genererte</a></div>
+    return `${window.TRAIN ? window.TRAIN.modTrainHTML(m) : ''}<h2>Oppgaver med løsningsforslag</h2><div class="card small"><b>${gen.length + bk.length} oppgaver i denne modulen</b>: ${uke.length} ukeoppgaver og ekstraoppgaver fra UiO, ${bok.length} flere lærebokoppgaver og ${gen.length} genererte. · <a href="#/modul/${m.id}/oppgaver/uke">Ukeoppgaver</a> · <a href="#/modul/${m.id}/oppgaver/bok">Lærebok</a> · <a href="#/modul/${m.id}/oppgaver/gen">Genererte</a></div>
       ${uke.length ? `<h2 id="x-uke">Ukeoppgaver og ekstraoppgaver (UiO, v26)</h2><p class="small muted">Oppgavene som ble gitt i STK2100 våren 2026, med fullstendige løsninger her slik at du kan jobbe uavhengig av undervisningen.</p>${byLvl(uke)}` : ''}
       ${bok.length ? `<h2 id="x-bok">Flere oppgaver fra læreboka</h2><p class="small muted">Oppgaver fra de samme kapitlene i ISLR og ESL som ikke ble gitt som ukeoppgaver.</p>${byLvl(bok)}` : ''}
       <h2 id="x-gen">Genererte oppgaver</h2><div class="callout gen small">Oppgavene under er <b>laget for denne plattformen</b> og er ikke UiO-oppgaver.</div>${byLvl(gen)}`;
@@ -646,7 +693,9 @@ Windows:     powershell -ExecutionPolicy Bypass -File .\\last-ned-kilder.ps1</pr
   // Stabil nøkkel for et avsnitt i grundig gjennomgang: egen key hvis satt, ellers posisjonen (bakoverkompatibelt).
   const secKey = (x, i) => String(x.key !== undefined ? x.key : i);
   const strip = h => { const d = document.createElement('div'); d.innerHTML = h || ''; d.querySelectorAll('svg,pre').forEach(n => n.remove()); return d.textContent.replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim(); };
+  window.renderMathIn = el => renderMath(el);
   window.STKApp = {
+    core: { get st() { return st; }, save: () => save(), renderMath: el => renderMath(el), log: m => log(m), touch: id => touch(id), rerender: () => rerender() },
     context(key) {
       const [kind, a, b] = key.split(':');
       const TN = { intuisjon: 'Intuisjon', teori: 'Matematisk fundament', eksempler: 'Eksempler', sammenhenger: 'Sammenhenger', oppsummering: 'Oppsummering' };

@@ -10,7 +10,7 @@
   E({ id: '2026-1', year: 2026, problem: 1, title: 'Betongstyrke: lineær, AIC/BIC, GAM, tre, boosting', topics: ['m02', 'm03', 'm06', 'm08', 'm10'], skills: ['Tolke R-utskrift', 'AIC/BIC', 'Tolke spline-plott', 'Lese av tre', 'Sammenligne modeller'], diff: 2,
     desc: 'Tolk koeffisienter og faktor; forklar AIC/BIC og hvorfor BIC > AIC; velg modell; tolk additiv modell og test for ikke-linearitet; fyll inn prediksjoner fra tre og lineær modell; forklar boosting med dybde-1-trær og interaksjoner; ranger fem modeller på test-MSE.',
     exam: U + 'v26/eksamensoppgaver/stk2100-2026.pdf', sol: U + 'v26/eksamensoppgaver/stk2100-2026-losning.pdf', lang: en });
-  E({ id: '2026-2', year: 2026, problem: 2, title: 'Kredittkort: regularisert logistisk regresjon, CV, ROC/AUC', topics: ['m05', 'm04', 'm03'], skills: ['Frihetsgrader', 'Ridge/lasso', 'Beskrive CV', 'ROC/AUC'], diff: 2,
+  E({ id: '2026-2', year: 2026, problem: 2, title: 'Kredittkort: regularisert logistisk regresjon, CV, ROC/AUC', topics: ['m05', 'm03'], skills: ['Frihetsgrader', 'Ridge/lasso', 'Beskrive CV', 'ROC/AUC'], diff: 2,
     desc: 'Frihetsgrader med og uten regularisering; hvorfor regularisere; $q$ for ridge og lasso; sammenlign løsningene; skisser $K$-fold CV for $\\lambda$; konstruer ROC, definer AUC og ranger tre modeller.',
     exam: U + 'v26/eksamensoppgaver/stk2100-2026.pdf', sol: U + 'v26/eksamensoppgaver/stk2100-2026-losning.pdf', lang: en });
   E({ id: '2026-3', year: 2026, problem: 3, title: 'Lokal regresjon (teori)', topics: ['m07', 'm01'], skills: ['Matriseutledning', 'Spesialtilfeller', 'Forbannelsen ved høy dimensjon'], diff: 3,
@@ -51,9 +51,9 @@
   // 2022
   E({ id: '2022-1', year: 2022, problem: 1, title: 'Boligpriser i India: lineær, stegvis AIC, tre, GAM', topics: ['m02', 'm03', 'm08', 'm06'], skills: ['Tolke R-utskrift', 'AIC/BIC', 'Lese av tre', 'Sammenligne modeller'], diff: 2,
     desc: 'Dummykoding, $R^2$, $F$ og $t$; hvorfor koeffisienter endres etter seleksjon; viktige variabler og prediksjon fra tre; beregn AIC (GAM med 42,4 df) og ranger.', exam: O + 'STK2100_2022_eng.pdf', sol: O + 'STK2100_2022_sol.pdf', lang: en });
-  E({ id: '2022-2', year: 2022, problem: 2, title: 'Ridge-type krymping mot $\\beta_1=1{,}5$', topics: ['m04'], skills: ['Utledning', 'Tolkning'], diff: 2,
+  E({ id: '2022-2', year: 2022, problem: 2, title: 'Ridge-type krymping mot $\\beta_1=1{,}5$', topics: ['m03'], skills: ['Utledning', 'Tolkning'], diff: 2,
     desc: 'Sentrer kovariaten; utled estimatorene; vis at stigningstallet er et vektet snitt av OLS og 1,5 og tolk vekten.', exam: O + 'STK2100_2022_eng.pdf', sol: O + 'STK2100_2022_sol.pdf', lang: en });
-  E({ id: '2022-3', year: 2022, problem: 3, title: 'MAGIC-teleskop: logistisk, AIC/BIC, PCA, ROC, beslutningsgrenser, GAM', topics: ['m05', 'm03', 'm04', 'm08', 'm11', 'm01'], skills: ['Tolke R-utskrift', 'AIC/BIC', 'ROC/AUC', 'Sammenligne modeller'], diff: 2,
+  E({ id: '2022-3', year: 2022, problem: 3, title: 'MAGIC-teleskop: logistisk, AIC/BIC, PCA, ROC, beslutningsgrenser, GAM', topics: ['m05', 'm03', 'm08', 'm11', 'm01'], skills: ['Tolke R-utskrift', 'AIC/BIC', 'ROC/AUC', 'Sammenligne modeller'], diff: 2,
     desc: 'Signifikante variabler; AIC/BIC for full, redusert og PCA-modell; ROC, AUC, sensitivitet/spesifisitet; koble beslutningsgrenser til ANN, KNN, LDA og tre; tolk GAM.', exam: O + 'STK2100_2022_eng.pdf', sol: O + 'STK2100_2022_sol.pdf', lang: en });
 
   // 2021
@@ -61,13 +61,13 @@
     desc: 'Dekomponering av forventet kvadratfeil for binomisk modell; AIC vs. BIC; log-transformasjon; antakelser, CV for tidsavhengige data og overføring til annen region.', exam: O + 'STK2100_2021_eng.pdf', sol: O + 'STK2100_2021_fasit.pdf', lang: en });
   E({ id: '2021-2', year: 2021, problem: 2, title: 'GAM: effektivt antall parametre', topics: ['m08', 'm06'], skills: ['Frihetsgrader', 'Tolke spline-plott'], diff: 2,
     desc: 'Beregn effektivt antall parametre fra log-likelihood og AIC; sammenlign feil på to regioner; hvorfor en lineær modell på log-skala holder.', exam: O + 'STK2100_2021_eng.pdf', sol: O + 'STK2100_2021_fasit.pdf', lang: en });
-  E({ id: '2021-3', year: 2021, problem: 3, title: 'Hierarkisk modell med sigmoid-lag og batch-normalisering', topics: ['m11', 'm04'], skills: ['Forklare begreper', 'Utledning'], diff: 3,
+  E({ id: '2021-3', year: 2021, problem: 3, title: 'Hierarkisk modell med sigmoid-lag og batch-normalisering', topics: ['m11', 'm03'], skills: ['Forklare begreper', 'Utledning'], diff: 3,
     desc: 'Lineær vs. sigmoid $f$ (dimensjonsreduksjon vs. nevralt nett); L2-straff og batch-normalisering; estimeringslikninger for $\\beta$.', exam: O + 'STK2100_2021_eng.pdf', sol: O + 'STK2100_2021_fasit.pdf', lang: en });
 
   // 2020
-  E({ id: '2020-1abc', year: 2020, problem: 1, parts: 'a–c', title: 'Leukemi-gener: lasso/ridge-logistisk, lift, genutvalg og CV', topics: ['m05', 'm04', 'm03'], skills: ['Ridge/lasso', 'Beskrive CV', 'Feil CV-bruk'], diff: 2,
+  E({ id: '2020-1abc', year: 2020, problem: 1, parts: 'a–c', title: 'Leukemi-gener: lasso/ridge-logistisk, lift, genutvalg og CV', topics: ['m05', 'm03'], skills: ['Ridge/lasso', 'Beskrive CV', 'Feil CV-bruk'], diff: 2,
     desc: 'Lasso og ridge med $\\lambda$ ved CV; trenings- vs. testfeil; lift-plott; forhåndsvalg av gener på alle data og hvorfor det er feil; riktig prosedyre.', exam: O + 'STK2100_2020.pdf', sol: O + 'STK2100_2020_fasit.pdf', lang: no });
-  E({ id: '2020-1de', year: 2020, problem: 1, parts: 'd–e', title: 'Leukemi-gener: K-means, hierarkisk klustring, PCA', topics: ['m12', 'm04'], skills: ['Velge K', 'Tolke dendrogram'], diff: 2,
+  E({ id: '2020-1de', year: 2020, problem: 1, parts: 'd–e', title: 'Leukemi-gener: K-means, hierarkisk klustring, PCA', topics: ['m12', 'm03'], skills: ['Velge K', 'Tolke dendrogram'], diff: 2,
     desc: 'K-means med ulike starter; valg av $K$ og hvorfor CV ikke virker; complete linkage og dendrogram; forklart varians i PCA; klustring på to komponenter.', exam: O + 'STK2100_2020.pdf', sol: O + 'STK2100_2020_fasit.pdf', lang: no });
 
   // 2019
@@ -81,7 +81,7 @@
   // 2018
   E({ id: '2018-1', year: 2018, problem: 1, title: 'Titanic: logistisk, GAM, klassifikasjonstrær, CV, ensembler', topics: ['m05', 'm08', 'm06', 'm03', 'm09', 'm11'], skills: ['Tolke R-utskrift', 'AIC/BIC', 'Frihetsgrader', 'Likelihood', 'Sammenligne modeller'], diff: 2,
     desc: 'Faktorkoding; AIC fra log-likelihood; redusert modell; df for GAM; trær og interaksjoner, likelihood for tre; beskjæring; CV-tabell; kort om bagging, RF og nevrale nett.', exam: O + 'STK2100_2018_eng.pdf', sol: O + 'STK2100_2018_fasit.pdf', lang: en + ' (løsning på norsk)' });
-  E({ id: '2018-2', year: 2018, problem: 2, title: 'Regresjon med to ridge-straffer', topics: ['m04'], skills: ['Utledning', 'Tolke R-utskrift'], diff: 3,
+  E({ id: '2018-2', year: 2018, problem: 2, title: 'Regresjon med to ridge-straffer', topics: ['m03'], skills: ['Utledning', 'Tolke R-utskrift'], diff: 3,
     desc: 'Sentrering og skjæringsledd; når ulike $\\lambda_1,\\lambda_2$ er nyttige; likningssystem og eksplisitt løsning ved ukorrelerte kovariater; Hitters-data.', exam: O + 'STK2100_2018_eng.pdf', sol: O + 'STK2100_2018_fasit.pdf', lang: en + ' (løsning på norsk)' });
 
   // 2017
@@ -89,6 +89,6 @@
     desc: 'Tilfeldig deling; med/uten AGE; df for GAM (46,12) og sammenligning; trær og interaksjoner, likelihood og parametre; beskriv bagging, RF og boosting og sammenlign testfeil.', exam: O + 'STK2100_2017_eng.pdf', sol: O + 'STK2100_2017_fasit.pdf', lang: en + ' (også norsk)' });
   E({ id: '2017-2', year: 2017, problem: 2, title: 'k-NN-klassifikasjon, Bayes-klassifikator, bias–varians', topics: ['m01', 'm03', 'm05'], skills: ['Forklare begreper', 'Utledning'], diff: 2,
     desc: 'Hvordan $k$-NN virker; koble plott til $k$; vis at argmax av klassesannsynligheter er optimal under 0–1-tap; metoder for å estimere forventet tap; bias–varians for estimert sannsynlighet.', exam: O + 'STK2100_2017_eng.pdf', sol: O + 'STK2100_2017_fasit.pdf', lang: en + ' (også norsk)' });
-  E({ id: '2017-3', year: 2017, problem: 3, title: 'Ridge-regresjon (teori)', topics: ['m04'], skills: ['Utledning', 'Forventning og kovarians'], diff: 2,
+  E({ id: '2017-3', year: 2017, problem: 3, title: 'Ridge-regresjon (teori)', topics: ['m03'], skills: ['Utledning', 'Forventning og kovarians'], diff: 2,
     desc: 'Hvorfor skalere kovariatene; utled skjæringsledd og ridge-formel; forventning og kovarians i ortonormalt tilfelle og bias–varians.', exam: O + 'STK2100_2017_eng.pdf', sol: O + 'STK2100_2017_fasit.pdf', lang: en + ' (også norsk)' });
 })();

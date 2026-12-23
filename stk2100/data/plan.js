@@ -7,7 +7,7 @@
   const ex = (id) => { const x = window.STK.exams.find(e => e.id === id); return x ? `<a href="${x.exam}" target="_blank" rel="noopener">eksamen ${x.year} oppg. ${x.problem}${x.parts ? ' ' + x.parts : ''}</a>${x.sol ? ` (<a href="${x.sol}" target="_blank" rel="noopener">løsning</a>)` : ''}` : id; };
   const exFull = (y, url, sol) => `<a href="${url}" target="_blank" rel="noopener">hele eksamen ${y}</a> (<a href="${sol}" target="_blank" rel="noopener">løsning</a>)`;
   const phases = [
-    { name: 'Forberedelse før undervisningsstart', period: '14. des. 2026 – 17. jan. 2027', goal: 'Mål: betydelig faglig forsprang. Repeter forkunnskapene, og arbeid deg grundig gjennom modul 1–3 (grunnprinsipper, lineær regresjon, modellvalg) og starten på modul 4. Dette er fundamentet for alt annet, og det som oftest testes. Prioriter forståelse framfor tempo – juleukene er bevisst lettere.' },
+    { name: 'Forberedelse før undervisningsstart', period: '14. des. 2026 – 17. jan. 2027', goal: 'Mål: betydelig faglig forsprang. Repeter forkunnskapene, og arbeid deg grundig gjennom modul 1–3 (grunnprinsipper, lineær regresjon, modellvalg) og starten på modul 3. Dette er fundamentet for alt annet, og det som oftest testes. Prioriter forståelse framfor tempo – juleukene er bevisst lettere.' },
     { name: 'Følge undervisningen aktivt', period: '18. jan. – 21. mars 2027', goal: 'Mål: dypere forståelse av hvert tema. Hver uke: forbered deg før forelesningen, følg med på det som er nytt i forhold til det du har lest, gjør etterarbeid og ukeoppgaver, og repeter en tidligere modul.' },
     { name: 'Konsolidering', period: '22. mars – 25. april 2027', goal: 'Mål: full oversikt og selvstendighet. Påskeuken brukes til å samle trådene fra første halvdel. Undervisningen fortsetter med trær, ensembler og nevrale nett, og du begynner å løse eksamensoppgaver på tvers av temaer.' },
     { name: 'Eksamenstrening', period: '26. april – 26. mai 2027', goal: 'Mål: svært godt forberedt. Fullstendige eksamenssimuleringer på 4 timer med formelarket som eneste hjelpemiddel, feilanalyse, trening i å skrive matematiske begrunnelser, og målrettet repetisjon av svake områder. Eksamen onsdag 26. mai kl. 15:00.' }
@@ -51,7 +51,7 @@
     ['Les', 'ESL 7.5–7.7, 7.10–7.11 (s. 230–235, 241–254).', 180, ['m03']],
     ['Utled', `${mf('biasvar', 'Bias–varians-dekomponeringen')} og ${mf('optimisme', 'optimisme/df')} for hånd.`, 60, ['m03']],
     ['Regn', `Oppgave m03-1 til m03-6 i ${m('m03', 'oppgaver')}.`, 180, ['m03']],
-    ['Les', 'ESL 3.4.1 (ridge, s. 61–68) og ' + m('m04', 'intuisjon') + ' – som oppvarming til modul 4.', 60, ['m04']],
+    ['Les', 'ESL 3.4.1 (ridge, s. 61–68) og ' + m('m03', 'intuisjon') + ' – som oppvarming til modul 3.', 60, ['m03']],
     ['Test', `Kunnskapstest ${m('m03', 'quiz')}. Kryss av sjekklistene for modul 2 og 3.`, 30, ['m03']],
     ['Planlegg', 'Sjekk semestersiden v27 for pensumliste, forelesningsplan og første beskjeder. Juster planen ved behov.', 15]
   ]);
@@ -72,37 +72,37 @@
   W('w05', '2027-02-01', 2, 'Uke 5', 'Variabelseleksjon og modellvurdering', { expected: 'Slutten av kap. 3 og start på kap. 7 (v26-foil STK2100-3).', watch: 'optimisme, $C_p$, AIC/BIC-definisjonene faglærer bruker, CV og bootstrap. Oblig 1 kommer trolig snart.' },
     lect('Les foliene <a href="' + U + 'v26/undervisningsmateriell/presentasjoner-i-rekkefolge/stk2100-3.pdf" target="_blank">STK2100-3</a>.', 'Forklar hvorfor treningsfeil er optimistisk; regn AIC og BIC fra log-likelihood.', 'Gå gjennom ' + m('m03', 'eksempler') + ' og sammenlign med forelesningen.', 'Ekstraoppgave 4 og 5 (trenger <a href="' + U + 'v26/undervisningsmateriell/losningsforslag/extra4.r" target="_blank">extra4.r</a>). ESL 3.2.', 'Repeter modul 2: R-utskriftstolkning (eksempel 2).', 'Ta ' + m('m03', 'quiz') + '.', ['m03', 'm02']));
   W('w06', '2027-02-08', 2, 'Uke 6', 'Kryssvalidering og bootstrap', { expected: 'Kap. 7 fortsetter: CV, bootstrap, 0.632.', watch: 'den gale og riktige måten å kryssvalidere på; 0.632-estimatoren.' },
-    lect('Les ESL 7.10–7.11 på nytt.', 'Forklar $K$-fold CV i ord, og hva 0,632 er.', 'Lag en sammenligningstabell AIC vs. BIC vs. CV (fordeler/ulemper).', `${ex('2024-1')} og ${ex('2017-2')}.`, 'Repeter modul 1: forbannelsen ved høy dimensjon.', 'Ta ' + m('m03', 'quiz') + ' igjen.', ['m03'], [['Oblig', 'Start på oblig 1 straks den er publisert (i 2026 handlet den om lineær regresjon, seleksjon, CV, bootstrap, ridge og lasso; frist 5. mars).', 120, ['m02', 'm03', 'm04']]]));
+    lect('Les ESL 7.10–7.11 på nytt.', 'Forklar $K$-fold CV i ord, og hva 0,632 er.', 'Lag en sammenligningstabell AIC vs. BIC vs. CV (fordeler/ulemper).', `${ex('2024-1')} og ${ex('2017-2')}.`, 'Repeter modul 1: forbannelsen ved høy dimensjon.', 'Ta ' + m('m03', 'quiz') + ' igjen.', ['m03'], [['Oblig', 'Start på oblig 1 straks den er publisert (i 2026 handlet den om lineær regresjon, seleksjon, CV, bootstrap, ridge og lasso; frist 5. mars).', 120, ['m02', 'm03']]]));
   W('w07', '2027-02-15', 2, 'Uke 7', 'Regularisering: ridge, lasso, PCR', { expected: 'Lineære modeller del II, ESL 3.4–3.5.1 (v26-foil STK2100-4).', watch: 'standardisering, ridge via SVD og df, lasso-geometri, elastisk nett, PCR.' },
-    lect('Les ESL 3.4–3.5.1 og foliene <a href="' + U + 'v26/undervisningsmateriell/presentasjoner-i-rekkefolge/stk2100-4.pdf" target="_blank">STK2100-4</a>.', 'Utled ridge-estimatoren og forklar myk terskling.', 'Gå gjennom ' + m('m04', 'teori') + ' og ' + mf('pca', 'PCA-utledningen') + '.', `Oppgave m04-1 til m04-6. ESL 3.29. ${ex('2017-3')}.`, 'Repeter modul 3: AIC/BIC.', 'Ta ' + m('m04', 'quiz') + '.', ['m04'], [['Oblig', 'Arbeid med oblig 1.', 180, ['m02', 'm03', 'm04']]]));
+    lect('Les ESL 3.4–3.5.1 og foliene <a href="' + U + 'v26/undervisningsmateriell/presentasjoner-i-rekkefolge/stk2100-4.pdf" target="_blank">STK2100-4</a>.', 'Utled ridge-estimatoren og forklar myk terskling.', 'Gå gjennom ' + m('m03', 'teori') + ' og ' + mf('pca', 'PCA-utledningen') + '.', `Oppgave m04-1 til m04-6. ESL 3.29. ${ex('2017-3')}.`, 'Repeter modul 3: AIC/BIC.', 'Ta ' + m('m03', 'quiz') + '.', ['m03'], [['Oblig', 'Arbeid med oblig 1.', 180, ['m02', 'm03']]]));
   W('w08', '2027-02-22', 2, 'Uke 8', 'Klassifikasjon I: logistisk regresjon', { expected: 'Lineære metoder for klassifikasjon, ESL 4.1–4.2, 4.4 (v26-foil STK2100-5).', watch: 'tolkning av odds, IRLS, multinomisk regresjon, regularisert logistisk regresjon.' },
-    lect('Les ESL 4.1, 4.2, 4.4 og ' + m('m05', 'intuisjon') + '.', 'Skriv modellen og log-likelihooden for logistisk regresjon.', 'Utled ' + mf('logistisk', 'score og Hessian') + '.', `ESL 4.1 (<a href="${U}v26/undervisningsmateriell/losningsforslag/esl_ch4_ex1_berit.pdf" target="_blank">løsning</a>), ISLR 4.13 (uten KNN), oppgave m05-1, m05-5. Ekstraoppgave PCR med CV.`, 'Repeter modul 4: det ortonormale tilfellet.', 'Ta ' + m('m05', 'quiz') + '.', ['m05'], [['Oblig', 'Fullfør og lever oblig 1 (sjekk frist).', 120, ['m02', 'm03', 'm04']]]));
+    lect('Les ESL 4.1, 4.2, 4.4 og ' + m('m05', 'intuisjon') + '.', 'Skriv modellen og log-likelihooden for logistisk regresjon.', 'Utled ' + mf('logistisk', 'score og Hessian') + '.', `ESL 4.1 (<a href="${U}v26/undervisningsmateriell/losningsforslag/esl_ch4_ex1_berit.pdf" target="_blank">løsning</a>), ISLR 4.13 (uten KNN), oppgave m05-1, m05-5. Ekstraoppgave PCR med CV.`, 'Repeter modul 3: det ortonormale tilfellet.', 'Ta ' + m('m05', 'quiz') + '.', ['m05'], [['Oblig', 'Fullfør og lever oblig 1 (sjekk frist).', 120, ['m02', 'm03']]]));
   W('w09', '2027-03-01', 2, 'Uke 9', 'Klassifikasjon II: LDA, QDA, ROC', { expected: 'ESL 4.3, 4.4.5; ROC/AUC.', watch: 'LDA- og QDA-grensene, parametertelling, ROC-konstruksjon.' },
     lect('Les ESL 4.3 (unntatt 4.3.3) og 4.4.5.', 'Utled LDA-grensen.', 'Gå gjennom ' + mf('lda', 'beslutningsgrenser') + ' og ROC-eksemplet i ' + m('m05', 'eksempler') + '.', `ESL 4.2, ISLR 4.9 og 4.14 (a–f), oppgave m05-2, m05-3, m05-4, m05-6. ${ex('2025-2')}.`, 'Repeter modul 2: WLS-utledningen.', 'Ta ' + m('m05', 'quiz') + ' igjen.', ['m05']));
   W('w10', '2027-03-08', 2, 'Uke 10', 'Basisutvidelser og splines', { expected: 'ESL kap. 5 (v26-foil STK2100-6).', watch: 'trunkert potensbasis, naturlige splines, glattende splines og df, ikke-parametrisk logistisk regresjon.' },
     lect('Les ESL 5.1–5.2 og ' + m('m06', 'intuisjon') + '.', 'Tell df for kubiske og naturlige splines.', 'Les ESL 5.4 (to første avsnitt + 5.4.1), 5.5, 5.6 og ' + m('m06', 'teori') + '.', 'ESL 5.1, ISLR 7.1, oppgave m06-1 til m06-4.', 'Repeter modul 3: CV og df.', 'Ta ' + m('m06', 'quiz') + '.', ['m06']));
   W('w11', '2027-03-15', 2, 'Uke 11', 'Kjerneglatting og lokal regresjon', { expected: 'ESL 6.1–6.3 (v26-foil STK2100-7). Kan også starte på GAM.', watch: 'lokal lineær regresjon og randskjevhet, valg av båndbredde, lokal regresjon i $\\R^p$.' },
-    lect('Les ESL 6.1–6.3 og ' + m('m07', 'intuisjon') + '.', 'Forklar NW-estimatoren og båndbredden.', 'Utled ' + mf('lokalregresjon', 'lokal regresjon på matriseform') + '.', `ESL 5.4, 5.7, ISLR 7.9, ekstraoppgave 7. ${ex('2026-3')} og ${ex('2019-3')}.`, 'Repeter modul 5: ROC/AUC.', 'Ta ' + m('m07', 'quiz') + '.', ['m07', 'm06']));
+    lect('Les ESL 6.1–6.3 og ' + m('m07', 'intuisjon') + '.', 'Forklar NW-estimatoren og båndbredden.', 'Utled ' + mf('lokalregresjon', 'lokal regresjon på matriseform') + '.', `ESL 5.4, 5.7, ISLR 7.9, ekstraoppgave 7. ${ex('2026-3')} og ${ex('2019-3')}.`, 'Repeter modul 4: ROC/AUC.', 'Ta ' + m('m07', 'quiz') + '.', ['m07', 'm06']));
 
   /* ---------------- Fase 3 ---------------- */
   W('w12', '2027-03-22', 3, 'Uke 12', 'Påskeuke: konsolidering av første halvdel', {}, [
-    ['Utledninger', `Skriv fra blankt ark: ${mf('ols', 'OLS')}, ${mf('wls', 'WLS')}, ${mf('ridge', 'ridge')}, ${mf('biasvar', 'bias–varians')}, ${mf('lda', 'LDA-grensen')}, ${mf('lokalregresjon', 'lokal regresjon')}. Sammenlign med fasit og noter feil.`, 240, ['m02', 'm03', 'm04', 'm05', 'm07']],
+    ['Utledninger', `Skriv fra blankt ark: ${mf('ols', 'OLS')}, ${mf('wls', 'WLS')}, ${mf('ridge', 'ridge')}, ${mf('biasvar', 'bias–varians')}, ${mf('lda', 'LDA-grensen')}, ${mf('lokalregresjon', 'lokal regresjon')}. Sammenlign med fasit og noter feil.`, 240, ['m02', 'm03', 'm05', 'm07']],
     ['Sammenlign', 'Lag din egen tabell over metodene så langt: modell, tuningparameter, hvordan den velges, bias/varians, tolkbarhet.', 90],
-    ['Eksamen', `${ex('2022-1')} og ${ex('2022-2')} – tidsbegrenset (ca. 35 min per deloppgavesett).`, 150, ['m02', 'm03', 'm04']],
+    ['Eksamen', `${ex('2022-1')} og ${ex('2022-2')} – tidsbegrenset (ca. 35 min per deloppgavesett).`, 150, ['m02', 'm03']],
     ['Repetisjon', 'Gå gjennom ' + '<a href="#/repetisjon">repetisjonskøen</a>' + ' og ta alle moduler som har forfalt.', 90]
   ]);
   W('w13', '2027-03-29', 3, 'Uke 13', 'Additive modeller (kort uke)', { expected: 'ESL 9.1 (v26-foil STK2100-8, første del). Bare forelesning tirsdag (2. påskedag mandag).', watch: 'backfitting, sentrering, df for GAM, additiv logistisk regresjon.' }, [
     ['Forbered', 'Les ESL 9.1 og ' + m('m08', 'intuisjon') + '.', 90, ['m08']],
     ['Etterarbeid', 'Gå gjennom GAM-delen av ' + m('m08', 'teori') + ', og tolk spline-plottene i ' + m('m06', 'eksempler') + '.', 90, ['m08']],
     ['Eksamen', `${ex('2021-2')} og ${ex('2018-1')} (deloppgave a–d).`, 120, ['m08', 'm05']],
-    ['Repetisjon', 'Repeter modul 4 (ridge, lasso, PCR).', 45]
+    ['Repetisjon', 'Repeter modul 3 (ridge, lasso, PCR).', 45]
   ]);
   W('w14', '2027-04-05', 3, 'Uke 14', 'Trær', { expected: 'ESL 9.2 (resten av STK2100-8).', watch: 'splitting, beskjæring, urenhetsmål, interaksjoner, ulemper ved trær. Oblig 2 kommer trolig (frist 23. april i 2026).' },
-    lect('Les ESL 9.2 og ' + m('m08', 'teori') + ' (trær).', 'Regn en splitt for hånd (eksempel 1).', 'Gjør oppgave m08-3, m08-4, m08-5.', `ESL 9.6, ISLR 8.4, 8.8 (a–c, e). ${ex('2019-1')}.`, 'Repeter modul 6 (splines).', 'Ta ' + m('m08', 'quiz') + '.', ['m08'], [['Oblig', 'Start på oblig 2 (i 2026: trær, splines/GAM og klassifikasjon med LDA/QDA, xgboost og random forest).', 180, ['m08', 'm05', 'm09', 'm10']]]));
+    lect('Les ESL 9.2 og ' + m('m08', 'teori') + ' (trær).', 'Regn en splitt for hånd (eksempel 1).', 'Gjør oppgave m08-3, m08-4, m08-5.', `ESL 9.6, ISLR 8.4, 8.8 (a–c, e). ${ex('2019-1')}.`, 'Repeter modul 5 (splines).', 'Ta ' + m('m08', 'quiz') + '.', ['m08'], [['Oblig', 'Start på oblig 2 (i 2026: trær, splines/GAM og klassifikasjon med LDA/QDA, xgboost og random forest).', 180, ['m08', 'm05', 'm09', 'm10']]]));
   W('w15', '2027-04-12', 3, 'Uke 15', 'Boosting', { expected: 'ESL 10.1–10.3, 10.9 (v26-foil STK2100-9).', watch: 'AdaBoost, forlengs trinnvis tilpasning, tredybde og interaksjoner, læringsrate.' },
-    lect('Les ESL 10.1–10.3 og 10.9; ' + m('m10', 'intuisjon') + '.', 'Forklar forskjellen på bagging og boosting.', 'Gjør eksempel 1–2 i ' + m('m10', 'eksempler') + ' selv.', `Oppgave m10-1 til m10-5. ${ex('2017-1')}.`, 'Repeter modul 7.', 'Ta ' + m('m10', 'quiz') + '.', ['m10'], [['Oblig', 'Arbeid med oblig 2.', 180, ['m08', 'm05', 'm09', 'm10']]]));
+    lect('Les ESL 10.1–10.3 og 10.9; ' + m('m10', 'intuisjon') + '.', 'Forklar forskjellen på bagging og boosting.', 'Gjør eksempel 1–2 i ' + m('m10', 'eksempler') + ' selv.', `Oppgave m10-1 til m10-5. ${ex('2017-1')}.`, 'Repeter modul 6.', 'Ta ' + m('m10', 'quiz') + '.', ['m10'], [['Oblig', 'Arbeid med oblig 2.', 180, ['m08', 'm05', 'm09', 'm10']]]));
   W('w16', '2027-04-19', 3, 'Uke 16', 'Bagging og random forests', { expected: 'ESL 15.1–15.3 (v26-foil STK2100-10).', watch: 'dekorrelering, valg av $m$, OOB, støyvariabler.' },
-    lect('Les ESL 8.7 og 15.1–15.3; ' + m('m09', 'intuisjon') + '.', 'Utled $\\Var(\\bar T)$ for korrelerte trær.', 'Utled ' + mf('bagging', 'bagging-ulikheten') + '.', `Modifisert ekstraoppgave 10. ${ex('2024-2')}.`, 'Repeter modul 5 (LDA/QDA).', 'Ta ' + m('m09', 'quiz') + '.', ['m09'], [['Oblig', 'Fullfør og lever oblig 2 (sjekk frist).', 180, ['m08', 'm05', 'm09', 'm10']]]));
+    lect('Les ESL 8.7 og 15.1–15.3; ' + m('m09', 'intuisjon') + '.', 'Utled $\\Var(\\bar T)$ for korrelerte trær.', 'Utled ' + mf('bagging', 'bagging-ulikheten') + '.', `Modifisert ekstraoppgave 10. ${ex('2024-2')}.`, 'Repeter modul 4 (LDA/QDA).', 'Ta ' + m('m09', 'quiz') + '.', ['m09'], [['Oblig', 'Fullfør og lever oblig 2 (sjekk frist).', 180, ['m08', 'm05', 'm09', 'm10']]]));
 
   /* ---------------- Fase 4 ---------------- */
   W('w17', '2027-04-26', 4, 'Uke 17', 'Nevrale nett + første eksamenssimulering', { expected: 'ESL kap. 11 (v26-foil STK2100-11).', watch: 'tilbakepropagering, weight decay, startverdier, valg av antall noder.' }, [
@@ -127,14 +127,14 @@
     ['Begrunnelser', 'Øv på å skrive korte, fullstendige forklaringer: velg fem «forklar»-spørsmål fra eksamensbanken og skriv svar på maks 6–8 linjer hver.', 60]
   ]);
   W('w20', '2027-05-17', 4, 'Uke 20', 'Generalprøve: eksamen 2026', { expected: 'Siste forelesning tirsdag 18. mai og siste gruppetime fredag 21. mai.', watch: 'eventuelle orakeltimer og eksamensinformasjon på semestersiden.' }, [
-    ['Simulering', `${exFull(2026, U + 'v26/eksamensoppgaver/stk2100-2026.pdf', U + 'v26/eksamensoppgaver/stk2100-2026-losning.pdf')}: full generalprøve kl. 15–19 som på eksamensdagen.`, 240, ['m02', 'm03', 'm04', 'm05', 'm06', 'm07', 'm08', 'm10']],
+    ['Simulering', `${exFull(2026, U + 'v26/eksamensoppgaver/stk2100-2026.pdf', U + 'v26/eksamensoppgaver/stk2100-2026-losning.pdf')}: full generalprøve kl. 15–19 som på eksamensdagen.`, 240, ['m02', 'm03', 'm05', 'm06', 'm07', 'm08', 'm10']],
     ['Feilanalyse', 'Rett og analyser grundig.', 90],
     ['Eldre eksamener', `Tidsbegrensede deloppgaver: ${ex('2022-3')}, ${ex('2021-1')} og ${ex('2017-1')}.`, 180],
     ['Repetisjon', 'Ta kunnskapstesten i alle 12 moduler. Repeter de med under 4/5 eller 5/6.', 120]
   ]);
   W('w21', '2027-05-24', 4, 'Uke 21', 'Eksamensuke – onsdag 26. mai kl. 15:00', {}, [
-    ['Mandag', 'Lett repetisjon: oppsummeringssidene for modul 1–6 og formelarket. Ingen nye oppgaver.', 120],
-    ['Tirsdag', 'Oppsummeringssidene for modul 7–12 og dine egne feilnotater fra simuleringene. Sjekk eksamensrom i Studentweb og at kalkulatoren er godkjent.', 120],
+    ['Mandag', 'Lett repetisjon: oppsummeringssidene for modul 1–5 og formelarket. Ingen nye oppgaver.', 120],
+    ['Tirsdag', 'Oppsummeringssidene for modul 6–11 og dine egne feilnotater fra simuleringene. Sjekk eksamensrom i Studentweb og at kalkulatoren er godkjent.', 120],
     ['Onsdag', 'Eksamen kl. 15:00–19:00, Silurveien 2. Møt 30 min før. Les hele settet først, fordel tiden etter antall deloppgaver (alle teller likt), og begrunn alltid svarene.', 0]
   ]);
 

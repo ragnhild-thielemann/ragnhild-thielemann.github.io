@@ -104,10 +104,10 @@ examples: R`
 `,
 connections: R`
 <ul><li><b>Modul 1:</b> 7.3 generaliserer bias–varians fra $k$-NN til alle metoder.</li>
-<li><b>Modul 2 og 4:</b> forlengs/baklengs seleksjon trenger et stoppkriterium; ridge og lasso trenger $\lambda$ – begge velges med AIC/BIC/CV. Ridge har $\mathrm{df}(\lambda)=\tr\bS_\lambda\lt p$.</li>
-<li><b>Modul 6–8:</b> splines, kjerneglattere og GAM-er er lineære glattere; deres «effektive frihetsgrader» i R-utskriften er $\tr\bS$, og det er disse som inngår i AIC/BIC for GAM (eksamen 2017 1c, 2018 1d, 2021 2a, 2023 1d).</li>
-<li><b>Modul 9:</b> Out-of-bag-feilen i random forests bygger på samme idé som leave-one-out bootstrap.</li>
-<li><b>Modul 12:</b> Kryssvalidering kan ikke velge $K$ i K-means, fordi det ikke finnes noen respons å predikere og kriteriet $W(C)$ alltid synker med $K$.</li></ul>
+<li><b>Modul 2 og del B:</b> forlengs/baklengs seleksjon trenger et stoppkriterium; ridge og lasso trenger $\lambda$ – begge velges med AIC/BIC/CV. Ridge har $\mathrm{df}(\lambda)=\tr\bS_\lambda\lt p$.</li>
+<li><b>Modul 5–7:</b> splines, kjerneglattere og GAM-er er lineære glattere; deres «effektive frihetsgrader» i R-utskriften er $\tr\bS$, og det er disse som inngår i AIC/BIC for GAM (eksamen 2017 1c, 2018 1d, 2021 2a, 2023 1d).</li>
+<li><b>Modul 8:</b> Out-of-bag-feilen i random forests bygger på samme idé som leave-one-out bootstrap.</li>
+<li><b>Modul 11:</b> Kryssvalidering kan ikke velge $K$ i K-means, fordi det ikke finnes noen respons å predikere og kriteriet $W(C)$ alltid synker med $K$.</li></ul>
 `,
 summary: R`
 <h2>Viktigste formler</h2>
