@@ -124,7 +124,7 @@
     const h = location.hash.replace(/^#\/?/, '') || 'dashboard';
     const [name, arg, arg2, arg3] = h.split('/');
     const fn = routes[name] || dashboard;
-    const app = $('#app'); app.innerHTML = fn(arg, arg2) || ''; renderMath(app); if (window.TRAIN) window.TRAIN.mount(app); bind(app, name, arg, arg2, arg3);
+    const app = $('#app'); app.innerHTML = fn(arg, arg2) || ''; renderMath(app); try { autoLink(app); } catch (e) { } if (window.TRAIN) window.TRAIN.mount(app); bind(app, name, arg, arg2, arg3);
     document.querySelectorAll('.sidebar a').forEach(a => a.classList.toggle('active', a.dataset.nav === (name === 'modul' ? 'moduler' : name === 'les' ? 'bibliotek' : name)));
     $('#sidebar').classList.remove('open');
     if (!arg2) window.scrollTo(0, 0);
@@ -179,6 +179,17 @@
   function examRef(id) { const x = S.exams.find(e => e.id === id); if (!x) return ''; return `<li><span class="tag uio">UiO ${x.year}</span> <b>Oppgave ${x.problem}${x.parts ? ' ' + x.parts : ''}</b> – ${x.title}. <a href="${x.exam}" target="_blank" rel="noopener">Oppgavetekst</a>${here(x.exam)}${x.sol ? ` · <a href="${x.sol}" target="_blank" rel="noopener">Løsningsforslag</a>${here(x.sol)}` : ' · <span class="faint">ingen løsning publisert</span>'} ${statusPill((st.exam[x.id] || 0))}</li>`; }
 
   /* ---------- 1. Dashboard ---------- */
+  /* ---------- Lenker til oppgaver som nevnes i teksten ---------- */
+  function flashEl(el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+  const LINKRE = /([Ee]kstraoppgave)\s+(\d+)([a-z](?![a-zæøå]))?|([Ee]ksamen(?:en)?)\s+(\d{4}),?\s+oppgave\s+(\d+)([a-z](?![a-zæøå]))?/g;
+  function linkFor(m) { if (m[1]) { const e = allExercises().find(x => x.src === 'Ekstraoppgave ' + m[2]); return e ? { href: `#/modul/${e.mod}/oppgaver/ex-${e.id}`, title: 'Gå til ' + e.src + ': ' + e.title.replace(/\$[^$]*\$/g, '…') } : null; }
+    const x = S.exams.find(y => y.year === +m[5] && y.problem === +m[6]); return x ? { href: `#/eksamen/${x.id}`, title: `Gå til eksamen ${x.year}, oppgave ${x.problem}: ${x.title}` } : null; }
+  function autoLink(root) { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const nodes = []; let n;
+    while ((n = w.nextNode())) { if (!n.parentElement || n.parentElement.closest('a, button, textarea, select, script, .katex, .tglink-off')) continue; LINKRE.lastIndex = 0; if (LINKRE.test(n.textContent)) nodes.push(n); }
+    nodes.forEach(n => { const t = n.textContent; const frag = document.createDocumentFragment(); let last = 0; LINKRE.lastIndex = 0; let m, any = false;
+      while ((m = LINKRE.exec(t))) { const l = linkFor(m); if (!l) continue; any = true; frag.appendChild(document.createTextNode(t.slice(last, m.index))); const a = document.createElement('a'); a.href = l.href; a.className = 'xref'; a.title = l.title; a.textContent = m[0]; frag.appendChild(a); last = m.index + m[0].length; }
+      if (any) { frag.appendChild(document.createTextNode(t.slice(last))); n.replaceWith(frag); } }); }
+  window.STKAutoLink = autoLink;
   /* ---------- Merking av oppgaver: lett / må se mer på / vanskelig / viktig ---------- */
   const TAGS = [['vansk', 'Vanskelig'], ['mer', 'Må se mer på'], ['viktig', 'Viktig'], ['lett', 'Lett']];
   const tagsOf = key => (st.tags || {})[key] || {};
@@ -553,7 +564,8 @@
   }
 
   /* ---------- 6. Eksamen ---------- */
-  function eksamen() {
+  function eksamen(arg) {
+    if (arg && window.__examFilter) window.__examFilter.topic = '';
     const f = window.__examFilter || { sort: 'year', topic: '' };
     let xs = S.exams.slice();
     if (f.topic) xs = xs.filter(x => x.topics.includes(f.topic));
@@ -582,7 +594,7 @@
       <span class="small faint">${xs.length} oppgaver</span>
     </div>
     <table><thead><tr><th>År</th><th>Oppg.</th><th>Innhold (sammendrag)</th><th>Moduler</th><th>Nivå</th><th>Lenker</th><th>Status</th></tr></thead><tbody>
-    ${xs.map(x => `<tr class="exst${st.exam[x.id] || 0}"><td>${star('exam:' + x.id, 'Eksamen ' + x.year + ' oppg. ' + x.problem + (x.parts ? ' ' + x.parts : '') + ': ' + x.title, '#/eksamen')} ${x.year}</td><td>${x.problem}</td><td class="small"><b>${esc(x.title)}</b><br>${x.desc}${x.note ? `<br><span class="faint">${x.note}</span>` : ''}<br>${x.skills.map(s => `<span class="tag">${esc(s)}</span>`).join('')}<div style="margin-top:4px"><button class="btn sm ask" data-askctx="exam:${esc(x.id)}">Spør Claude</button></div>${itemNote('exam:' + x.id)}</td>
+    ${xs.map(x => `<tr id="e-${x.id}" class="exst${st.exam[x.id] || 0}"><td>${star('exam:' + x.id, 'Eksamen ' + x.year + ' oppg. ' + x.problem + (x.parts ? ' ' + x.parts : '') + ': ' + x.title, '#/eksamen')} ${x.year}</td><td>${x.problem}</td><td class="small"><b>${esc(x.title)}</b><br>${x.desc}${x.note ? `<br><span class="faint">${x.note}</span>` : ''}<br>${x.skills.map(s => `<span class="tag">${esc(s)}</span>`).join('')}<div style="margin-top:4px"><button class="btn sm ask" data-askctx="exam:${esc(x.id)}">Spør Claude</button></div>${itemNote('exam:' + x.id)}</td>
       <td class="small">${x.topics.map(t => `<a class="tag" href="#/modul/${t}">${modById(t).num}. ${esc(modById(t).short)}</a>`).join(' ')}</td>
       <td>${'●'.repeat(x.diff)}<span class="faint">${'●'.repeat(3 - x.diff)}</span></td>
       <td class="small"><a href="${x.exam}" target="_blank" rel="noopener">Oppgave</a>${here(x.exam)}${x.sol ? `<br><a href="${x.sol}" target="_blank" rel="noopener">Løsning</a>${here(x.sol)}` : '<br><span class="faint">ingen løsning</span>'}<br><span class="faint">${esc(x.lang)}</span></td>
@@ -802,7 +814,8 @@ Windows:     powershell -ExecutionPolicy Bypass -File .\\last-ned-kilder.ps1</pr
   }
   function bind(root, name, arg, arg2, arg3) {
     if (name === 'matte' && arg === 'oppgaver' && arg2) { const el = document.getElementById('m-' + arg2); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 30); return; }
-    if (name === 'modul' && arg2 === 'oppgaver' && arg3) { const el = document.getElementById('x-' + arg3); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 30); return; }
+    if (name === 'modul' && arg2 === 'oppgaver' && arg3) { const el = document.getElementById('x-' + arg3) || document.getElementById(arg3); if (el) setTimeout(() => { el.scrollIntoView({ block: 'start' }); if (el.id.startsWith('ex-')) flashEl(el); }, 30); return; }
+    if (name === 'eksamen' && arg) { const el = document.getElementById('e-' + arg); if (el) setTimeout(() => { el.scrollIntoView({ block: 'center' }); flashEl(el); }, 30); return; }
     if (name === 'modul' && arg2 === 'grundig' && arg3 !== undefined) { const el = document.getElementById('d-' + arg3); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 30); return; }
     if (name === 'matte' && arg && arg !== 'oppgaver') { const el = document.getElementById('m-' + arg); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 30); }
     if (name === 'plan' && arg) { const el = document.getElementById('w-' + arg); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 30); }
