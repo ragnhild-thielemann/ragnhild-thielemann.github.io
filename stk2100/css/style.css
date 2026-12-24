@@ -378,3 +378,7 @@ ul.derv{list-style:none;padding:0;margin:8px 0}ul.derv li{display:flex;gap:10px;
 .ixnote{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:12px;font-size:.72rem;background:#efe8d6;color:#6b5a2e}
 .ov details.mynote,.pcard details.mynote,.quiz-q details.mynote{margin-top:8px}
 .extabs a{padding:6px 14px;border-radius:18px;border:1px solid #cfcac0;background:#fff;text-decoration:none;color:inherit}.extabs a.on{background:#1f5c6e;border-color:#1f5c6e;color:#fff}.extabs .cnt{font-size:.78rem;opacity:.8;margin-left:3px}
+a.xref{color:#1f5c6e;text-decoration:underline dotted;text-underline-offset:2px}a.xref:hover{text-decoration:underline}
+@keyframes flashbg{0%{box-shadow:0 0 0 4px #e3b768;background:#fff7e3}100%{box-shadow:0 0 0 0 transparent}}
+.flash{animation:flashbg 2.2s ease-out}
+.exercise,tr[id^='e-'],section[id^='d-']{scroll-margin-top:72px}
