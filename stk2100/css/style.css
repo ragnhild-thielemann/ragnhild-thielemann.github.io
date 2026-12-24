@@ -377,3 +377,4 @@ ul.derv{list-style:none;padding:0;margin:8px 0}ul.derv li{display:flex;gap:10px;
 .merkline a{text-decoration:none}
 .ixnote{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:12px;font-size:.72rem;background:#efe8d6;color:#6b5a2e}
 .ov details.mynote,.pcard details.mynote,.quiz-q details.mynote{margin-top:8px}
+.extabs a{padding:6px 14px;border-radius:18px;border:1px solid #cfcac0;background:#fff;text-decoration:none;color:inherit}.extabs a.on{background:#1f5c6e;border-color:#1f5c6e;color:#fff}.extabs .cnt{font-size:.78rem;opacity:.8;margin-left:3px}
