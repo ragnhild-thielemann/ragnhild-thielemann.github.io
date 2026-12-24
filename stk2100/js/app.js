@@ -111,7 +111,7 @@
   function currentWeek() { const t = today(); return S.plan.weeks.find(w => { const a = parseD(w.start); return t >= a && t < addDays(a, 7); }) || (t < parseD(S.plan.weeks[0].start) ? S.plan.weeks[0] : null); }
 
   /* ---------- ruting ---------- */
-  const routes = { notater, dashboard, plan, moduler, modul, matte, oppgaver, eksamen, repetisjon, progresjon, kilder, bibliotek, les, modeller: a => window.TRAIN ? window.TRAIN.modellerPage(a) : '', trening: () => window.TRAIN ? window.TRAIN.treningPage() : '' };
+  const routes = { notater, merket, dashboard, plan, moduler, modul, matte, oppgaver, eksamen, repetisjon, progresjon, kilder, bibliotek, les, modeller: a => window.TRAIN ? window.TRAIN.modellerPage(a) : '', trening: () => window.TRAIN ? window.TRAIN.treningPage() : '' };
   function route() {
     const h = location.hash.replace(/^#\/?/, '') || 'dashboard';
     const [name, arg, arg2, arg3] = h.split('/');
@@ -160,7 +160,7 @@
     return `<div class="exercise exst${sv}" id="ex-${e.id}">
       <div class="ex-head">${star('ex:' + e.id, (e.mod === 'matte' ? 'Matteoppgave: ' : 'Oppgave: ') + e.title, e.mod === 'matte' ? '#/matte/oppgaver' : '#/modul/' + e.mod + '/oppgaver')}<span class="lvl lvl${e.level}">Nivå ${e.level}</span><b>${e.title}</b>
         ${srcTag(e)}${showMod ? modTag : ''}
-        ${solvedBadge(sv)}<span class="spacer"></span><button class="btn sm ask" data-askctx="ex:${esc(e.id)}" title="Spør Claude om oppgaven">Spør Claude</button>${sv < 3 ? `<button class="btn sm markdone" data-act="markdone" data-id="${esc(e.id)}" title="Merk oppgaven som løst selvstendig">✓ Merk som løst</button>` : ''}${exStatusSelect('ex', e.id)}</div>
+        ${solvedBadge(sv)}<span class="spacer"></span>${tagBar('ex:' + e.id)}<button class="btn sm ask" data-askctx="ex:${esc(e.id)}" title="Spør Claude om oppgaven">Spør Claude</button>${sv < 3 ? `<button class="btn sm markdone" data-act="markdone" data-id="${esc(e.id)}" title="Merk oppgaven som løst selvstendig">✓ Merk som løst</button>` : ''}${exStatusSelect('ex', e.id)}</div>
       ${e.src ? `<div class="small faint">${e.kind === 'uke' ? `Gitt som ukeoppgave ${esc(e.week || '')} i STK2100 v26. ` : e.kind === 'ekstra' ? (e.week ? `UiOs ekstraoppgave (exer.pdf), gitt ${esc(e.week)} i v26. ` : 'UiOs ekstraoppgave (exer.pdf), ikke gitt som ukeoppgave i v26. ') : 'Lærebokoppgave som ikke var ukeoppgave i v26. '}Oppgaveteksten er omformulert på norsk; originalen står i ${/^ESL/.test(e.src) ? '<a href="https://hastie.su.domains/ElemStatLearn/" target="_blank" rel="noopener">ESL</a>' : /^ISLR/.test(e.src) ? '<a href="https://www.statlearning.com/" target="_blank" rel="noopener">ISLR</a>' : 'kilden'}. Løsningen er skrevet for plattformen${e.data ? '; tallene er regnet ut på de ekte datasettene' : ''}.${e.ext ? ` UiO-løsning: ${e.ext.map(x => `<a href="${x.url}" target="_blank" rel="noopener">${esc(x.t)}</a>`).join(', ')}.` : ''}</div>` : ''}
       <div class="prose">${e.q}</div>
       ${e.hint ? `<details><summary>Hint</summary><div class="inner prose">${e.hint}</div></details>` : ''}
@@ -171,6 +171,42 @@
   function examRef(id) { const x = S.exams.find(e => e.id === id); if (!x) return ''; return `<li><span class="tag uio">UiO ${x.year}</span> <b>Oppgave ${x.problem}${x.parts ? ' ' + x.parts : ''}</b> – ${x.title}. <a href="${x.exam}" target="_blank" rel="noopener">Oppgavetekst</a>${here(x.exam)}${x.sol ? ` · <a href="${x.sol}" target="_blank" rel="noopener">Løsningsforslag</a>${here(x.sol)}` : ' · <span class="faint">ingen løsning publisert</span>'} ${statusPill((st.exam[x.id] || 0))}</li>`; }
 
   /* ---------- 1. Dashboard ---------- */
+  /* ---------- Merking av oppgaver: lett / må se mer på / vanskelig / viktig ---------- */
+  const TAGS = [['vansk', 'Vanskelig'], ['mer', 'Må se mer på'], ['viktig', 'Viktig'], ['lett', 'Lett']];
+  const tagsOf = key => (st.tags || {})[key] || {};
+  function tagBar(key) { const t = tagsOf(key); return `<span class="tagbar" data-tk="${esc(key)}" title="Merk oppgaven">${TAGS.map(([k, l]) => `<button type="button" class="tg tg-${k}${t[k] ? ' on' : ''}" data-tg="${k}">${l}</button>`).join('')}</span>`; }
+  function tagMini(key) { const t = tagsOf(key); return TAGS.filter(([k]) => t[k]).map(([k, l]) => `<span class="tgmini tg-${k}">${l}</span>`).join(''); }
+  window.STKTags = { bar: tagBar, mini: tagMini };
+  document.addEventListener('click', e => { const b = e.target.closest('[data-tg]'); if (!b) return; e.preventDefault(); e.stopPropagation();
+    const key = b.closest('[data-tk]').dataset.tk, k = b.dataset.tg; st.tags = st.tags || {}; const t = st.tags[key] = st.tags[key] || {};
+    if (t[k]) delete t[k]; else { t[k] = new Date().toISOString(); if (k === 'lett') delete t.vansk; if (k === 'vansk') delete t.lett; }
+    if (!Object.keys(t).length) delete st.tags[key]; save();
+    document.querySelectorAll(`[data-tk="${CSS.escape(key)}"]`).forEach(bar => bar.querySelectorAll('[data-tg]').forEach(x => x.classList.toggle('on', !!tagsOf(key)[x.dataset.tg])));
+    document.querySelectorAll(`[data-tmini="${CSS.escape(key)}"]`).forEach(x => { x.innerHTML = tagMini(key); });
+    const tabs = document.querySelector('.tagtabs'); if (tabs) tabs.outerHTML = tagTabsHTML(tabs.dataset.cur); }, true);
+  function taggedItems(tag) { return Object.entries(st.tags || {}).filter(([k, v]) => v[tag]).sort((a, b) => (b[1][tag] > a[1][tag] ? 1 : -1)).map(([k]) => k); }
+  function tagTabsHTML(cur) { return `<div class="tagtabs hubtabs" data-cur="${cur}">${TAGS.map(([k, l]) => `<a href="#/merket/${k}" class="${k === cur ? 'on' : ''} tg-${k}">${l} <span class="cnt">${taggedItems(k).length}</span></a>`).join('')}</div>`; }
+  function merket(tag) {
+    tag = TAGS.find(t => t[0] === tag) ? tag : 'vansk'; const keys = taggedItems(tag); const T = window.TRAIN;
+    const items = keys.map(key => { const [type, ...rest] = key.split(':'); const id = rest.join(':');
+      if (type === 'ex') { const e = allExercises().find(x => x.id === id); return e ? { mod: e.mod, html: exerciseHTML(e) } : null; }
+      if (type === 'exam') { const x = S.exams.find(y => y.id === id); return x ? { mod: x.topics[0], html: `<div class="card"><div class="row"><b>Eksamen ${x.year}, oppgave ${x.problem}: ${esc(x.title)}</b><span class="spacer"></span>${tagBar(key)}</div><p class="small">${x.desc || ''}</p><p class="small">Temaer: ${x.topics.map(t => `<a href="#/modul/${t}">M${modById(t) ? modById(t).num : t}</a>`).join(', ')} · <a href="#/eksamen">Til eksamensoversikten</a></p>${solvedBadge(st.exam[x.id] || 0)}${exStatusSelect('exam', x.id)}</div>` } : null; }
+      if (type === 'inl') { const [mid, cid] = id.split(':'); const d = S.deep[mid]; let ch = null, sec = null; if (d) d.sections.forEach((x, i) => (x.checks || []).forEach(c => { if (c.id === cid) { ch = c; sec = [x, i]; } }));
+        return ch && T ? { mod: mid, html: `<div class="small faint">Fra grundig gjennomgang: <a href="#/modul/${mid}/grundig/${secKey(sec[0], sec[1])}">${sec[1] + 1}. ${esc(sec[0].title)}</a></div>${T.inlineHTML(mid, ch)}` } : null; }
+      if (type === 'prob') { const p = (window.PROBLEMS || []).find(x => x.id === id); return p && T ? { mod: p.mod, html: T.cardHTML(p, 'free') } : null; }
+      if (type === 'quiz') { const [mid, i] = id.split('#'); const m = modById(mid), x = m && m.quiz[+i]; return x ? { mod: mid, html: `<div class="quiz-q tq" data-mid="${mid}" data-i="${i}"><div class="row"><span class="tag">Kunnskapstest</span><span class="spacer"></span>${tagBar(key)}</div><div>${x.q}</div>${x.opts.map((o, l) => `<button class="opt" data-tq="${l}">${o}</button>`).join('')}<div class="expl" hidden></div></div>` } : null; }
+      return null; }).filter(Boolean);
+    const by = {}; items.forEach(x => { (by[x.mod] = by[x.mod] || []).push(x); });
+    const lbl = TAGS.find(t => t[0] === tag)[1];
+    return `<h1>Merkede oppgaver</h1><p class="lead">Alle oppgaver kan merkes som <b>Vanskelig</b>, <b>Må se mer på</b>, <b>Viktig</b> eller <b>Lett</b> med knappene på oppgaven – i oppgavelistene, grundig gjennomgang, regneoppgavene, kunnskapstestene og eksamensoversikten. Her kan du løse dem på nytt.</p>
+      ${tagTabsHTML(tag)}
+      ${items.length ? Object.keys(by).sort().map(mid => { const m = modById(mid); return `<h2>${m ? `Modul ${m.num}: ${esc(m.title)}` : 'Matematisk fundament'} <span class="small faint">· ${by[mid].length}</span></h2>${by[mid].map(x => `<div class="tagitem">${x.html}</div>`).join('')}`; }).join('')
+        : `<p class="empty">Ingen oppgaver er merket «${lbl}» ennå. Trykk «${lbl}» på en oppgave for å samle den her.</p>`}`;
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-tq]'); if (!b) return; const q = b.closest('.tq'), mid = q.dataset.mid, i = q.dataset.i, x = modById(mid).quiz[+i], j = +b.dataset.tq;
+    q.querySelectorAll('[data-tq]').forEach((o, l) => { o.classList.toggle('right', l === x.a); o.classList.toggle('wrong', l === j && j !== x.a); });
+    const ex = q.querySelector('.expl'); ex.hidden = false; ex.innerHTML = `<b>${j === x.a ? 'Riktig.' : 'Ikke riktig.'}</b> ${x.expl}`; renderMath(ex);
+    st.quizStat = st.quizStat || {}; const qs = st.quizStat[mid] = st.quizStat[mid] || {}; const r = qs[i] = qs[i] || { n: 0, ok: 0, last: 0 }; r.n++; if (j === x.a) r.ok++; r.last = j === x.a ? 1 : 0; save(); });
   /* ---------- Forside: studielogg som i ECON2220/MAT1125 ---------- */
   const PK = ['Ikke startet', 'Lest', 'Øvd på oppgaver', 'Sitter (kan forklare og bruke)'];
   function pkCells(m) { const d = S.deep[m.id]; return d ? d.sections.map((x, i) => ({ key: m.id + ':' + secKey(x, i), title: x.title.replace(/\$[^$]*\$/g, '…'), lbl: `${m.num}.${i + 1}` })) : []; }
@@ -218,6 +254,7 @@
       <div class="legend small"><span><i class="sw ok"></i>Riktig / løst selvstendig</span><span><i class="sw tr"></i>Forsøkt / løst med hjelp</span><span><i class="sw"></i>Ikke gjort</span></div>
       <details class="small"><summary>Slik regnes mestring per modul</summary><p>40 % pensumkartet (gjennomsnittlig nivå på avsnittene, der «sitter» teller fullt), og 15 % hver for andelen riktige i kunnskapstesten (siste svar), regneoppgaver løst, øvingsoppgaver i gjennomgangen løst, og oppgaver satt til «Løst» eller «Behersket». Eksamensoppgavene vises, men teller ikke i mestringen siden de dekker flere moduler.</p></details></div>
     <div class="card hub"><h2 style="margin-top:0">Øv nå</h2><div class="hubtabs">${HUB.map(([k, l]) => `<button type="button" data-hub="${k}" class="${k === hub ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <p class="small merkline">⚑ Merkede oppgaver: ${TAGS.map(([k, l]) => `<a href="#/merket/${k}" class="tgmini tg-${k}">${l} · ${taggedItems(k).length}</a>`).join(' ')}</p>
       <div data-hubp="quiz" ${hub === 'quiz' ? '' : 'hidden'}><div class="pset" data-smod="ALL" data-sid="home-mc" data-stype="mc" data-sn="10"></div></div>
       <div data-hubp="reg" ${hub === 'reg' ? '' : 'hidden'}><div class="pset" data-smod="ALL" data-sid="home-reg" data-stype="reg" data-sn="5"></div></div>
       <div data-hubp="inl" ${hub === 'inl' ? '' : 'hidden'}><div class="pset" data-smod="ALL" data-sid="home-inl" data-stype="inl" data-sn="8"></div></div>
@@ -387,7 +424,7 @@
   function ixWrap(key, kind, ref, label, inner) {
     const gone = (st.ixGone || {})[key], fold = true, sv = ixSolved(key, kind, ref);
     return `<div class="ix${sv ? ' ixsolved' : ''}${ixFailed(key, kind, ref) ? ' ixfailed' : ''}${gone ? ' ixgone' : ''}" data-ix="${esc(key)}" data-ixk="${kind}" data-ixr="${esc(ref)}">
-      <details class="ixd" ${fold ? '' : 'open'}><summary><span class="ixlab">${label}</span><span class="ixstat">${ixStatHTML(key, kind, ref)}</span></summary><div class="ixbody">${inner}</div></details>
+      <details class="ixd" ${fold ? '' : 'open'}><summary><span class="ixlab">${label}</span><span class="ixstat">${ixStatHTML(key, kind, ref)}</span>${kind === 'c' ? `<span class="ixtags" data-tmini="inl:${esc(ref)}">${tagMini('inl:' + ref)}</span>` : kind === 'p' ? `<span class="ixtags" data-tmini="prob:${esc(ref)}">${tagMini('prob:' + ref)}</span>` : ''}</summary><div class="ixbody">${inner}</div></details>
       <select class="ixmenu" data-ixmenu title="Valg for denne øvingen"><option value="">Valg ▾</option><option value="fold">Vis øvingen</option><option value="done">${(st.ixDone || {})[key] ? 'Fjern markering som løst' : (kind === 'l' ? 'Merk som gjennomgått' : 'Merk som løst')}</option><option value="gone">Fjern fra siden</option></select></div>`;
   }
   function deepBody(m, x, si) {
@@ -461,7 +498,7 @@
     const status = cur.saved ? `<b>Lagret:</b> ${ok}/${n}. Svarene ligger her til du starter en ny test.` : done ? `${ok} riktige av ${done} besvarte (${n} totalt). Svarene lagres underveis.` : '';
     return `${stat}
       <div id="quiz" data-mod="${m.id}">${sel.map((i, k) => { const x = m.quiz[i]; const j = cur.ans[i]; const has = j !== undefined;
-        return `<div class="quiz-q" data-i="${i}"${has ? ` data-done="1" data-ok="${j === x.a ? 1 : 0}"` : ''}><div><b>${k + 1}.</b> ${x.q}</div>${x.opts.map((o, l) => `<button class="opt${has && l === x.a ? ' right' : ''}${has && l === j && j !== x.a ? ' wrong' : ''}" data-act="quizopt" data-i="${i}" data-j="${l}">${o}</button>`).join('')}<div class="expl"${has ? '' : ' hidden'}>${has ? `<b>${j === x.a ? 'Riktig.' : 'Ikke riktig.'}</b> ${x.expl}` : ''}</div></div>`; }).join('')}</div>
+        return `<div class="quiz-q" data-i="${i}"${has ? ` data-done="1" data-ok="${j === x.a ? 1 : 0}"` : ''}><div><b>${k + 1}.</b> ${x.q}</div>${x.opts.map((o, l) => `<button class="opt${has && l === x.a ? ' right' : ''}${has && l === j && j !== x.a ? ' wrong' : ''}" data-act="quizopt" data-i="${i}" data-j="${l}">${o}</button>`).join('')}<div class="expl"${has ? '' : ' hidden'}>${has ? `<b>${j === x.a ? 'Riktig.' : 'Ikke riktig.'}</b> ${x.expl}` : ''}</div><div class="qtags">${tagBar('quiz:' + m.id + '#' + i)}</div></div>`; }).join('')}</div>
       <div class="row"><button class="btn primary" data-act="quizretry" data-id="${m.id}">${cur.saved ? 'Ny test' : 'Avslutt og start ny test'}</button><span id="quizscore" class="small">${status}</span></div>
       <p class="small faint">Et uferdig forsøk lagres som «delvis» før du starter en ny test.</p>${histHTML}`;
   }
@@ -536,7 +573,7 @@
       <td class="small">${x.topics.map(t => `<a class="tag" href="#/modul/${t}">${modById(t).num}. ${esc(modById(t).short)}</a>`).join(' ')}</td>
       <td>${'●'.repeat(x.diff)}<span class="faint">${'●'.repeat(3 - x.diff)}</span></td>
       <td class="small"><a href="${x.exam}" target="_blank" rel="noopener">Oppgave</a>${here(x.exam)}${x.sol ? `<br><a href="${x.sol}" target="_blank" rel="noopener">Løsning</a>${here(x.sol)}` : '<br><span class="faint">ingen løsning</span>'}<br><span class="faint">${esc(x.lang)}</span></td>
-      <td>${solvedBadge(st.exam[x.id] || 0)}${exStatusSelect('exam', x.id)}</td></tr>`).join('')}
+      <td>${solvedBadge(st.exam[x.id] || 0)}${exStatusSelect('exam', x.id)}<div>${tagBar('exam:' + x.id)}</div></td></tr>`).join('')}
     </tbody></table>`;
   }
 
