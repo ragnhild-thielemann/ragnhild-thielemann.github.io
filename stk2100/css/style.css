@@ -358,3 +358,20 @@ i.pk{display:inline-block;min-width:14px;width:14px;height:14px;vertical-align:-
 ul.derv{list-style:none;padding:0;margin:8px 0}ul.derv li{display:flex;gap:10px;align-items:flex-start;padding:5px 0;border-bottom:1px solid #f0ebe2}
 .dbox{flex:none;width:26px;height:26px;border-radius:6px;border:1px solid #cfcac0;background:#fff;cursor:pointer;color:#fff;font-weight:700}.dbox.on{background:#2f7a52;border-color:#2f7a52}
 @media (max-width:900px){.pkrow{grid-template-columns:1fr}.pkpct{text-align:left}.ppm{grid-template-columns:1fr}}
+/* merking av oppgaver */
+.tagbar{display:inline-flex;gap:4px;flex-wrap:wrap;vertical-align:middle}
+.tg{font:inherit;font-size:.72rem;padding:2px 8px;border-radius:12px;border:1px solid #d6d0c4;background:#fff;color:#6b6458;cursor:pointer;white-space:nowrap}
+.tg:hover{border-color:#999}
+.tg.on.tg-vansk,.tgmini.tg-vansk{background:#b4472f;border-color:#b4472f;color:#fff}
+.tg.on.tg-mer,.tgmini.tg-mer{background:#c98a1b;border-color:#c98a1b;color:#fff}
+.tg.on.tg-viktig,.tgmini.tg-viktig{background:#5b3f86;border-color:#5b3f86;color:#fff}
+.tg.on.tg-lett,.tgmini.tg-lett{background:#2f7a52;border-color:#2f7a52;color:#fff}
+.tgmini{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:12px;font-size:.72rem;font-weight:600}
+.ixtags{display:inline}
+.qtags{margin-top:6px}
+.tagtabs a{padding:6px 14px;border-radius:18px;border:1px solid #cfcac0;background:#fff;text-decoration:none;color:inherit}
+.tagtabs a.on{color:#fff}.tagtabs a.on.tg-vansk{background:#b4472f;border-color:#b4472f}.tagtabs a.on.tg-mer{background:#c98a1b;border-color:#c98a1b}.tagtabs a.on.tg-viktig{background:#5b3f86;border-color:#5b3f86}.tagtabs a.on.tg-lett{background:#2f7a52;border-color:#2f7a52}
+.tagtabs .cnt{font-size:.78rem;opacity:.8;margin-left:3px}
+.tagitem{margin:10px 0}
+.pmeta .tagbar{margin-left:8px}
+.merkline a{text-decoration:none}
