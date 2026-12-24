@@ -60,7 +60,8 @@
       <div class="pmsg small"></div><div class="psteps prose"></div>`;
   }
   function statLine(pid) { const r = (st().prob || {})[pid]; return r ? `Løst ${r.ok} av ${r.n} forsøk${r.last ? ' · sist riktig' : ' · sist feil'}` : 'Ikke prøvd ennå'; }
-  function cardHTML(p, mode) { const id = newCard(p, mode); const sv = mode !== 'exam' && mode !== 'set' && ((st().prob || {})[p.id] || {}).ok; return `<div class="pcard${sv ? ' solved' : ''}" data-card="${id}">${cardInner(id)}</div>`; }
+  function cardHTML(p, mode) { const id = newCard(p, mode); const sv = mode !== 'exam' && mode !== 'set' && ((st().prob || {})[p.id] || {}).ok; return `<div class="pcard${sv ? ' solved' : ''}" data-card="${id}">${cardInner(id)}${cardNote(p, mode)}</div>`; }
+  const cardNote = (p, mode) => mode === 'free' && window.STKTags ? window.STKTags.note('prob:' + p.id, 'Notat til oppgaven') : '';
   function grade(el, c) { const ans = c.p.ans(c.P); let all = true;
     ans.forEach((a, k) => { const inp = el.querySelector(`[data-pf="${k}"]`), x = parseVal(inp.value), ok = close(x, a.v, a.tol); all = all && ok; const m = el.querySelector(`[data-pm="${k}"]`); m.textContent = inp.value.trim() ? (ok ? '✓' : '✗') : ''; m.className = 'pmark ' + (ok ? 'ok' : 'bad'); inp.classList.toggle('okf', ok); inp.classList.toggle('badf', !ok && !!inp.value.trim()); });
     return all; }
@@ -73,7 +74,7 @@
     else if (a === 'hint') { msg.innerHTML = '<b>Hint:</b> ' + c.p.hint(c.P); math(msg); }
     else if (a === 'step') { const S2 = c.p.steps(c.P); if (c.step < S2.length) c.step++; if (c.step >= S2.length) c.shown = true; stp.innerHTML = `<ol>${S2.slice(0, c.step).map(s => `<li>${s}</li>`).join('')}</ol>`; math(stp); }
     else if (a === 'sol') { c.shown = true; if (!c.done) { c.done = true; record('g', c.p.id, false); el.dispatchEvent(new CustomEvent('stk:answered', { bubbles: true })); } stp.innerHTML = solutionHTML(c); math(stp); }
-    else if (a === 'new') { CARDS[id] = { p: c.p, P: c.p.gen(), step: 0, done: false, mode: c.mode, shown: false }; el.innerHTML = cardInner(id); math(el); }
+    else if (a === 'new') { CARDS[id] = { p: c.p, P: c.p.gen(), step: 0, done: false, mode: c.mode, shown: false }; el.innerHTML = cardInner(id) + cardNote(c.p, c.mode); math(el); }
     else if (a === 'ask') { const txt = el.querySelector('.pq').innerText; window.STKChat && window.STKChat.open({ key: 'prob:' + c.p.id + ':' + JSON.stringify(c.P).length, title: 'Regneoppgave: ' + c.p.title, text: 'OPPGAVE (med tallene studenten har fått):\n' + txt + '\n\nFASIT (ikke avslør før studenten ber om det): ' + c.p.ans(c.P).map(x => x.l.replace(/\$/g, '') + ' = ' + (+x.v.toFixed(4))).join('; ') }, null); }
   }
 
@@ -81,7 +82,7 @@
   function inlineHTML(mid, ch) { const key = mid + ':' + ch.id; const r = ch.isVar ? null : (st().inl || {})[key];
     const mc = ch.opts; const body = mc ? `<div class="ovopts">${ch.opts.map((o, k) => `<button class="opt" data-ovo="${k}">${o}</button>`).join('')}</div><div class="row">${window.STKTags ? window.STKTags.bar('inl:' + key) : ''}</div>`
       : `<div class="pfields">${ch.ans.map((a, k) => `<label class="pfield"><span>${a.l}</span><input type="text" inputmode="decimal" autocomplete="off" data-pf="${k}" placeholder="svar"><i class="pmark" data-pm="${k}"></i></label>`).join('')}</div><div class="row pbtns"><button class="btn primary sm" data-ov="check">Sjekk</button>${ch.hint ? '<button class="btn sm" data-ov="hint">Hint</button>' : ''}${ch.steps ? '<button class="btn sm" data-ov="step">Neste steg</button>' : ''}<button class="btn sm" data-ov="sol">${ch.steps ? 'Vis full løsning' : 'Vis løsning'}</button>${hasGen(mid + ':' + ch.id) ? '<button class="btn sm newnum" data-ov="new" title="Samme oppgave med nye tall">🎲 Nye tall</button>' : ''}<span class="spacer"></span>${window.STKTags ? window.STKTags.bar('inl:' + mid + ':' + ch.id) : ''}</div>`;
-    return `<div class="ov${r && r.ok ? ' solved' : ''}" data-ovk="${esc(key)}"><div class="ovh">✎ Øv underveis${ch.isVar ? '<span class="tag gen">Nye tall</span>' : ''}${r && r.ok ? `<span class="solved-badge">✓ Løst</span>` : ''}${r ? `<span class="small faint"> · ${r.last ? 'sist riktig' : 'sist feil'}${r.n > 1 ? ` · ${r.ok} av ${r.n} forsøk riktig` : ''}</span>` : ''}</div><div class="prose">${ch.q}</div>${body}<div class="pmsg small"></div>${ch.steps ? '<ol class="steps ovsteps"></ol>' : ''}<div class="ovsol prose" hidden>${ch.steps ? '<b>Full løsning</b>' : ''}${ch.sol}</div></div>`; }
+    return `<div class="ov${r && r.ok ? ' solved' : ''}" data-ovk="${esc(key)}"><div class="ovh">✎ Øv underveis${ch.isVar ? '<span class="tag gen">Nye tall</span>' : ''}${r && r.ok ? `<span class="solved-badge">✓ Løst</span>` : ''}${r ? `<span class="small faint"> · ${r.last ? 'sist riktig' : 'sist feil'}${r.n > 1 ? ` · ${r.ok} av ${r.n} forsøk riktig` : ''}</span>` : ''}</div><div class="prose">${ch.q}</div>${body}<div class="pmsg small"></div>${ch.steps ? '<ol class="steps ovsteps"></ol>' : ''}<div class="ovsol prose" hidden>${ch.steps ? '<b>Full løsning</b>' : ''}${ch.sol}</div>${window.STKTags ? window.STKTags.note('inl:' + key, 'Notat til oppgaven') : ''}</div>`; }
   /* Nye tall: STK.gen[mid][id] = { gen(r) → P, q(P), ans(P), hint?(P), sol(P), errs?(P) } */
   const VAR = new WeakMap();
   const hasGen = key => { const [mid, id] = key.split(':'); return !!(S.gen && S.gen[mid] && S.gen[mid][id]); };

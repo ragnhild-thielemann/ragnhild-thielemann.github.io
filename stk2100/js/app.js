@@ -176,7 +176,7 @@
   const tagsOf = key => (st.tags || {})[key] || {};
   function tagBar(key) { const t = tagsOf(key); return `<span class="tagbar" data-tk="${esc(key)}" title="Merk oppgaven">${TAGS.map(([k, l]) => `<button type="button" class="tg tg-${k}${t[k] ? ' on' : ''}" data-tg="${k}">${l}</button>`).join('')}</span>`; }
   function tagMini(key) { const t = tagsOf(key); return TAGS.filter(([k]) => t[k]).map(([k, l]) => `<span class="tgmini tg-${k}">${l}</span>`).join(''); }
-  window.STKTags = { bar: tagBar, mini: tagMini };
+  window.STKTags = { bar: tagBar, mini: tagMini, note: (key, label) => itemNote(key, label) };
   document.addEventListener('click', e => { const b = e.target.closest('[data-tg]'); if (!b) return; e.preventDefault(); e.stopPropagation();
     const key = b.closest('[data-tk]').dataset.tk, k = b.dataset.tg; st.tags = st.tags || {}; const t = st.tags[key] = st.tags[key] || {};
     if (t[k]) delete t[k]; else { t[k] = new Date().toISOString(); if (k === 'lett') delete t.vansk; if (k === 'vansk') delete t.lett; }
@@ -190,11 +190,11 @@
     tag = TAGS.find(t => t[0] === tag) ? tag : 'vansk'; const keys = taggedItems(tag); const T = window.TRAIN;
     const items = keys.map(key => { const [type, ...rest] = key.split(':'); const id = rest.join(':');
       if (type === 'ex') { const e = allExercises().find(x => x.id === id); return e ? { mod: e.mod, html: exerciseHTML(e) } : null; }
-      if (type === 'exam') { const x = S.exams.find(y => y.id === id); return x ? { mod: x.topics[0], html: `<div class="card"><div class="row"><b>Eksamen ${x.year}, oppgave ${x.problem}: ${esc(x.title)}</b><span class="spacer"></span>${tagBar(key)}</div><p class="small">${x.desc || ''}</p><p class="small">Temaer: ${x.topics.map(t => `<a href="#/modul/${t}">M${modById(t) ? modById(t).num : t}</a>`).join(', ')} · <a href="#/eksamen">Til eksamensoversikten</a></p>${solvedBadge(st.exam[x.id] || 0)}${exStatusSelect('exam', x.id)}</div>` } : null; }
+      if (type === 'exam') { const x = S.exams.find(y => y.id === id); return x ? { mod: x.topics[0], html: `<div class="card"><div class="row"><b>Eksamen ${x.year}, oppgave ${x.problem}: ${esc(x.title)}</b><span class="spacer"></span>${tagBar(key)}</div><p class="small">${x.desc || ''}</p><p class="small">Temaer: ${x.topics.map(t => `<a href="#/modul/${t}">M${modById(t) ? modById(t).num : t}</a>`).join(', ')} · <a href="#/eksamen">Til eksamensoversikten</a></p>${solvedBadge(st.exam[x.id] || 0)}${exStatusSelect('exam', x.id)}${itemNote(key, 'Notat til oppgaven')}</div>` } : null; }
       if (type === 'inl') { const [mid, cid] = id.split(':'); const d = S.deep[mid]; let ch = null, sec = null; if (d) d.sections.forEach((x, i) => (x.checks || []).forEach(c => { if (c.id === cid) { ch = c; sec = [x, i]; } }));
         return ch && T ? { mod: mid, html: `<div class="small faint">Fra grundig gjennomgang: <a href="#/modul/${mid}/grundig/${secKey(sec[0], sec[1])}">${sec[1] + 1}. ${esc(sec[0].title)}</a></div>${T.inlineHTML(mid, ch)}` } : null; }
       if (type === 'prob') { const p = (window.PROBLEMS || []).find(x => x.id === id); return p && T ? { mod: p.mod, html: T.cardHTML(p, 'free') } : null; }
-      if (type === 'quiz') { const [mid, i] = id.split('#'); const m = modById(mid), x = m && m.quiz[+i]; return x ? { mod: mid, html: `<div class="quiz-q tq" data-mid="${mid}" data-i="${i}"><div class="row"><span class="tag">Kunnskapstest</span><span class="spacer"></span>${tagBar(key)}</div><div>${x.q}</div>${x.opts.map((o, l) => `<button class="opt" data-tq="${l}">${o}</button>`).join('')}<div class="expl" hidden></div></div>` } : null; }
+      if (type === 'quiz') { const [mid, i] = id.split('#'); const m = modById(mid), x = m && m.quiz[+i]; return x ? { mod: mid, html: `<div class="quiz-q tq" data-mid="${mid}" data-i="${i}"><div class="row"><span class="tag">Kunnskapstest</span><span class="spacer"></span>${tagBar(key)}</div><div>${x.q}</div>${x.opts.map((o, l) => `<button class="opt" data-tq="${l}">${o}</button>`).join('')}<div class="expl" hidden></div>${itemNote(key, 'Notat til spørsmålet')}</div>` } : null; }
       return null; }).filter(Boolean);
     const by = {}; items.forEach(x => { (by[x.mod] = by[x.mod] || []).push(x); });
     const lbl = TAGS.find(t => t[0] === tag)[1];
@@ -424,7 +424,7 @@
   function ixWrap(key, kind, ref, label, inner) {
     const gone = (st.ixGone || {})[key], fold = true, sv = ixSolved(key, kind, ref);
     return `<div class="ix${sv ? ' ixsolved' : ''}${ixFailed(key, kind, ref) ? ' ixfailed' : ''}${gone ? ' ixgone' : ''}" data-ix="${esc(key)}" data-ixk="${kind}" data-ixr="${esc(ref)}">
-      <details class="ixd" ${fold ? '' : 'open'}><summary><span class="ixlab">${label}</span><span class="ixstat">${ixStatHTML(key, kind, ref)}</span>${kind === 'c' ? `<span class="ixtags" data-tmini="inl:${esc(ref)}">${tagMini('inl:' + ref)}</span>` : kind === 'p' ? `<span class="ixtags" data-tmini="prob:${esc(ref)}">${tagMini('prob:' + ref)}</span>` : ''}</summary><div class="ixbody">${inner}</div></details>
+      <details class="ixd" ${fold ? '' : 'open'}><summary><span class="ixlab">${label}</span><span class="ixstat">${ixStatHTML(key, kind, ref)}</span>${kind === 'c' ? `<span class="ixtags" data-tmini="inl:${esc(ref)}">${tagMini('inl:' + ref)}</span>${(st.itemNotes['inl:' + ref] || {}).text ? '<span class="ixnote" title="Har notat">✎ notat</span>' : ''}` : kind === 'p' ? `<span class="ixtags" data-tmini="prob:${esc(ref)}">${tagMini('prob:' + ref)}</span>${(st.itemNotes['prob:' + ref] || {}).text ? '<span class="ixnote" title="Har notat">✎ notat</span>' : ''}` : ''}</summary><div class="ixbody">${inner}</div></details>
       <select class="ixmenu" data-ixmenu title="Valg for denne øvingen"><option value="">Valg ▾</option><option value="fold">Vis øvingen</option><option value="done">${(st.ixDone || {})[key] ? 'Fjern markering som løst' : (kind === 'l' ? 'Merk som gjennomgått' : 'Merk som løst')}</option><option value="gone">Fjern fra siden</option></select></div>`;
   }
   function deepBody(m, x, si) {
@@ -498,7 +498,7 @@
     const status = cur.saved ? `<b>Lagret:</b> ${ok}/${n}. Svarene ligger her til du starter en ny test.` : done ? `${ok} riktige av ${done} besvarte (${n} totalt). Svarene lagres underveis.` : '';
     return `${stat}
       <div id="quiz" data-mod="${m.id}">${sel.map((i, k) => { const x = m.quiz[i]; const j = cur.ans[i]; const has = j !== undefined;
-        return `<div class="quiz-q" data-i="${i}"${has ? ` data-done="1" data-ok="${j === x.a ? 1 : 0}"` : ''}><div><b>${k + 1}.</b> ${x.q}</div>${x.opts.map((o, l) => `<button class="opt${has && l === x.a ? ' right' : ''}${has && l === j && j !== x.a ? ' wrong' : ''}" data-act="quizopt" data-i="${i}" data-j="${l}">${o}</button>`).join('')}<div class="expl"${has ? '' : ' hidden'}>${has ? `<b>${j === x.a ? 'Riktig.' : 'Ikke riktig.'}</b> ${x.expl}` : ''}</div><div class="qtags">${tagBar('quiz:' + m.id + '#' + i)}</div></div>`; }).join('')}</div>
+        return `<div class="quiz-q" data-i="${i}"${has ? ` data-done="1" data-ok="${j === x.a ? 1 : 0}"` : ''}><div><b>${k + 1}.</b> ${x.q}</div>${x.opts.map((o, l) => `<button class="opt${has && l === x.a ? ' right' : ''}${has && l === j && j !== x.a ? ' wrong' : ''}" data-act="quizopt" data-i="${i}" data-j="${l}">${o}</button>`).join('')}<div class="expl"${has ? '' : ' hidden'}>${has ? `<b>${j === x.a ? 'Riktig.' : 'Ikke riktig.'}</b> ${x.expl}` : ''}</div><div class="qtags">${tagBar('quiz:' + m.id + '#' + i)}</div>${itemNote('quiz:' + m.id + '#' + i, 'Notat til spørsmålet')}</div>`; }).join('')}</div>
       <div class="row"><button class="btn primary" data-act="quizretry" data-id="${m.id}">${cur.saved ? 'Ny test' : 'Avslutt og start ny test'}</button><span id="quizscore" class="small">${status}</span></div>
       <p class="small faint">Et uferdig forsøk lagres som «delvis» før du starter en ny test.</p>${histHTML}`;
   }
@@ -687,7 +687,11 @@ Windows:     powershell -ExecutionPolicy Bypass -File .\\last-ned-kilder.ps1</pr
     Object.entries(st.pageNotes).forEach(([k, n]) => { if (n.text && n.text.trim()) out.push({ kind: 'Side', title: n.title || k, href: '#/' + k, text: n.text, t: n.t }); });
     Object.entries(st.itemNotes).forEach(([k, n]) => { if (!n.text || !n.text.trim()) return; const [kind, id] = k.split(/:(.+)/);
       if (kind === 'ex') { const e = allExercises().find(x => x.id === id); out.push({ kind: 'Oppgave', title: e ? e.title + ' (' + id + ')' : id, href: e ? (e.mod === 'matte' ? '#/matte/oppgaver' : '#/modul/' + e.mod + '/oppgaver') : '#/oppgaver', text: n.text, t: n.t }); }
-      else if (kind === 'exam') { const x = S.exams.find(e => e.id === id); out.push({ kind: 'Eksamen', title: x ? `${x.year} oppg. ${x.problem}${x.parts ? ' ' + x.parts : ''}: ${x.title}` : id, href: '#/eksamen', text: n.text, t: n.t }); } });
+      else if (kind === 'exam') { const x = S.exams.find(e => e.id === id); out.push({ kind: 'Eksamen', title: x ? `${x.year} oppg. ${x.problem}${x.parts ? ' ' + x.parts : ''}: ${x.title}` : id, href: '#/eksamen', text: n.text, t: n.t }); }
+      else if (kind === 'inl') { const [mid, cid] = id.split(':'); const d = S.deep[mid]; let sec = null; if (d) d.sections.forEach((x, i) => (x.checks || []).forEach(c => { if (c.id === cid) sec = [x, i]; })); const m = modById(mid);
+        out.push({ kind: 'Øvingsoppgave', title: sec ? `Modul ${m.num}, ${sec[1] + 1}. ${sec[0].title.replace(/\$[^$]*\$/g, '…')}` : id, href: sec ? `#/modul/${mid}/grundig/${secKey(sec[0], sec[1])}` : '#/modul/' + mid + '/grundig', text: n.text, t: n.t }); }
+      else if (kind === 'prob') { const p = (window.PROBLEMS || []).find(x => x.id === id); out.push({ kind: 'Regneoppgave', title: p ? p.title : id, href: p ? `#/modul/${p.mod}/oppgaver/reg` : '#/trening', text: n.text, t: n.t }); }
+      else if (kind === 'quiz') { const [mid, i] = id.split('#'); const m = modById(mid), x = m && m.quiz[+i]; out.push({ kind: 'Quizspørsmål', title: x ? `Modul ${m.num}: ${x.q.replace(/<[^>]+>/g, '').replace(/\$[^$]*\$/g, '…').slice(0, 90)}` : id, href: '#/modul/' + mid + '/quiz', text: n.text, t: n.t }); } });
     Object.entries(st.notes).forEach(([k, text]) => { if (text && text.trim()) { const w = S.plan.weeks.find(w => w.id === k); out.push({ kind: 'Ukeplan', title: w ? w.label + ': ' + w.title : k, href: '#/plan/' + k, text, t: null }); } });
     return out.sort((a, b) => (b.t || '').localeCompare(a.t || ''));
   }

@@ -375,3 +375,5 @@ ul.derv{list-style:none;padding:0;margin:8px 0}ul.derv li{display:flex;gap:10px;
 .tagitem{margin:10px 0}
 .pmeta .tagbar{margin-left:8px}
 .merkline a{text-decoration:none}
+.ixnote{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:12px;font-size:.72rem;background:#efe8d6;color:#6b5a2e}
+.ov details.mynote,.pcard details.mynote,.quiz-q details.mynote{margin-top:8px}
