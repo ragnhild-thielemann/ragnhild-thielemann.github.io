@@ -44,16 +44,24 @@
     st.__m34 = 1; save();
   }
   let dbDoc = null, saveT = null, storeMode = 'lokalt i denne nettleseren';
+  const bootTs = st.ts || 0; let pending = false;
+  function saveStatus(t) { const f = document.querySelector('.nav-foot'); if (f) f.innerHTML = t; }
+  const fmtT = () => new Date().toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' });
+  function pushCloud() { if (!dbDoc) return; pending = false; const ts = st.ts; dbDoc.set({ json: JSON.stringify(st), ts }).then(() => saveStatus(`Fremdrift lagret på Claude-kontoen din ✓ <span class="faint">kl. ${fmtT()}</span>`)).catch(() => saveStatus('<b>Kunne ikke lagre på kontoen akkurat nå</b> – lagret lokalt. Prøver igjen ved neste endring.')); }
   function save() { st.ts = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { console.warn('Kunne ikke lagre', e); }
-    clearTimeout(saveT); if (dbDoc) saveT = setTimeout(() => { dbDoc.set({ json: JSON.stringify(st), ts: st.ts }).catch(() => {}); }, 1500); }
+    clearTimeout(saveT); if (dbDoc) { pending = true; saveT = setTimeout(pushCloud, 1200); } }
+  const flush = () => { if (pending) { clearTimeout(saveT); pushCloud(); } };
+  window.addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
   // Lagring på Claude-kontoen (når siden kjører som artefakt på claude.ai): én privat rad per bruker, nyeste vinner.
   (async () => { try {
     const db = await window.claude?.use?.('db'), user = await window.claude?.use?.('user'); if (!db || !user) return;
-    const id = await user.id(); if (!id) return; dbDoc = db.doc('data/users/' + id + '/state');
-    const snap = await dbDoc.get();
-    if (snap.exists) { const d = snap.data(); if (d && d.json && (d.ts || 0) > (st.ts || 0)) { const r = JSON.parse(d.json); if (r && r.modules) { st = Object.assign(blank(), r); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } rerender(); } } else if ((st.ts || 0) > ((d && d.ts) || 0)) dbDoc.set({ json: JSON.stringify(st), ts: st.ts }).catch(() => {}); }
-    else if (!snap.metadata?.fromCache && st.ts) dbDoc.set({ json: JSON.stringify(st), ts: st.ts }).catch(() => {});
-    storeMode = 'på Claude-kontoen din (og lokalt)'; const f = document.querySelector('.nav-foot'); if (f) f.textContent = 'Fremdrift lagres ' + storeMode + '.';
+    const id = await user.id(); if (!id) return; const doc = db.doc('data/users/' + id + '/state');
+    const snap = await doc.get();
+    /* Skyen vinner hvis den er endret etter det denne enheten sist hadde (bootTs) – da kan ikke en tom eller gammel lokal kopi overskrive lagret progresjon. */
+    if (snap.exists) { const d = snap.data(); if (d && d.json && (d.ts || 0) > bootTs) { const r = JSON.parse(d.json); if (r && r.modules) { st = Object.assign(blank(), r); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } dbDoc = doc; rerender(); } }
+      else { dbDoc = doc; if ((st.ts || 0) > ((d && d.ts) || 0)) pushCloud(); } }
+    else { dbDoc = doc; if (!snap.metadata?.fromCache && st.ts) pushCloud(); }
+    dbDoc = doc; storeMode = 'på Claude-kontoen din (og lokalt)'; saveStatus(`Fremdrift lagres på Claude-kontoen din ✓ <span class="faint">(hentet kl. ${fmtT()})</span>`);
   } catch (e) { } })();
   function log(msg) { st.log.unshift({ t: new Date().toISOString(), msg }); if (st.log.length > 600) st.log.length = 600; }
   function mod(id) { if (!st.modules[id]) st.modules[id] = { status: 0, hard: false, last: null, level: 0, reviews: [] }; return st.modules[id]; }
@@ -519,15 +527,20 @@
   }
 
   /* ---------- 5. Oppgaver ---------- */
-  function oppgaver() {
+  const EXTABS = [['alle', 'Alle'], ['ikke', 'Ikke løst'], ['lost', 'Løst'], ['vansk', 'Vanskelig'], ['mer', 'Må se mer på'], ['viktig', 'Viktig']];
+  const exTabTest = (t, e) => { const v = st.ex[e.id] || 0, tg = tagsOf('ex:' + e.id); return t === 'ikke' ? v < 2 : t === 'lost' ? v >= 2 : t === 'alle' ? true : !!tg[t]; };
+  function oppgaver(tab) {
+    tab = EXTABS.find(t => t[0] === tab) ? tab : (st.exTab || 'alle'); if (st.exTab !== tab) { st.exTab = tab; save(); }
     const f = window.__exFilter || { mod: '', lvl: '', st: '', src: '' };
-    let ex = allExercises(); if (f.src) ex = ex.filter(e => f.src === 'gen' ? !e.src : f.src === 'uke' ? (e.kind === 'uke' || e.kind === 'ekstra') : e.kind === 'bok');
+    let ex = allExercises().filter(e => exTabTest(tab, e)); if (f.src) ex = ex.filter(e => f.src === 'gen' ? !e.src : f.src === 'uke' ? (e.kind === 'uke' || e.kind === 'ekstra') : e.kind === 'bok');
     if (f.mod) ex = ex.filter(e => e.mod === f.mod); if (f.lvl) ex = ex.filter(e => String(e.level) === f.lvl); if (f.st !== '') ex = ex.filter(e => String(st.ex[e.id] || 0) === f.st);
     const all = allExercises();
     const counts = EX_STATES.map((_, i) => all.filter(e => (st.ex[e.id] || 0) === i).length);
     return `<h1>Oppgaver</h1>
     <p class="lead">Alle øvingsoppgaver samlet: UiOs ukeoppgaver og ekstraoppgaver, flere oppgaver fra læreboka og oppgaver laget for plattformen. Løsningen er skjult til du åpner den. Marker status underveis – det styrer fremdriften og repetisjonsforslagene.</p>
     <div class="callout small">Hver oppgave er merket med hvor den kommer fra: <span class="tag uio">Ukeoppgave</span> / <span class="tag uio">Ekstraoppgave</span> (gitt i STK2100 v26), <span class="tag uio">Lærebok</span> (ISLR/ESL, ikke gitt som ukeoppgave) og <span class="tag gen">Generert oppgave</span>. Eksamensoppgavene ligger under <a href="#/eksamen">Tidligere eksamener</a>.</div>
+    <div class="hubtabs extabs">${EXTABS.map(([k, l]) => `<a href="#/oppgaver/${k}" class="${k === tab ? 'on' : ''}">${l} <span class="cnt">${all.filter(e => exTabTest(k, e)).length}</span></a>`).join('')}</div>
+    <p class="small muted">«Løst» er oppgaver med status Løst med hjelp, Løst eller Behersket. Vanskelig, Må se mer på og Viktig er oppgaver du har merket med knappene på oppgaven.</p>
     <div class="row small">${EX_STATES.map((l, i) => `<span class="pill-status st-${i}">${l}: ${counts[i]}</span>`).join('')}</div>
     <div class="row" style="margin:14px 0">
       <select data-act="exf" data-k="mod"><option value="">Alle moduler</option><option value="matte" ${f.mod === 'matte' ? 'selected' : ''}>Matematisk fundament</option>${S.modules.map(m => `<option value="${m.id}" ${f.mod === m.id ? 'selected' : ''}>${m.num}. ${esc(m.short)}</option>`).join('')}</select>
@@ -536,7 +549,7 @@
       <select data-act="exf" data-k="st"><option value="">Alle statuser</option>${EX_STATES.map((l, i) => `<option value="${i}" ${f.st === String(i) ? 'selected' : ''}>${l}</option>`).join('')}</select>
       <span class="small faint">${ex.length} oppgaver</span>
     </div>
-    ${ex.map(e => exerciseHTML(e, true)).join('') || '<p class="empty">Ingen oppgaver med dette filteret.</p>'}`;
+    ${ex.map(e => exerciseHTML(e, true)).join('') || `<p class="empty">${tab === 'alle' ? 'Ingen oppgaver med dette filteret.' : 'Ingen oppgaver i denne fanen ennå.'}</p>`}`;
   }
 
   /* ---------- 6. Eksamen ---------- */
