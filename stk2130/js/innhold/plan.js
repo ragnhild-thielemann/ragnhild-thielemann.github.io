@@ -1,0 +1,20 @@
+/* Ukeplan. Hver modul-uke får standardaktiviteter; ekstra aktiviteter står i x: [type, tekst, lenke, minutter]. */
+window.EKSAMEN = { dato: '2027-06-01', tekst: 'tirsdag 1. juni 2027 kl. 15' };
+window.FASER = [
+  { t: 'Fase 1: Forsprang før undervisningen', m: 'Få grunnlaget og førstestegsanalysen på plass. Det er metodene resten av faget bygger på. Romjulsuken er bevisst lettere.', u: [
+    { d: '2026-12-28', t: 'Grunnlaget (romjul)', mod: 'grunnlag' }, { d: '2027-01-04', t: 'Markovkjeder og overgangsmatriser', mod: 'markovkjeder' }, { d: '2027-01-11', t: 'Klasser, treffetider og ruin', mod: 'treffetider' }] },
+  { t: 'Fase 2: Diskret tid, så kontinuerlig tid', m: 'Én modul om gangen. Les før forelesningen når du kan, og ta repetisjonskøen hver uke.', u: [
+    { d: '2027-01-18', t: 'Rekurrens og transiens', mod: 'rekurrens' }, { d: '2027-01-25', t: 'Invariante fordelinger', mod: 'stasjonaer' }, { d: '2027-02-01', t: 'Konvergens og ergodeteoremet', mod: 'konvergens' }, { d: '2027-02-08', t: 'Reversibilitet og MCMC', mod: 'reversibilitet' }, { d: '2027-02-15', t: 'Forgreningsprosesser', mod: 'forgrening' }, { d: '2027-02-22', t: 'Lagerstyring', mod: 'lagerstyring' }, { d: '2027-03-01', t: 'Poissonprosessen', mod: 'poisson' }, { d: '2027-03-08', t: 'Kontinuerlig tid', mod: 'kontinuerlig' },
+    { d: '2027-03-15', t: 'Fødsels- og dødsprosesser og køer', mod: 'fodselsdod' }] },
+  { t: 'Fase 3: Samle trådene', m: 'Påsken brukes til å tette hull. Deretter de to modulene som ikke var nevnt i planen for 2026. Hopp over dem hvis de heller ikke er pensum i 2027.', u: [
+    { d: '2027-03-22', t: 'Påskeuke: repetisjon av modul 1–7', x: [['Repeter', 'Gå gjennom repetisjonskøen og alt som ikke er blått i pensumkartet', 'repetisjon', 180], ['Utled', 'Skriv utledningene i modul 2–7 uten hjelp', 'utledninger', 120], ['Test', 'Blandet øvingssett, 20 spørsmål', 'trening', 60]] },
+    { d: '2027-03-29', t: 'Kort uke: repetisjon av modul 8–12', x: [['Repeter', 'Gå gjennom modul 8–12 i pensumkartet', 'oversikt', 150], ['Regn', 'Nivå 3-oppgaver du ikke har løst', 'oppgaver', 150]] },
+    { d: '2027-04-05', t: 'Fornyelsesprosesser', mod: 'fornyelse' }, { d: '2027-04-12', t: 'Brownsk bevegelse', mod: 'brownsk' },
+    { d: '2027-04-19', t: 'Første øvingssett på tid', x: [['Eksamen', 'Sett med 2 oppgaver på 90 minutter', 'eksamen', 90], ['Feilanalyse', 'Les teorien bak alt du mistet poeng på', 'oversikt', 120], ['Regn', 'Nivå 4-oppgaver i oppgavebanken', 'oppgaver', 180]] }] },
+  { t: 'Fase 4: Eksamenstrening', m: 'Ett ekte sett i uken under eksamensforhold: 4 timer, bare lovlige hjelpemidler. Bruk like lang tid på feilanalysen. Hopp over oppgaver om temaer som ikke er pensum i år.', u: [
+    { d: '2027-04-26', t: 'Eksamen 2013', x: [['Eksamen', 'Eksamen 2013 på tid', 'eksamen', 240], ['Feilanalyse', 'Rett mot fasiten og noter hull', 'notater', 120], ['Repeter', 'Repetisjonskøen', 'repetisjon', 60]] },
+    { d: '2027-05-03', t: 'Eksamen 2015', x: [['Eksamen', 'Eksamen 2015 på tid', 'eksamen', 240], ['Feilanalyse', 'Rett mot fasiten og noter hull', 'notater', 120], ['Utled', 'Alle utledninger du ikke har krysset av', 'utledninger', 90]] },
+    { d: '2027-05-10', t: 'Konteeksamen 2023', x: [['Eksamen', 'Konte 2023 på tid', 'eksamen', 240], ['Feilanalyse', 'Gå gjennom svarene dine', 'notater', 120], ['Test', 'Kunnskapstest i dine tre svakeste moduler', 'oversikt', 60]] },
+    { d: '2027-05-17', t: 'Eksamen 2024', x: [['Eksamen', 'Eksamen 2024 på tid', 'eksamen', 240], ['Feilanalyse', 'Rett mot fasiten og noter hull', 'notater', 120], ['Repeter', 'Repetisjonskøen', 'repetisjon', 60]] },
+    { d: '2027-05-24', t: 'Generalprøve: prøveeksamen 2026', x: [['Eksamen', 'Prøveeksamen 2026, klokken 15–19', 'eksamen', 240], ['Repeter', 'Formelsamlingen fra start til slutt', 'formler', 60], ['Test', 'Blandet øvingssett, 30 spørsmål', 'trening', 60]] },
+    { d: '2027-05-31', t: 'Eksamen tirsdag 1. juni kl. 15', x: [['Repeter', 'Bare lett repetisjon mandag: oppsummeringene', 'formler', 60], ['Husk', 'Lovlige hjelpemidler og legitimasjon. Møt 30 minutter før', 'kilder', 5]] }] }];
