@@ -170,3 +170,4 @@ button,.knapp{font:500 15px var(--ui);border-radius:8px;min-height:40px;padding:
 @media(max-width:760px){.stolper.avsn{order:0;margin-top:8px}}
 #topp #tilbake{font-size:14px;font-weight:500;color:var(--dem);white-space:nowrap}@media(max-width:600px){#topp #tilbake{font-size:0}#topp #tilbake::before{content:"←";font-size:20px;padding:8px 2px}}
 @media(max-width:600px){#topp{gap:6px}#topp button{padding:6px 7px;font-size:13px}#topp>a{flex:none}}
+#topp>a,#topp>button{flex:none}@media(max-width:1240px){#topp .undert{display:none}}
