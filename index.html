@@ -255,7 +255,20 @@ if (gl) {
   bA = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bA); att('a', 3, D, 0); att('ca', 3, D, 3); att('sa', 1, D, 6);
   bB = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bB); att('b', 3, D, 0); att('cb', 3, D, 3); att('sb', 1, D, 6);
   const bR = gl.createBuffer(), rr = new Float32Array(N).map((_, i) => (i * .61803) % 1); gl.bindBuffer(gl.ARRAY_BUFFER, bR); gl.bufferData(gl.ARRAY_BUFFER, rr, gl.STATIC_DRAW); att('r', 1, 1, 0);
-} else { cv.hidden = true; }
+}
+// Uten WebGL: samme figur som stillbilde på vanlig canvas. Kan fortsatt velges og dreies.
+const c2 = gl ? null : cv.getContext('2d');
+function stille() {
+  if (!c2) return; const W = cv.clientWidth, H = cv.clientHeight, q = Math.min(2, devicePixelRatio || 1), f = F[nr], d = lag(f), smal = W < 900;
+  if (!W || !H) return; if (cv.width !== Math.round(W * q) || cv.height !== Math.round(H * q)) { cv.width = Math.round(W * q); cv.height = Math.round(H * q); }
+  c2.setTransform(q, 0, 0, q, 0, 0); c2.clearRect(0, 0, W, H);
+  const S = (smal ? Math.min(W * .4, H * .26) : Math.min(W * .27, H * .46)) * f.s, px = Math.max(.85, S / 290);
+  const X0 = W / 2 * (smal ? 1 : 1.46), Y0 = H / 2 * (smal ? 1.08 : .86), a = f.v[0] + drei0, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(f.v[1]), sb = Math.sin(f.v[1]);
+  for (let i = 0; i < N * D; i += D) {
+    const x = ca * d[i] + sa * d[i + 2], z1 = ca * d[i + 2] - sa * d[i], y = cb * d[i + 1] - sb * z1, z = sb * d[i + 1] + cb * z1, k = 3.6 / (3.6 - z), r = d[i + 6] * px * k * .8;
+    c2.fillStyle = `rgba(${d[i + 3] * 255 | 0},${d[i + 4] * 255 | 0},${d[i + 5] * 255 | 0},${Math.min(1, Math.max(.3, .72 + z * .3)).toFixed(2)})`; c2.fillRect(X0 + x * k * S - r / 2, Y0 - y * k * S - r / 2, r, r);
+  }
+}
 const VAR = 1700, last = (b, d) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW); };
 function start() { if (gl && !ramme && synlig) { forrige = performance.now(); ramme = requestAnimationFrame(tegn); } }
 function tegn(na) {
@@ -273,19 +286,20 @@ function velg(i) {
   if (gl) { fraV = til ? F[nr].v : F[i].v; fraS = til ? F[nr].s : F[i].s; fra = til || lag(F[i]); til = lag(F[i]); last(bA, fra); last(bB, til); T0 = performance.now() - (fra === til ? VAR : 0); drei0 = 0; }
   nr = i; neste = klokke + 8500; const f = F[i];
   $('forkl').innerHTML = `${f.t} <a href="${f.url}">${f.lenke}</a>`;
-  [...$('velg').children].forEach((b, j) => b.setAttribute('aria-pressed', j === i)); start();
+  [...$('velg').children].forEach((b, j) => b.setAttribute('aria-pressed', j === i)); start(); stille();
 }
 function sett(g) { gaar = g; $('pause').textContent = g ? 'Stopp bevegelsen' : 'Start bevegelsen'; neste = klokke + 6000; start(); }
 $('velg').innerHTML = F.map(f => `<button type="button"><b>${f.k}</b>${f.n}</button>`).join('');
 [...$('velg').children].forEach((b, i) => b.addEventListener('click', () => { velg(i); neste = Infinity; b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: rolig ? 'auto' : 'smooth' }); }));
 if (!gl) $('pause').hidden = true; $('pause').addEventListener('click', () => sett(!gaar)); if (rolig) sett(false);
 let dra = null; cv.addEventListener('pointerdown', e => { dra = [e.clientX, drei0]; cv.setPointerCapture(e.pointerId); neste = Infinity; });
-cv.addEventListener('pointermove', e => { if (dra) { drei0 = dra[1] + (e.clientX - dra[0]) / 220; start(); } }); for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, () => dra = null);
+cv.addEventListener('pointermove', e => { if (dra) { drei0 = dra[1] + (e.clientX - dra[0]) / 220; start(); stille(); } }); for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, () => dra = null);
 if (gl) {
   new ResizeObserver(() => { const d = Math.min(2, devicePixelRatio || 1); cv.width = cv.clientWidth * d; cv.height = cv.clientHeight * d; gl.viewport(0, 0, cv.width, cv.height); start(); }).observe(cv);
   new IntersectionObserver(([x]) => { synlig = x.isIntersecting; start(); }).observe(cv);
 }
 velg(0); window.visFigur = velg;
+if (c2) new ResizeObserver(stille).observe(cv);
 }
 
 /* Fagflisene, hver med en figur tegnet fra faget */
