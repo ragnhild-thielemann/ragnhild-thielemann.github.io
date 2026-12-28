@@ -4,7 +4,7 @@
 (function () {
 const R = String.raw; window.DEEP = window.DEEP || {};
 DEEP.M8 = {
-intro: R`Denne gjennomgangen går dypere enn modulsiden: først byggeklossene du trenger, så hver kurve med alle mellomregninger, deretter løsningen av modellen og alle sjokktypene eksamen spør om. Regn med penn og papir, og løs øvingsoppgavene i teksten før du leser videre. Tallene i eksemplene bruker samme enheter som simulatoren: $Y^n = 100$, slik at en endring i $Y$ på 1 er 1 prosent BNP-gap.`,
+intro: R`Denne gjennomgangen går dypere enn modulsiden: først byggeklossene du trenger, så hver kurve med alle mellomregninger, deretter løsningen av modellen og alle sjokktypene eksamen spør om. Regn med penn og papir, og løs øvingsoppgavene i teksten før du leser videre. Tallene i eksemplene bruker samme enheter som IS–RR–PK-simulatoren under <a href="#m8" data-jump="s-graf">Grafer på modulsiden for M8</a>: $Y^n = 100$, slik at en endring i $Y$ på 1 er 1 prosent BNP-gap.`,
 sections: [
 { title: 'Byggeklossene: multiplikatoren og realrenta', html: R`
 <p>IS–RR–PK setter sammen tre ting du har sett før. Før vi begynner, må to begreper sitte.</p>

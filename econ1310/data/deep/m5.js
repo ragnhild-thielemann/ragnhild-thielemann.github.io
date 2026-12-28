@@ -2,7 +2,7 @@
 (function () {
 const R = String.raw; window.DEEP = window.DEEP || {};
 DEEP.M5 = {
-intro: R`Keynes-modellen er grunnmuren for resten av faget: IS-kurven i M8 er Keynes-modellen med rente, og nevneren $M$ dukker opp igjen overalt. Her bygger vi modellen opp trinn for trinn, fra to ligninger til den åpne eksamensmodellen, med alle mellomregninger. Gjennomgående talleksempel: $c_1 = 0{,}8$, $t = 0{,}25$, $b_1 = 0{,}1$ og $a = 0{,}2$, som gir $M = 0{,}5$ og multiplikator $2$.`,
+intro: R`Keynes-modellen er grunnmuren for resten av faget: IS-kurven i M8 er Keynes-modellen med rente, og nevneren $M$ dukker opp igjen overalt. Her bygger vi modellen opp trinn for trinn, fra to ligninger til den åpne eksamensmodellen, med alle mellomregninger. Gjennomgående talleksempel: $c_1 = 0{,}8$, $t = 0{,}25$, $b_1 = 0{,}1$ og $a = 0{,}2$, som gir $M = 0{,}5$ og multiplikator $2$. Oppgaver og spørsmål refererer til tre modeller fra forelesningene. De står også samlet under <a href="#m5" data-jump="s-mat">Matematikk på modulsiden for M5</a>:<table class="stack"><thead><tr><th>Modell</th><th>Hva er med</th><th>Multiplikator</th><th>Avsnitt</th></tr></thead><tbody><tr><td><b>Modell 1</b></td><td>Lukket økonomi, $I$, $G$ og $T$ eksogene</td><td>$1/(1-c_1)$</td><td>2–3</td></tr><tr><td><b>Modell 2</b></td><td>Som modell 1, men $I = z^I + b_1Y$</td><td>$1/(1-c_1-b_1)$</td><td>4, 8</td></tr><tr><td><b>Modell 3</b></td><td>Åpen økonomi, $T = z^T + tY$, $I = z^I + b_1Y$, $Q = aY$</td><td>$1/M$</td><td>5–7, 9–10</td></tr></tbody></table>`,
 sections: [
 { title: 'Hvorfor etterspørselen bestemmer produksjonen', html: R`
 <p>På kort sikt er priser og lønninger stive, og bedriftene har ledig kapasitet. Da produserer de det som etterspørres. Hvis etterspørselen faller, kutter de produksjonen i stedet for å sette ned prisene. Derfor er likevektsbetingelsen</p>
@@ -17,8 +17,8 @@ checks: [
 { id: 'm5-1b', q: R`Med $c_1 = 0{,}8$ øker disponibel inntekt med 1000 kr. Hvor mye øker sparingen?`, fields: [{ label: 'ΔS (kr)', ans: 200, tol: 0.5 }], why: R`Konsumet øker med $0{,}8\cdot 1000 = 800$, og resten, $1000 - 800 = 200$, spares. Marginal sparetilbøyelighet er $1 - c_1 = 0{,}2$.` }
 ] },
 
-{ title: 'Løs den enkle modellen: fem faste steg', html: R`
-<p>Med $Y = C + I + G$ og $C = z^C + c_1(Y - T)$ gjør vi det slik:</p>
+{ title: 'Modell 1 (lukket økonomi): løs den i fem steg', html: R`
+<p><b>Modell 1</b> er $Y = C + I + G$ og $C = z^C + c_1(Y - T)$, med $I$, $G$ og $T$ eksogene (F4). Vi løser den slik:</p>
 $$\begin{aligned}
 Y &= z^C + c_1(Y-T) + I + G &&\text{1. sett adferdsligningen inn}\\
 Y &= z^C + c_1Y - c_1T + I + G &&\text{2. løs opp parentesen}\\
@@ -49,8 +49,8 @@ checks: [
 { id: 'm5-3b', q: R`Staten øker både $G$ og $T$ med 20 i den enkle modellen. Hva skjer med $Y$?`, opts: [R`$Y$ er uendret fordi budsjettet er uendret`, R`$Y$ øker med 20`, R`$Y$ øker med $20/(1-c_1)$`, R`$Y$ faller fordi skattene øker`], a: 1, why: R`$\Delta Y = (\Delta G - c_1\Delta T)/(1-c_1) = 20(1-c_1)/(1-c_1) = 20$. Balansert-budsjett-multiplikatoren er 1 i den enkle modellen.` }
 ] },
 
-{ title: 'Endogene investeringer', html: R`
-<p>Bedriftene investerer mer når salget går godt: $I = z^I + b_1Y$. Sett inn i likevektsbetingelsen:</p>
+{ title: 'Modell 2: endogene investeringer', html: R`
+<p><b>Modell 2</b> er modell 1 der bedriftene investerer mer når salget går godt: $I = z^I + b_1Y$ (F5, seminar 4). Sett inn i likevektsbetingelsen:</p>
 $$\begin{aligned}
 Y &= z^C + c_1Y - c_1T + z^I + b_1Y + G\\
 Y(1 - c_1 - b_1) &= z^C - c_1T + z^I + G\\
@@ -63,13 +63,13 @@ checks: [
 { id: 'm5-4a', q: R`$c_1 = 0{,}6$, $b_1 = 0{,}2$. Autonome investeringer øker, $\Delta z^I = 4$. Finn $\Delta Y$ og samlet endring i investeringene $\Delta I$.`, fields: [{ label: 'ΔY', ans: 20, tol: 0.05 }, { label: 'ΔI', ans: 8, tol: 0.05 }], why: R`$\Delta Y = 4/0{,}2 = 20$. $\Delta I = \Delta z^I + b_1\Delta Y = 4 + 0{,}2\cdot 20 = 8$. Investeringene øker dobbelt så mye som sjokket fordi de følger med inntekten.` }
 ] },
 
-{ title: 'Eksamensmodellen: åpen økonomi med skatt og import', html: R`
+{ title: 'Modell 3: åpen økonomi med skatt og import (eksamensmodellen)', html: R`
 $$\begin{aligned}
 Y &= C + I + G + X - Q &(1)\qquad C &= z^C + c_1(Y-T) &(2)\\
 I &= z^I + b_1Y &(3)\qquad T &= z^T + tY &(4)\\
 Q &= aY &(5)
 \end{aligned}$$
-<p>Fem ligninger, fem endogene ($Y, C, I, T, Q$). Eksogene: $G, X, z^C, z^I, z^T$.</p>
+<p>Dette er <b>modell 3</b> (F5, seminar 5), den som brukes på eksamen. Fem ligninger, fem endogene ($Y, C, I, T, Q$). Eksogene: $G, X, z^C, z^I, z^T$.</p>
 <p><b>Steg 1:</b> sett (4) inn i (2): $C = z^C + c_1(Y - z^T - tY) = z^C - c_1z^T + c_1(1-t)Y$.</p>
 <p><b>Steg 2:</b> sett $C$, (3) og (5) inn i (1) og samle $Y$:</p>
 $$Y\big[1 - c_1(1-t) - b_1 + a\big] = z^C - c_1z^T + z^I + G + X .$$
@@ -112,7 +112,7 @@ checks: [
 ] },
 
 { title: 'Spareparadokset', html: R`
-<p>Husholdningene vil spare mer: $\Delta z^C < 0$. Vi bruker modellen med endogene investeringer (lukket, $T$ fast).</p>
+<p>Husholdningene vil spare mer: $\Delta z^C < 0$. Vi bruker modell 2 (lukket økonomi, endogene investeringer, $T$ fast).</p>
 $$\Delta Y = \frac{\Delta z^C}{1 - c_1 - b_1},\qquad \Delta C = \Delta z^C + c_1\Delta Y = \frac{(1 - b_1)\Delta z^C}{1 - c_1 - b_1} .$$
 <p><b>Mellomregning for $\Delta C$:</b> $\Delta z^C + \dfrac{c_1\Delta z^C}{1-c_1-b_1} = \dfrac{(1 - c_1 - b_1 + c_1)\Delta z^C}{1-c_1-b_1}$.</p>
 <p>Privat sparing er $S = Y - T - C$, så</p>

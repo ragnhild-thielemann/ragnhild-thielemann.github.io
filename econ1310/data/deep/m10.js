@@ -11,7 +11,7 @@ sections: [
 <p><b>Budsjettbalansen</b> $B = T - G$ (med $T$ som nettoskatter). Offentlig sparing i nasjonalregnskapet er inntekter minus konsum og overføringer.</p>
 <div data-ov="m10-1a"></div>`,
 checks: [
-{ id: 'm10-1a', q: R`I modell 3 i M5 er $M = 0{,}5$ og $c_1 = 0{,}8$. Staten øker enten offentlig konsum eller overføringene med 10 mrd. kr. Finn BNP-effekten av hver.`, fields: [{ label: 'ΔY via G', ans: 20, tol: 0.05 }, { label: 'ΔY via overføringer', ans: 16, tol: 0.05 }], why: R`$\Delta G = 10$: $\Delta Y = 10/0{,}5 = 20$. Overføringer virker som $\Delta z^T = -10$: $\Delta Y = c_1\cdot 10/M = 8/0{,}5 = 16$. Husholdningene sparer en del av overføringen.` }
+{ id: 'm10-1a', q: R`I modell 3 fra M5 (åpen økonomi med skatt og import, se <a href="#g-m5">grundig gjennomgang M5</a>, avsnitt 5) er $M = 0{,}5$ og $c_1 = 0{,}8$. Staten øker enten offentlig konsum eller overføringene med 10 mrd. kr. Finn BNP-effekten av hver.`, fields: [{ label: 'ΔY via G', ans: 20, tol: 0.05 }, { label: 'ΔY via overføringer', ans: 16, tol: 0.05 }], why: R`$\Delta G = 10$: $\Delta Y = 10/0{,}5 = 20$. Overføringer virker som $\Delta z^T = -10$: $\Delta Y = c_1\cdot 10/M = 8/0{,}5 = 16$. Husholdningene sparer en del av overføringen.` }
 ] },
 { title: 'Stabilisering: automatisk og aktiv', html: R`
 <p><b>Automatiske stabilisatorer</b> virker uten nye vedtak: når BNP faller, faller skatteinngangen ($T = z^T + tY$), og utgifter som dagpenger stiger. Budsjettet svekkes, og det demper fallet i disponibel inntekt. I Norge er stabilisatorene store fordi offentlig sektor og skattenivået er store.</p>
