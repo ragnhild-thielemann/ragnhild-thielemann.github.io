@@ -25,5 +25,6 @@ Fremdrift lagres i nettleserens localStorage.
 ## Oppgavebank og quiz
 - `js/bank.js`: oppgavebanken og oppgavefanen i modulene (åpne oppgaver, filterknapper, avkryssing av steg), quizen og eksamensquizen.
 - `js/innhold/quiz2.js`: 112 vanskelige spørsmål og 84 eksamensspørsmål. Nye spørsmål legges sist i listen, siden plassen er id-en.
+- `js/innhold/quiztema.js`: tema for hvert quizspørsmål, brukt av knappen «3 nye spørsmål om det samme». Nytt spørsmål sist i en liste krever ny bokstav sist i samme felt. `QNY` lager nye tall når temaet er brukt opp.
 - `js/innhold/quiz3.js`: flere skrevne spørsmål (`QUIZ3`) og spørsmål med tall fra maler (`QMAL`, faste utgaver fra `QFAST`).
 - `js/innhold/nyetall3.js`: tredje pulje oppgavetyper. Eksamensoppgavene i banken lages av `js/eksamensmaler.js`.
