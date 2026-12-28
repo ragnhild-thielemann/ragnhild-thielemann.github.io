@@ -210,3 +210,30 @@ details.rev{margin:8px 0}
 .quiz-q details.qzmore{background:transparent;border:0;padding:0;margin:.3em 0 0}
 .qz table{width:100%}
 .muted{color:var(--muted)}
+
+/* grundig gjennomgang (som STK2100) */
+.def{border:1px solid var(--line);background:var(--panel);border-radius:var(--r);padding:10px 14px;margin:14px 0}
+.dtoc ol{margin:.3em 0 0;padding-left:1.4em}.dtoc li{margin:.25em 0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;border:1.5px solid var(--line2);vertical-align:middle}
+.dot.l1{background:var(--warn-soft);border-color:var(--warn)}.dot.l2{background:var(--accent-soft);border-color:var(--accent)}.dot.l3{background:var(--ok);border-color:var(--ok)}
+.ixbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+details.ix{border:1px solid var(--line);border-left:4px solid var(--gen);background:var(--panel);border-radius:0 var(--r) var(--r) 0;margin:16px 0;padding:0}
+details.ix.solved{border-left-color:var(--ok)}
+details.ix>summary{cursor:pointer;padding:9px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;list-style:none}
+details.ix>summary::-webkit-details-marker{display:none}
+.ixl{font-weight:600;color:var(--gen)}details.ix.solved .ixl{color:var(--ok)}
+.ixst{font-size:.82rem;color:var(--muted)}.ixst.ok{color:var(--ok);font-weight:600}.ixst.bad{color:var(--bad)}
+.ixb{padding:0 14px 12px}
+.ixopts{display:grid;gap:6px;margin:8px 0}
+.ixopts .opt{text-align:left;padding:8px 12px;border:1px solid var(--line2);background:var(--bg);border-radius:8px;font:inherit;color:inherit;cursor:pointer}
+.ixopts .opt:hover:not(:disabled){border-color:var(--accent)}
+.ixopts .opt.right{border-color:var(--ok);background:var(--ok-soft)}.ixopts .opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.ixopts .opt:disabled{cursor:default}
+.ixfields{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:8px 0}
+.ixfields label{display:flex;flex-direction:column;font-size:.85rem;color:var(--muted);gap:3px}
+.ixfields input{width:9em;padding:6px 8px;border:1px solid var(--line2);border-radius:6px;font:inherit;background:var(--panel);color:var(--ink)}
+.ixfields input.right{border-color:var(--ok);background:var(--ok-soft)}.ixfields input.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.ixfb{margin:.4em 0;min-height:1em}
+.ixmenu{display:flex;gap:8px;margin:.5em 0 0}
+.slv{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:18px 0 4px;padding-top:10px;border-top:1px dashed var(--line2);font-size:.88rem;color:var(--muted)}
+.slv span{margin-right:4px}.slv .btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}

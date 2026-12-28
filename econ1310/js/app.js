@@ -1,7 +1,7 @@
 {
 // ================= Lagring =================
 const KEY = "econ1310-v1";
-const blank = () => ({ v: 1, todo: {}, items: {}, tasks: {}, quiz: {}, qzt: {}, qst: {}, qok: {}, sessions: [], diff: {}, reviewed: {}, notes: {}, known: {}, drill: {}, uq: {}, star: {}, cnote: {}, myc: [] });
+const blank = () => ({ v: 1, todo: {}, items: {}, tasks: {}, quiz: {}, qzt: {}, qst: {}, qok: {}, inl: {}, secLvl: {}, sessions: [], diff: {}, reviewed: {}, notes: {}, known: {}, drill: {}, uq: {}, star: {}, cnote: {}, myc: [] });
 let S = blank();
 try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(blank(), JSON.parse(raw)); } catch (e) { /* lagring utilgjengelig: kjører i minnet */ }
 // Lokal lagring (alltid) + synk til Claude-kontoen når siden kjører som artefakt på claude.ai
@@ -371,7 +371,7 @@ function modulePage(m) {
       <p><span class="tag${m.status === "full" ? " full" : ""}">${m.status === "full" ? "Fullt innhold" : "Rammeverk"}</span><span class="tag">Eksamensvekt: ${m.weight}</span><span class="tag">${m.chapters}</span></p></div>
       <div class="card">${bar("Din progresjon", modProgress(m.id))}
         <p style="display:flex;gap:8px;flex-wrap:wrap;margin:.6em 0 0"><select data-diff="${m.id}" aria-label="Hvor vanskelig">${["Lett", "Middels", "Vanskelig"].map((s, i) => `<option value="${i + 1}"${(S.diff[m.id] || 2) === i + 1 ? " selected" : ""}>Opplevd: ${s.toLowerCase()}</option>`).join("")}</select>
-        <button type="button" data-act="reviewed" data-mod="${m.id}">Repetert i dag</button></p></div></div>
+        <button type="button" data-act="reviewed" data-mod="${m.id}">Repetert i dag</button></p>${DEEPD()[m.id] ? `<p style="margin:.6em 0 0"><a href="#g-${m.id.toLowerCase()}">Grundig gjennomgang med oppgaver underveis →</a></p>` : ""}</div></div>
     ${missing}
     <nav class="toc scroll" aria-label="Innhold">${secs.map(s => `<a href="#${m.id.toLowerCase()}" data-jump="s-${s[0]}">${s[1]}</a>`).join("")}</nav>
     ${secs.map(s => `<section class="sec" id="s-${s[0]}"><h2>${s[1]}</h2>${s[2]}</section>`).join("")}`;
@@ -480,6 +480,110 @@ document.addEventListener("click", e => {
   if (b.dataset.qa === "start") { qzStart(id, b.dataset.k); qzRedraw(wrap); showTop(wrap); }
   else if (b.dataset.qa === "retry") { const T = S.qzt[id]; qzRecord(id, true); if (T) delete T.cur; save(); qzRedraw(wrap); showTop(wrap); }
 });
+
+// ---------- Grundig gjennomgang (samme oppsett som STK2100) ----------
+// Data: DEEP[modul] = { intro, sections: [{ title, html, checks }] }. Lagres i S.inl[id] = {n, ok, last} og S.secLvl[nøkkel].
+const DEEPD = () => window.DEEP || {};
+const SLV = ["Ikke lest", "Lest", "Forstått", "Kan forklare det selv"];
+const deepMods = () => MODS.filter(m => DEEPD()[m.id]);
+const inl = id => (S.inl = S.inl || {})[id] || {};
+function deepCount(id, sec) {
+  const d = DEEPD()[id]; if (!d) return { n: 0, ok: 0 };
+  const cs = (sec != null ? [d.sections[sec]] : d.sections).flatMap(s => s.checks || []);
+  return { n: cs.length, ok: cs.filter(c => inl(c.id).ok).length };
+}
+function ixStatus(c) {
+  const s = inl(c.id);
+  if (s.ok) return '<span class="ixst ok">✓ Løst</span>';
+  if (s.n) return `<span class="ixst bad">✗ Ikke fått til ennå · ${s.n} forsøk</span>`;
+  return '<span class="ixst">Ikke prøvd</span>';
+}
+function ixWrap(c, label) {
+  const s = inl(c.id), body = c.opts
+    ? `<div class="ixopts">${c.opts.map((o, i) => `<button type="button" class="opt" data-io="${i}">${o}</button>`).join("")}</div>`
+    : `<div class="ixfields">${c.fields.map((f, i) => `<label>${f.label} <input type="text" inputmode="decimal" data-if="${i}" autocomplete="off"></label>`).join("")}<button type="button" class="btn sm primary" data-ia="check">Sjekk</button></div>`;
+  return `<details class="ix${s.ok ? " solved" : ""}" data-ix="${c.id}"${s.ok ? "" : " open"}><summary><span class="ixl">✎ Øvingsoppgave ${label}</span>${ixStatus(c)}</summary>
+    <div class="ixb"><div class="ixq">${c.q}</div>${body}<p class="ixfb" aria-live="polite"></p><div class="expl" hidden>${c.why}</div>
+    <p class="ixmenu"><button type="button" class="btn sm" data-ia="show">Vis løsning</button>${s.ok ? "" : '<button type="button" class="btn sm" data-ia="done">Merk som løst</button>'}</p></div></details>`;
+}
+const deepFind = id => { for (const k in DEEPD()) for (const s of DEEPD()[k].sections) for (const c of s.checks || []) if (c.id === id) return { mid: k, c }; return null; };
+function deepBody(sec, i) {
+  const byId = {}; (sec.checks || []).forEach(c => byId[c.id] = c);
+  let n = 0; const used = {};
+  let html = sec.html.replace(/<div data-ov="([^"]+)"><\/div>/g, (all, id) => { const c = byId[id]; if (!c) return ""; used[id] = 1; return ixWrap(c, `${i + 1}.${++n}`); });
+  (sec.checks || []).filter(c => !used[c.id]).forEach(c => { html += ixWrap(c, `${i + 1}.${++n}`); });
+  return html;
+}
+function secLvlHTML(key) {
+  const v = (S.secLvl || {})[key] || 0;
+  return `<div class="slv" data-slv="${key}"><span>Hvor godt sitter dette avsnittet?</span>${SLV.map((t, i) => `<button type="button" class="btn sm${v === i ? " on" : ""}" data-sl="${i}">${t}</button>`).join("")}</div>`;
+}
+function deepTOC(m) {
+  const d = DEEPD()[m.id];
+  return `<div class="card dtoc"><h3>Innhold</h3><ol>${d.sections.map((s, i) => { const c = deepCount(m.id, i), lv = (S.secLvl || {})[`${m.id}-${i}`] || 0;
+    return `<li><span class="dot l${lv}" title="${SLV[lv]}"></span><a href="#g-${m.id.toLowerCase()}" data-jump="d-${m.id}-${i}">${s.title}</a> <span class="mute" data-dc="${i}">${c.n ? `${c.ok}/${c.n} løst` : ""}</span></li>`; }).join("")}</ol></div>`;
+}
+function deepPage(m) {
+  const d = DEEPD()[m.id], c = deepCount(m.id);
+  return `<p class="mute"><a href="#grundig">← Grundig gjennomgang</a> · <a href="#${m.id.toLowerCase()}">Modulsiden ${m.id}</a></p>
+    <h1>${m.id} ${m.title} – grundig gjennomgang</h1>
+    <div class="callout">${d.intro}<p style="margin:.6em 0 0"><b data-dtot>${c.n} øvingsoppgaver underveis – ${c.ok} løst</b></p></div>
+    ${deepTOC(m)}
+    <div class="ixbar"><button type="button" class="btn sm" data-ixb="open">Åpne alle</button><button type="button" class="btn sm" data-ixb="close">Legg sammen alle</button><button type="button" class="btn sm" data-ixb="solved">Legg sammen løste</button></div>
+    <div class="deep" data-deep="${m.id}">${d.sections.map((s, i) => `<section class="sec" id="d-${m.id}-${i}"><h2>${i + 1}. ${s.title}</h2>${deepBody(s, i)}${secLvlHTML(`${m.id}-${i}`)}</section>`).join("")}</div>
+    <p><a href="#${m.id.toLowerCase()}" data-jump="s-test">Ta kunnskapstesten for ${m.id} →</a></p>`;
+}
+function deepRefresh(mid) {
+  const c = deepCount(mid), t = document.querySelector("[data-dtot]");
+  if (t) t.textContent = `${c.n} øvingsoppgaver underveis – ${c.ok} løst`;
+  DEEPD()[mid].sections.forEach((s, i) => { const e = document.querySelector(`[data-dc="${i}"]`), k = deepCount(mid, i); if (e && k.n) e.textContent = `${k.ok}/${k.n} løst`; });
+}
+const numIn = v => parseFloat(String(v).replace(/\s/g, "").replace("−", "-").replace(",", "."));
+function ixReveal(box, c) { const x = box.querySelector(".expl"); x.hidden = false; renderMath(x); if (c.opts) box.querySelectorAll("[data-io]").forEach(b => { b.disabled = true; if (+b.dataset.io === c.a) b.classList.add("right"); }); }
+function ixMark(box, c, ok) {
+  const s = S.inl[c.id] = Object.assign({ n: 0 }, S.inl[c.id]);
+  s.n++; s.last = ok ? 1 : 0; s.t = Date.now(); if (ok) s.ok = 1; save();
+  box.querySelector(".ixst").outerHTML = ixStatus(c);
+  if (s.ok) { box.classList.add("solved"); const d = box.querySelector('[data-ia="done"]'); if (d) d.remove(); }
+  deepRefresh(deepFind(c.id).mid);
+}
+document.addEventListener("click", e => {
+  const bb = e.target.closest("[data-ixb]");
+  if (bb) { const v = bb.dataset.ixb; document.querySelectorAll("details.ix").forEach(d => d.open = v === "open" ? true : v === "close" ? false : (d.classList.contains("solved") ? false : d.open)); return; }
+  const sl = e.target.closest("[data-sl]");
+  if (sl) { const w = sl.closest("[data-slv]"), k = w.dataset.slv; S.secLvl = S.secLvl || {}; S.secLvl[k] = +sl.dataset.sl; save();
+    w.querySelectorAll("[data-sl]").forEach(b => b.classList.toggle("on", b === sl));
+    const [mid, i] = [k.slice(0, k.lastIndexOf("-")), k.slice(k.lastIndexOf("-") + 1)], dot = document.querySelectorAll(".dtoc .dot")[+i];
+    if (dot) { dot.className = `dot l${sl.dataset.sl}`; dot.title = SLV[+sl.dataset.sl]; } return; }
+  const b = e.target.closest("[data-io], [data-ia]"); if (!b) return; const box = b.closest("[data-ix]"); if (!box) return;
+  const f = deepFind(box.dataset.ix); if (!f) return; const c = f.c, fb = box.querySelector(".ixfb");
+  keepPos(b, () => {
+    if (b.dataset.io != null) {
+      const ok = +b.dataset.io === c.a; b.classList.add(ok ? "right" : "wrong");
+      fb.innerHTML = ok ? "<b>Riktig.</b>" : "<b>Ikke riktig.</b> Riktig svar er markert.";
+      ixMark(box, c, ok); ixReveal(box, c);
+    } else if (b.dataset.ia === "check") {
+      const ins = [...box.querySelectorAll("[data-if]")], res = c.fields.map((x, i) => { const v = numIn(ins[i].value); return !isNaN(v) && Math.abs(v - x.ans) <= (x.tol || Math.abs(x.ans) * 0.01 + 1e-9); });
+      if (ins.some(x => !x.value.trim())) { fb.textContent = "Fyll inn alle feltene først."; return; }
+      ins.forEach((x, i) => { x.classList.toggle("right", res[i]); x.classList.toggle("wrong", !res[i]); });
+      const ok = res.every(Boolean);
+      fb.innerHTML = ok ? "<b>Riktig.</b>" : `<b>Ikke helt.</b> ${res.filter(Boolean).length} av ${res.length} felt stemmer. Prøv igjen, eller vis løsningen.`;
+      ixMark(box, c, ok); if (ok) ixReveal(box, c);
+    } else if (b.dataset.ia === "show") {
+      ixReveal(box, c); if (c.fields) fb.innerHTML = "Fasit: " + c.fields.map(x => `${x.label} = ${String(x.ans).replace(".", ",")}`).join(", ");
+    } else if (b.dataset.ia === "done") { S.inl[c.id] = Object.assign({ n: 0 }, S.inl[c.id], { ok: 1 }); save(); box.querySelector(".ixst").outerHTML = ixStatus(c); box.classList.add("solved"); b.remove(); deepRefresh(f.mid); }
+  });
+});
+PAGES.grundig = () => {
+  const ms = deepMods();
+  return `<h1>Grundig gjennomgang</h1>
+    <p>Lange gjennomganger med alle mellomregninger, talleksempler og øvingsoppgaver underveis. Les et avsnitt, løs oppgavene i teksten, og marker hvor godt avsnittet sitter. Modulene kommer i rekkefølge etter eksamensvekt.</p>
+    <table class="stack"><thead><tr><th>Modul</th><th>Avsnitt</th><th>Oppgaver løst</th><th>Avsnitt forstått</th><th></th></tr></thead><tbody>
+    ${MODS.map(m => { const d = DEEPD()[m.id]; if (!d) return `<tr>${td("Modul", `${m.id} ${m.title}`)}${td("Avsnitt", "–")}${td("Oppgaver løst", "–")}${td("Avsnitt forstått", "–")}${td("", '<span class="mute">Kommer</span>')}</tr>`;
+      const c = deepCount(m.id), u = d.sections.filter((s, i) => ((S.secLvl || {})[`${m.id}-${i}`] || 0) >= 2).length;
+      return `<tr>${td("Modul", `<b>${m.id} ${m.title}</b>`)}${td("Avsnitt", d.sections.length)}${td("Oppgaver løst", `${c.ok}/${c.n}`)}${td("Avsnitt forstått", `${u}/${d.sections.length}`)}${td("", `<a href="#g-${m.id.toLowerCase()}">Åpne →</a>`)}</tr>`; }).join("")}
+    </tbody></table>${ms.length ? "" : '<p class="mute">Ingen gjennomganger ennå.</p>'}`;
+};
 
 function noteBox(id) {
   return `<textarea class="note-ta" data-note="${id}" aria-label="Notater for ${id}" placeholder="Skriv notater, spørsmål til seminaret, huskeregler …">${esc((S.notes || {})[id] || "")}</textarea>`;
@@ -780,10 +884,10 @@ function fillLists() {
 function render() {
   const h = (location.hash || "#dashboard").slice(1);
   const v = $("#view");
-  const mod = MODULES[h.toUpperCase()];
-  v.innerHTML = PAGES[h] ? PAGES[h]() : mod ? modulePage(mod) : PAGES.dashboard();
+  const mod = MODULES[h.toUpperCase()], gm = /^g-/.test(h) && MODULES[h.slice(2).toUpperCase()];
+  v.innerHTML = PAGES[h] ? PAGES[h]() : gm && DEEPD()[gm.id] ? deepPage(gm) : mod ? modulePage(mod) : PAGES.dashboard();
   $("#nav").classList.remove("open");
-  document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + h || !!(mod && a.getAttribute("href") === "#modeller")));
+  document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + h || !!(mod && a.getAttribute("href") === "#modeller") || !!(gm && a.getAttribute("href") === "#grundig")));
   Object.keys(F).forEach(k => { const s = v.querySelector(`[data-filter="${k}"]`); if (s) { if (s.type === "checkbox") s.checked = !!F[k]; else s.value = F[k]; } });
   fillLists();
   WIDGETS.mount(v);
