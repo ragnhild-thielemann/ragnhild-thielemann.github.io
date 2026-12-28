@@ -1,7 +1,7 @@
 {
 // ================= Lagring =================
 const KEY = "econ1310-v1";
-const blank = () => ({ v: 1, todo: {}, items: {}, tasks: {}, quiz: {}, qzt: {}, qst: {}, qok: {}, inl: {}, secLvl: {}, sessions: [], diff: {}, reviewed: {}, notes: {}, known: {}, drill: {}, uq: {}, star: {}, cnote: {}, myc: [] });
+const blank = () => ({ v: 1, todo: {}, items: {}, tasks: {}, quiz: {}, qzt: {}, qst: {}, qok: {}, inl: {}, secLvl: {}, bank: {}, bmerk: {}, bsen: {}, bnot: {}, sessions: [], diff: {}, reviewed: {}, notes: {}, known: {}, drill: {}, uq: {}, star: {}, cnote: {}, myc: [] });
 let S = blank();
 try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(blank(), JSON.parse(raw)); } catch (e) { /* lagring utilgjengelig: kjører i minnet */ }
 // Lokal lagring (alltid) + synk til Claude-kontoen når siden kjører som artefakt på claude.ai
@@ -645,6 +645,134 @@ function ixApply() {
     const show = (!lv || ixLv(f.c) === +lv) && (!sf || (sf === "lost" ? s.ok : sf === "ny" ? !s.n && !s.ok : !s.ok)); d.hidden = !show; n++; if (!show) h++; });
   const e = document.querySelector("[data-xn]"); if (e) e.textContent = h ? `${n - h} av ${n} vises` : "";
 }
+// ================= Oppgavebank (som STK2130) =================
+// Fire nivåer, tema og læringsmål, status (ugjort/løst/må se mer på/viktig/senere), «én av hver type» eller alle varianter.
+// Lagring: S.bank[id] = 1 løst, 0.5 løst med hjelp, 0 må se mer på · S.bmerk[id] viktig · S.bsen[id] senere · S.bnot[id] notat.
+const NIVA = ["", "Grunnleggende", "Standard", "Krevende", "Eksamenstrening"];
+const BTYPE = { opg: "Oppgave", gen: "Regneoppgave", modell: "Eksamensoppgave", kortsvar: "Kortsvar", "drøfting": "Drøfting" };
+const brng = s => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+const STOP = new Set("forklare skille mellom hvorfor kjenne hvordan analysere utlede gjøre rede vurdere bruke regne definere tolke drøfte gjengi begrunne sammenligne mellom eller under virkningen".split(" "));
+function goalWords(m) { return (m._gw = m._gw || m.goals.map(g => g.replace(/\$[^$]*\$/g, " ").toLowerCase().split(/[^a-zæøå]+/).filter(w => w.length >= 5 && !STOP.has(w)).map(w => w.slice(0, Math.max(5, w.length - 2))))); }
+function guessGoals(mid, txt) {
+  const m = MODULES[mid]; if (!m || !m.goals) return []; const t = txt.toLowerCase(), sc = goalWords(m).map(ws => ws.filter(w => t.includes(w)).length), mx = Math.max(0, ...sc);
+  return mx ? sc.map((s, i) => s === mx ? i : -1).filter(i => i >= 0).slice(0, 2) : [];
+}
+const plain = s => String(s).replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+const cutM = (s, n) => { if (s.length <= n) return s; let i = n; while (i > 0 && s[i] !== " ") i--; let c = s.slice(0, i || n); if ((c.match(/\$/g) || []).length % 2) { const j = s.indexOf("$", c.length); c = s.slice(0, j + 1); } return c + " …"; };
+const short = (s, n = 80) => { const p = plain(s).replace(/\$[^$]*\$/g, "…"); const c = p.split(/(?<=[.?!:])\s/)[0]; return (c.length > n ? c.slice(0, n - 1) + "…" : c); };
+const stegAv = a => { const p = String(a).split(/(?<=[.!?])\s+(?=[A-ZÆØÅ$(])/).map(x => x.trim()).filter(Boolean); return p.length > 1 ? p : [a]; };
+let BITEMS;
+function bankItems() {
+  if (BITEMS) return BITEMS; const L = [];
+  ALLTASKS.forEach(t => { const x = { id: t.id, kind: "opg", type: "opg", mod: t.mod, niva: t.level, goals: guessGoals(t.mod, t.q + " " + t.a), navn: t.src === "uio" ? "Seminaroppgave (UiO)" : "Oppgave", tittel: short(t.q), uio: t.src === "uio", t };
+    x.gr = [x]; L.push(x); });
+  MODS.forEach(m => (DRILL[m.id] || []).forEach((g, gi) => { const inf = genInfo(m.id)[gi]; if (!inf) return; const x = { id: `g:${m.id}:${gi}`, kind: "gen", type: "gen", mod: m.id, niva: inf.lv, goals: guessGoals(m.id, inf.title || ""), navn: "Regneoppgave", tittel: inf.title || "Regneoppgave", gi }; x.gr = [x]; L.push(x); }));
+  (window.BANKMAL || []).forEach(mal => { const g = []; for (let i = 1; i <= 6; i++) { const x = { id: `e:${mal.id}:${i}`, kind: "mal", type: mal.type, mod: mal.mod, niva: mal.niva, goals: mal.goals, navn: "Eksamensoppgave", tittel: mal.tittel, mal, seed: 90001 * i + 17, gr: g }; g.push(x); L.push(x); } });
+  (window.BANKFAST || []).forEach(o => { const x = { id: `f:${o.id}`, kind: "fast", type: o.type, mod: o.mod, niva: o.niva, goals: o.goals, navn: BTYPE[o.type], tittel: (t => t[0].toUpperCase() + t.slice(1))(o.tittel.replace(/^(Kortsvar|Drøfting): /, "")), o }; x.gr = [x]; L.push(x); });
+  return BITEMS = L;
+}
+const bst = id => { const v = (S.bank || {})[id]; return v !== undefined ? v : (S.tasks[id] && S.tasks[id].solved ? 1 : undefined); };
+const bstat = (x, all) => { const v = (all ? x.gr : [x]).map(y => bst(y.id)).filter(v => v !== undefined); return v.length ? Math.max(...v) : undefined; };
+function bset(x, v) { S.bank = S.bank || {}; S.bank[x.id] = v; if (x.kind === "opg") S.tasks[x.id] = Object.assign({}, S.tasks[x.id], { solved: v > 0 }); save(); }
+const BF = { mod: "", goal: "", status: "", niva: "", type: "", utvalg: "type", q: "" };
+const pill = (f, v, t, title) => `<button type="button" class="pill" data-bf="${f}" data-bv="${v}" aria-pressed="${String(BF[f]) === String(v)}"${title ? ` title="${esc(title)}"` : ""}>${t}</button>`;
+function bankParts(x) {
+  if (x.kind === "mal") { if (!x._e) x._e = x.mal.lag(brng(x.seed)); return x._e; }
+  if (x.kind === "fast") return { intro: x.o.intro, deler: x.o.deler };
+  if (x.kind === "opg") return { intro: x.t.q, deler: [{ steg: x.uio ? [] : stegAv(x.t.a), fasit: x.uio ? x.t.a : "" }] };
+  return null;
+}
+function bankArticle(x) {
+  const st = bst(x.id), mk = (S.bmerk || {})[x.id], sn = (S.bsen || {})[x.id], m = MODULES[x.mod];
+  const goals = x.goals.map(g => m.goals[g]).filter(Boolean), stTxt = st === 1 ? "✓ løst" : st > 0 ? "✓ løst med hjelp" : st === 0 ? "må se mer på" : "";
+  let body = "";
+  if (x.kind === "gen") body = `<div class="bgen"></div><p class="row"><button type="button" class="btn sm" data-ba="nytt">Samme type, nye tall</button></p>`;
+  else { const E = bankParts(x), multi = E.deler.length > 1 || E.deler[0].t; let k = 0;
+    body = `<div class="otekst">${E.intro}</div>${multi ? E.deler.map((d, j) => `<div class="bdel"><p><b>${"abcdefgh"[j]})</b> ${d.t || ""}</p>${(d.svar || []).map(s => `<label class="bin">${esc(s.l)} <input type="text" inputmode="decimal" autocomplete="off" data-bi="${k++}"><span></span></label>`).join("")}</div>`).join("") : ""}
+      <p class="bfb" aria-live="polite"></p><p class="row">${k ? '<button type="button" class="btn sm primary" data-ba="sjekk">Sjekk svar</button>' : ""}${E.deler.some(d => d.hint) ? '<button type="button" class="btn sm" data-ba="hint">Vis hint</button>' : ""}<button type="button" class="btn sm" data-ba="los" aria-expanded="false">Vis løsning</button>${x.kind === "mal" && BF.utvalg === "type" ? '<button type="button" class="btn sm" data-ba="variant">Samme type, nye tall</button>' : ""}</p><div class="bhint"></div><section class="blos" hidden></section>`; }
+  return `<article class="card bart" data-bid="${x.id}"><h3>${x.navn}. ${x.tittel}</h3>
+    <p class="chips"><button type="button" class="chip" data-ba="viktig" aria-pressed="${!!mk}">${mk ? "★" : "☆"} Viktig</button><button type="button" class="chip" data-ba="senere" aria-pressed="${!!sn}">⏳ For vanskelig – senere</button></p>
+    <p class="ameta"><a href="#${x.mod.toLowerCase()}">${x.mod} ${m.title}</a> · <span class="tag lv${Math.min(3, x.niva)}${x.niva === 4 ? " lv4" : ""}">${NIVA[x.niva]}</span> <span class="tag">${BTYPE[x.type]}</span>${goals.length ? `<br><span class="small">Læringsmål: ${goals.join(" · ")}</span>` : ""}<b class="bst ${st > 0 ? "ok" : st === 0 ? "bad" : ""}">${stTxt ? " · " + stTxt : ""}</b></p>
+    ${body}
+    <details class="bnot"${(S.bnot || {})[x.id] ? " open" : ""}><summary>Mine notater</summary><textarea class="note-ta" data-bnot="${x.id}" rows="2" placeholder="Hva må du huske? Lagres mens du skriver.">${esc((S.bnot || {})[x.id] || "")}</textarea></details></article>`;
+}
+function bankFilter() {
+  const A = bankItems(), q = BF.q.toLowerCase();
+  const base = A.filter(x => (BF.utvalg === "alle" || x.gr[0] === x) && (!BF.mod || x.mod === BF.mod) && (!BF.goal || x.goals.includes(+BF.goal)) && (!BF.type || x.type === BF.type) && (!q || (x.tittel + " " + plain(x.kind === "opg" ? x.t.q : x.kind === "fast" ? x.o.intro : "")).toLowerCase().includes(q)));
+  const all = BF.utvalg === "type", T = { "": () => true, ny: x => bstat(x, all) === undefined, ok: x => bstat(x, all) > 0, mer: x => bstat(x, all) === 0, viktig: x => (S.bmerk || {})[x.id], senere: x => (S.bsen || {})[x.id] };
+  const b = base.filter(x => !BF.niva || x.niva === +BF.niva);
+  return { base, b, T, all, list: b.filter(T[BF.status]).sort((p, r) => (BF.status === "" ? ((bstat(p, all) === undefined ? 0 : bstat(p, all) === 0 ? 1 : 2) - (bstat(r, all) === undefined ? 0 : bstat(r, all) === 0 ? 1 : 2)) : 0) || p.niva - r.niva) };
+}
+function bankNext() {
+  const A = bankItems().filter(x => x.gr[0] === x), ord = ["M5", "M8", "M7", "M10", "M4", "M12", "M14", "M6", "M9", "M3", "M11", "M2", "M13", "M0", "M1"];
+  for (const id of (BF.mod ? [BF.mod] : ord)) for (let n = 1; n <= 4; n++) { const xs = A.filter(x => x.mod === id && x.niva === n); if (!xs.length) continue; const ok = xs.filter(x => bstat(x, true) > 0).length; if (ok / xs.length < 0.7) return { id, n, ok, tot: xs.length }; }
+  return null;
+}
+function bankControls() {
+  const { base, b, T, all } = bankFilter(), A = bankItems().filter(x => all ? x.gr[0] === x : true), nx = bankNext();
+  const lvl = [1, 2, 3, 4].map(n => { const xs = A.filter(x => x.niva === n && (!BF.mod || x.mod === BF.mod)), l = xs.filter(x => bstat(x, all) > 0).length, f = xs.filter(x => bstat(x, all) === 0).length;
+    return `<div class="bbar"><span>${n}. ${NIVA[n]}</span><i><b class="l" style="width:${xs.length ? 100 * l / xs.length : 0}%"></b><b class="f" style="width:${xs.length ? 100 * f / xs.length : 0}%"></b></i><em>${l}/${xs.length}</em></div>`; }).join("");
+  const mods = MODS.map(m => { const xs = A.filter(x => x.mod === m.id), l = xs.filter(x => bstat(x, all) > 0).length, f = xs.filter(x => bstat(x, all) === 0).length; return xs.length ? `<button type="button" class="stolpe" data-bf="mod" data-bv="${m.id}" aria-pressed="${BF.mod === m.id}"><span>${m.id} ${m.title}</span><i><b class="l" style="width:${100 * l / xs.length}%"></b><b class="f" style="width:${100 * f / xs.length}%"></b></i><em>${l}/${xs.length}</em></button>` : ""; }).join("");
+  const m = BF.mod && MODULES[BF.mod], nn = k => base.filter(x => x.niva === k).length, ns = k => b.filter(T[k]).length;
+  return `<div class="card"><h3 style="margin-top:0">Progresjon mot eksamen${BF.mod ? ` · ${BF.mod}` : ""}</h3>${lvl}
+      <p class="small mute">Grønt = løst, rødt = må se mer på. Jobb deg oppover: få minst 70 % på ett nivå før du går videre.</p>
+      ${nx ? `<p class="note" style="margin-bottom:0"><b>Neste steg:</b> ${nx.id} ${MODULES[nx.id].title}, nivå ${nx.n} (${NIVA[nx.n].toLowerCase()}): ${nx.ok} av ${nx.tot} løst. <button type="button" class="btn sm primary" data-bnext="${nx.id}|${nx.n}">Øv på dette</button></p>` : '<p class="note">Du har minst 70 % på alle nivåer. Bruk «Må se mer på» og eksamenstrening fram mot eksamen.</p>'}</div>
+    <details class="card"${BF.mod ? "" : " open"}><summary><b>Tema (moduler)</b> <span class="small mute">klikk for å velge, klikk igjen for alle</span></summary><div class="stolper">${mods}</div></details>
+    <div class="bstyr">
+      ${m ? `<div class="piller"><span class="small mute">Læringsmål:</span>${pill("goal", "", "Alle")}${m.goals.map((g, i) => pill("goal", i, `${i + 1}. ${cutM(g, 60)} (${base.filter(x => x.goals.includes(i)).length})`, plain(g))).join("")}</div>` : ""}
+      <div class="piller">${pill("niva", "", "Alle nivåer")}${[1, 2, 3, 4].map(n => pill("niva", n, `${n}. ${NIVA[n]} (${nn(n)})`)).join("")}</div>
+      <div class="piller">${pill("status", "", `Alle (${ns("")})`)}${pill("status", "ny", `Ugjorte (${ns("ny")})`)}${pill("status", "ok", `Løste (${ns("ok")})`)}${pill("status", "mer", `Må se mer på (${ns("mer")})`)}${pill("status", "viktig", `★ Viktige (${ns("viktig")})`)}${pill("status", "senere", `⏳ Senere (${ns("senere")})`)}</div>
+      <div class="piller">${pill("type", "", "Alle typer")}${Object.entries(BTYPE).map(([k, t]) => pill("type", k, t)).join("")}</div>
+      <div class="piller">${pill("utvalg", "type", "Én av hver type")}${pill("utvalg", "alle", `Alle varianter (${bankItems().length})`)}<input type="search" id="bq" placeholder="Søk i oppgavene" value="${esc(BF.q)}" aria-label="Søk"></div>
+    </div>`;
+}
+let BV = [], BVN = 0;
+function bankMore() { const L = $("#blist"); if (!L) return; const add = BV.slice(BVN, BVN + 10); L.insertAdjacentHTML("beforeend", add.map(bankArticle).join("")); add.forEach(x => { const a = L.querySelector(`[data-bid="${x.id}"]`); if (x.kind === "gen") bankGen(a, x); renderMath(a); }); BVN += add.length;
+  const mb = $("#bmore"); if (mb) { mb.hidden = BVN >= BV.length; mb.textContent = `Vis ${Math.min(10, BV.length - BVN)} til (${BVN} av ${BV.length})`; } }
+function bankDraw(keepList) {
+  const c = $("#bctl"); if (!c) return; c.innerHTML = bankControls(); renderMath(c);
+  if (keepList) return; BV = bankFilter().list; BVN = 0; $("#blist").innerHTML = BV.length ? "" : '<p class="mute">Ingen oppgaver passer. Velg et annet filter.</p>'; bankMore();
+}
+function bankGen(a, x) { const t = a._t = build({ t: "g", m: x.mod, gi: x.gi }); a._done = false; a._seen = false; const g = a.querySelector(".bgen"); g.innerHTML = taskBody(t); renderMath(g); }
+const bfind = id => bankItems().find(x => x.id === id);
+function bankStatus(a, x) { const st = bst(x.id), e = a.querySelector(".bst"); e.className = "bst " + (st > 0 ? "ok" : st === 0 ? "bad" : ""); e.textContent = st === 1 ? " · ✓ løst" : st > 0 ? " · ✓ løst med hjelp" : st === 0 ? " · må se mer på" : ""; bankDraw(true); }
+function bankSolution(a, x) {
+  const L = a.querySelector(".blos"); if (L.innerHTML) return L; const E = bankParts(x), multi = E.deler.length > 1 || E.deler[0].t; let k = 0;
+  const steg = E.deler.flatMap((d, j) => d.steg.map(s => [multi ? `<b>${"abcdefgh"[j]})</b> ` : "", s]));
+  L.innerHTML = `<h4>Løsning</h4>${E.deler[0].fasit ? `<p>${E.deler[0].fasit}</p>` : ""}${steg.length ? `<p class="small mute">Kryss av stegene du hadde og begrunnet selv. Minst 80 % regnes som løst.</p><ol class="bsteg">${steg.map(([p, s]) => `<li><label><input type="checkbox" data-bs="${k++}"><span>${p}${s}</span></label></li>`).join("")}</ol><p class="row"><b class="bpo" aria-live="polite">0 av ${steg.length} steg</b><button type="button" class="btn sm primary" data-ba="lagre">Lagre resultatet</button></p>` : ""}`;
+  renderMath(L); return L;
+}
+document.addEventListener("click", e => {
+  const pb = e.target.closest("[data-bf]"); if (pb && $("#bctl")) { const f = pb.dataset.bf, v = pb.dataset.bv; BF[f] = pb.classList.contains("stolpe") && BF[f] === v ? "" : v; if (f === "mod") BF.goal = ""; bankDraw(); return; }
+  const nb = e.target.closest("[data-bnext]"); if (nb) { const [id, n] = nb.dataset.bnext.split("|"); Object.assign(BF, { mod: id, niva: n, status: "", goal: "", type: "" }); bankDraw(); return; }
+  if (e.target.closest("#bmore")) { bankMore(); return; }
+  const b = e.target.closest("[data-ba]"); const a = b && b.closest(".bart"); if (!a) {
+    const g = e.target.closest(".bart .bgen button"); if (!g) return; const A = g.closest(".bart"), x = bfind(A.dataset.bid); if (!A._t || A._done) return;
+    if ((g.dataset.dopt != null && A._t.mc) || g.dataset.dact === "check") keepPos(g, () => { const ok = answer(A.querySelector(".bgen"), A._t, g); A._done = true; record(A._t.ref, ok); const sol = A.querySelector(".dsol"); if (sol) { sol.innerHTML = solHTML(A._t, ok); renderMath(sol); } const f0 = bst(x.id); if (ok) { if (!(f0 >= 1)) bset(x, 1); } else if (!(f0 > 0)) bset(x, 0); bankStatus(A, x); });
+    return; }
+  const x = bfind(a.dataset.bid), act = b.dataset.ba;
+  if (act === "viktig") { S.bmerk = S.bmerk || {}; S.bmerk[x.id] = !S.bmerk[x.id]; save(); b.setAttribute("aria-pressed", S.bmerk[x.id]); b.textContent = (S.bmerk[x.id] ? "★" : "☆") + " Viktig"; bankDraw(true); return; }
+  if (act === "senere") { S.bsen = S.bsen || {}; S.bsen[x.id] = !S.bsen[x.id]; save(); b.setAttribute("aria-pressed", S.bsen[x.id]); bankDraw(true); return; }
+  if (act === "nytt") { keepPos(b, () => bankGen(a, x)); return; }
+  if (act === "variant") { const i = x.gr.findIndex(y => !document.querySelector(`[data-bid="${y.id}"]`)); const y = i >= 0 ? x.gr[i] : { ...x, id: x.id.replace(/:\d+$/, ":" + (7 + Math.floor(Math.random() * 1e6))), seed: 1 + Math.floor(Math.random() * 2e9), _e: null };
+    if (i < 0) { y.gr = x.gr; } a.insertAdjacentHTML("afterend", bankArticle(y)); const n = a.nextElementSibling; renderMath(n); b.remove(); if (i < 0) BITEMS.push(y); n.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  if (act === "hint") { const E = bankParts(x), hs = E.deler.flatMap((d, j) => (d.hint || []).map(h => [(E.deler.length > 1 ? "abcdefgh"[j] + ") " : ""), h])); a._nh = a._nh || 0; const h = hs[a._nh++]; const box = a.querySelector(".bhint"); box.insertAdjacentHTML("beforeend", `<div class="note"><b>Hint ${a._nh}.</b> ${h[0]}${h[1]}</div>`); renderMath(box.lastElementChild); if (a._nh >= hs.length) b.remove(); return; }
+  if (act === "los") { const L = bankSolution(a, x); L.hidden = !L.hidden; a._seen = true; b.textContent = L.hidden ? "Vis løsning" : "Skjul løsning"; b.setAttribute("aria-expanded", !L.hidden); return; }
+  if (act === "lagre") { const n = a.querySelectorAll("[data-bs]").length, c = a.querySelectorAll("[data-bs]:checked").length, ok = c >= 0.8 * n; bset(x, ok ? 1 : 0); a.querySelector(".bpo").textContent = `${c} av ${n} steg. ${ok ? "Lagret som løst." : "Lagt under «Må se mer på»."}`; bankStatus(a, x); return; }
+  if (act === "sjekk") { const E = bankParts(x), sv = E.deler.flatMap(d => d.svar || []), ins = [...a.querySelectorAll("[data-bi]")], fb = a.querySelector(".bfb");
+    if (ins.some(i => !i.value.trim())) { fb.textContent = "Fyll inn alle feltene først. Bruk komma eller punktum."; return; }
+    let ok = true; ins.forEach((i, j) => { const v = numIn(i.value), s = sv[j], g = !isNaN(v) && Math.abs(v - s.v) <= (s.tol || Math.max(0.015 * Math.abs(s.v), 0.02)); ok = ok && g; const sp = i.nextElementSibling; sp.className = g ? "right" : "wrong"; sp.textContent = g ? "✓" : "✗"; });
+    const f0 = bst(x.id); if (ok) { const v = a._seen ? 0.5 : 1; fb.innerHTML = a._seen ? "<b>✓ Riktig</b>, etter at du så løsningen." : "<b>✓ Alle tallsvar er riktige.</b>" + (E.deler.some(d => !d.svar) ? " Åpne løsningen for å sjekke de verbale delene." : ""); if (!(f0 >= v)) bset(x, v); }
+    else { fb.innerHTML = "<b>✗ Ikke alt stemmer ennå.</b> Prøv igjen, ta et hint eller åpne løsningen."; if (!(f0 > 0)) bset(x, 0); }
+    bankStatus(a, x); }
+});
+document.addEventListener("change", e => { const c = e.target.closest("[data-bs]"); if (c) { const a = c.closest(".bart"), n = a.querySelectorAll("[data-bs]").length; a.querySelector(".bpo").textContent = `${a.querySelectorAll("[data-bs]:checked").length} av ${n} steg`; } });
+document.addEventListener("input", e => { const t = e.target; if (t.dataset && t.dataset.bnot != null) { S.bnot = S.bnot || {}; S.bnot[t.dataset.bnot] = t.value; save(); } if (t.id === "bq") { BF.q = t.value; clearTimeout(window._bqt); window._bqt = setTimeout(() => { const p = t.selectionStart; bankDraw(); const n = $("#bq"); if (n) { n.focus(); n.setSelectionRange(p, p); } }, 250); } });
+document.addEventListener("keydown", e => { if (e.key !== "Enter" || !e.target.closest) return; const a = e.target.closest(".bart"); if (!a) return; if (e.target.dataset.bi != null) { e.preventDefault(); a.querySelector('[data-ba="sjekk"]').click(); } });
+PAGES.oppgaver = () => `<h1>Oppgavebank</h1>
+  <p>${bankItems().filter(x => x.gr[0] === x).length} oppgavetyper i fire nivåer, ordnet etter tema og læringsmål. Regneoppgavene og eksamensoppgavene får nye tall med «Samme type, nye tall». Løs på papir først. Står du fast, ta hint før løsning. Sjekk tallsvarene, eller åpne løsningen og kryss av stegene du faktisk hadde: minst 80 % regnes som løst.</p>
+  <p class="small mute">Nivå 1 Grunnleggende: begreper og enkle utregninger · Nivå 2 Standard: én modell, ett sjokk · Nivå 3 Krevende: flere steg og tolkning · Nivå 4 Eksamenstrening: hele eksamensoppgaver med delspørsmål, kortsvar og drøfting. Alle oppgavene er laget for plattformen; UiO-oppgavene viser til Canvas.</p>
+  <div id="bctl"></div><div id="blist"></div><p><button type="button" class="btn" id="bmore">Vis flere</button></p>`;
 PAGES.grundig = () => {
   const ms = deepMods();
   return `<h1>Grundig gjennomgang</h1>
@@ -962,7 +1090,7 @@ function render() {
   Object.keys(F).forEach(k => { const s = v.querySelector(`[data-filter="${k}"]`); if (s) { if (s.type === "checkbox") s.checked = !!F[k]; else s.value = F[k]; } });
   fillLists();
   WIDGETS.mount(v);
-  mountDrills(v); mountSets(v); if (v.querySelector(".deep")) ixApply();
+  mountDrills(v); mountSets(v); if (v.querySelector(".deep")) ixApply(); if ($("#bctl")) bankDraw();
   renderMath(v);
   const left = days(todayStr(), PLAN.examDate);
   setSync(sync.status);
