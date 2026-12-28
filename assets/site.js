@@ -7,7 +7,6 @@
   // Eksamensdatoer (samme som i timeplanen). Oppdateres her.
   window.EKSAMENER = [
     { fag: 'Exphil', dato: [2027, 5, 4], url: 'timeplan.html' },
-    { fag: 'ECON2220', dato: [2027, 5, 18], url: 'econ2220/' },
     { fag: 'STK2100', dato: [2027, 5, 26], url: 'stk2100/' },
     { fag: 'ECON1310', dato: [2027, 5, 28], url: 'econ1310/' },
     { fag: 'STK2130', dato: [2027, 6, 1], url: 'stk2130/' }
