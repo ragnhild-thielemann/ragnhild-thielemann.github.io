@@ -22,6 +22,9 @@ Fremdrift lagres i nettleserens localStorage.
 - `js/oppgavekort.js`: oppgave i nedtrekk med hint, steg, ny variant, merking og notat.
 - `js/hjelp.js`: panel for «Spør Claude» (krever at siden vises på claude.ai) og egne kommentarer, som lagres i nettleseren.
 
+## Gjennomregnede eksempler
+- `js/innhold/eksempler.js`: to eksempler til hvert fagavsnitt, i tillegg til dem i teksten. Formatet står øverst i filen. Tallene kontrollregnes i `test/eksempelsjekk.js`.
+
 ## Oppgavebank og quiz
 - `js/bank.js`: oppgavebanken og oppgavefanen i modulene (åpne oppgaver, filterknapper, avkryssing av steg), quizen og eksamensquizen.
 - `js/innhold/quiz2.js`: 112 vanskelige spørsmål og 84 eksamensspørsmål. Nye spørsmål legges sist i listen, siden plassen er id-en.
