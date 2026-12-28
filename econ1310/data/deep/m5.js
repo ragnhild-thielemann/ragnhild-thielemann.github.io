@@ -108,7 +108,7 @@ $$\Delta Y = \frac{\Delta X}{M},\quad \Delta C = c_1(1-t)\Delta Y,\quad \Delta I
 <p><b>Generelt:</b> $\Delta(X-Q) = \Delta X(1 - a/M) = \Delta X\,\frac{1 - c_1(1-t) - b_1}{M}$. Nettoeksporten faller, men mindre enn eksporten, fordi også importen faller.</p>
 <div data-ov="m5-7a"></div>`,
 checks: [
-{ id: 'm5-7a', q: R`Samme tall ($c_1 = 0{,}8$, $t = 0{,}25$, $b_1 = 0{,}1$, $a = 0{,}2$). Eksporten faller med 15. Finn $\Delta Y$, endringen i budsjettbalansen $\Delta B$ og $\Delta(X-Q)$.`, fields: [{ label: 'ΔY', ans: -30, tol: 0.05 }, { label: 'ΔB', ans: -7.5, tol: 0.05 }, { label: 'Δ(X−Q)', ans: -9, tol: 0.05 }], why: R`$\Delta Y = -15/0{,}5 = -30$. $\Delta B = \Delta T = 0{,}25\cdot(-30) = -7{,}5$. $\Delta Q = 0{,}2\cdot(-30) = -6$, så $\Delta(X-Q) = -15 + 6 = -9$.` }
+{ id: 'm5-7a', lv: 3, q: R`Samme tall ($c_1 = 0{,}8$, $t = 0{,}25$, $b_1 = 0{,}1$, $a = 0{,}2$). Eksporten faller med 15. Finn $\Delta Y$, endringen i budsjettbalansen $\Delta B$ og $\Delta(X-Q)$.`, fields: [{ label: 'ΔY', ans: -30, tol: 0.05 }, { label: 'ΔB', ans: -7.5, tol: 0.05 }, { label: 'Δ(X−Q)', ans: -9, tol: 0.05 }], why: R`$\Delta Y = -15/0{,}5 = -30$. $\Delta B = \Delta T = 0{,}25\cdot(-30) = -7{,}5$. $\Delta Q = 0{,}2\cdot(-30) = -6$, så $\Delta(X-Q) = -15 + 6 = -9$.` }
 ] },
 
 { title: 'Spareparadokset', html: R`
@@ -137,7 +137,7 @@ checks: [
 <div data-ov="m5-9b"></div>`,
 checks: [
 { id: 'm5-9a', q: R`Hvorfor kalles skattesystemet en automatisk stabilisator?`, opts: [R`Fordi Stortinget vedtar nye skatter i hver lavkonjunktur`, R`Fordi skatteinngangen faller av seg selv når inntekten faller, og det demper fallet i disponibel inntekt og konsum`, R`Fordi skattene alltid er like store`, R`Fordi høyere skatt øker multiplikatoren`], a: 1, why: R`Med $T = z^T + tY$ faller skattene automatisk når $Y$ faller. Høyere $t$ gir større $M$ og mindre utslag, uten noe vedtak.` },
-{ id: 'm5-9b', q: R`$c_1 = 0{,}8$. Investeringene faller med 8. Hvor mye må (i) $G$ økes, eller (ii) $z^T$ endres, for å holde $Y$ uendret?`, fields: [{ label: '(i) ΔG', ans: 8, tol: 0.05 }, { label: '(ii) Δz^T', ans: -10, tol: 0.05 }], why: R`(i) $\Delta G = -\Delta z^I = 8$. (ii) $\Delta z^T = \Delta z^I/c_1 = -8/0{,}8 = -10$. Skatteletten må være større og svekker budsjettet med 10 mot 8.` }
+{ id: 'm5-9b', lv: 3, q: R`$c_1 = 0{,}8$. Investeringene faller med 8. Hvor mye må (i) $G$ økes, eller (ii) $z^T$ endres, for å holde $Y$ uendret?`, fields: [{ label: '(i) ΔG', ans: 8, tol: 0.05 }, { label: '(ii) Δz^T', ans: -10, tol: 0.05 }], why: R`(i) $\Delta G = -\Delta z^I = 8$. (ii) $\Delta z^T = \Delta z^I/c_1 = -8/0{,}8 = -10$. Skatteletten må være større og svekker budsjettet med 10 mot 8.` }
 ] },
 
 { title: 'Mål om budsjettbalanse forsterker svingningene', html: R`
@@ -149,7 +149,7 @@ $$\Delta z^T = -\frac{t\Delta z^I}{M - c_1t} > 0,\qquad \Delta Y = \frac{\Delta 
 <p><b>Tall:</b> $M - c_1t = 0{,}5 - 0{,}2 = 0{,}3$. Med $\Delta z^I = -10$: $\Delta Y = -33{,}3$ mot $-20$ uten budsjettmål. $\Delta z^T = 2{,}5/0{,}3 \approx 8{,}33$. Kontroll: $\Delta T = 8{,}33 + 0{,}25\cdot(-33{,}3) = 0$ ✓.</p>
 <div data-ov="m5-10a"></div>`,
 checks: [
-{ id: 'm5-10a', q: R`Samme tall, men $\Delta z^I = -6$. Myndighetene holder budsjettet i balanse. Finn $\Delta Y$ og $\Delta z^T$.`, fields: [{ label: 'ΔY', ans: -20, tol: 0.05 }, { label: 'Δz^T', ans: 5, tol: 0.05 }], why: R`$\Delta Y = -6/0{,}3 = -20$. $\Delta z^T = -0{,}25\cdot(-6)/0{,}3 = 5$. Kontroll: $\Delta T = 5 + 0{,}25\cdot(-20) = 0$ ✓. Uten budsjettmål ville $\Delta Y = -12$.` }
+{ id: 'm5-10a', lv: 3, q: R`Samme tall, men $\Delta z^I = -6$. Myndighetene holder budsjettet i balanse. Finn $\Delta Y$ og $\Delta z^T$.`, fields: [{ label: 'ΔY', ans: -20, tol: 0.05 }, { label: 'Δz^T', ans: 5, tol: 0.05 }], why: R`$\Delta Y = -6/0{,}3 = -20$. $\Delta z^T = -0{,}25\cdot(-6)/0{,}3 = 5$. Kontroll: $\Delta T = 5 + 0{,}25\cdot(-20) = 0$ ✓. Uten budsjettmål ville $\Delta Y = -12$.` }
 ] },
 
 { title: 'Slik skriver du Keynes-oppgaven på eksamen', html: R`

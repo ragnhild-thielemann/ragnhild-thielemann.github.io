@@ -237,3 +237,14 @@ details.ix>summary::-webkit-details-marker{display:none}
 .ixmenu{display:flex;gap:8px;margin:.5em 0 0}
 .slv{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:18px 0 4px;padding-top:10px;border-top:1px dashed var(--line2);font-size:.88rem;color:var(--muted)}
 .slv span{margin-right:4px}.slv .btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+details.dset{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);margin:18px 0 6px}
+details.dset>summary{cursor:pointer;padding:10px 14px;display:flex;gap:12px;flex-wrap:wrap;align-items:baseline;font-weight:600}
+details.dset>summary small{font-weight:400;color:var(--muted)}
+.dsb{padding:0 14px 12px}
+details.tc{border:1px solid var(--line);border-radius:8px;margin:8px 0;background:var(--bg)}
+details.tc>summary{cursor:pointer;padding:8px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tcn{font-weight:600}.tcs{margin-left:auto;font-size:.82rem;font-style:normal;color:var(--muted)}
+.tcs.r1{color:var(--bad)}.tcs.r2{color:var(--accent)}.tcs.r3{color:var(--ok);font-weight:600}
+.tcb{padding:0 12px 10px;background:var(--panel);border-radius:0 0 8px 8px}
+.ixbar select{padding:4px 8px;border:1px solid var(--line2);border-radius:6px;background:var(--panel);color:var(--ink);font:inherit;font-size:.88rem}
+details.ix>summary .tag{margin:0}

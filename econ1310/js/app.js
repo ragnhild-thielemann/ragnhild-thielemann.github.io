@@ -502,7 +502,7 @@ function ixWrap(c, label) {
   const s = inl(c.id), body = c.opts
     ? `<div class="ixopts">${c.opts.map((o, i) => `<button type="button" class="opt" data-io="${i}">${o}</button>`).join("")}</div>`
     : `<div class="ixfields">${c.fields.map((f, i) => `<label>${f.label} <input type="text" inputmode="decimal" data-if="${i}" autocomplete="off"></label>`).join("")}<button type="button" class="btn sm primary" data-ia="check">Sjekk</button></div>`;
-  return `<details class="ix${s.ok ? " solved" : ""}" data-ix="${c.id}"${s.ok ? "" : " open"}><summary><span class="ixl">✎ Øvingsoppgave ${label}</span>${ixStatus(c)}</summary>
+  return `<details class="ix${s.ok ? " solved" : ""}" data-ix="${c.id}"${s.ok ? "" : " open"}><summary><span class="ixl">✎ Øvingsoppgave ${label}</span><span class="tag lv${ixLv(c)}">${LV[ixLv(c)]}</span>${ixStatus(c)}</summary>
     <div class="ixb"><div class="ixq">${c.q}</div>${body}<p class="ixfb" aria-live="polite"></p><div class="expl" hidden>${c.why}</div>
     <p class="ixmenu"><button type="button" class="btn sm" data-ia="show">Vis løsning</button>${s.ok ? "" : '<button type="button" class="btn sm" data-ia="done">Merk som løst</button>'}</p></div></details>`;
 }
@@ -530,7 +530,9 @@ function deepPage(m) {
     <div class="callout">${d.intro}<p style="margin:.6em 0 0"><b data-dtot>${c.n} øvingsoppgaver underveis – ${c.ok} løst</b></p></div>
     ${deepTOC(m)}
     <div class="ixbar"><button type="button" class="btn sm" data-ixb="open">Åpne alle</button><button type="button" class="btn sm" data-ixb="close">Legg sammen alle</button><button type="button" class="btn sm" data-ixb="solved">Legg sammen løste</button></div>
-    <div class="deep" data-deep="${m.id}">${d.sections.map((s, i) => `<section class="sec" id="d-${m.id}-${i}"><h2>${i + 1}. ${s.title}</h2>${deepBody(s, i)}${secLvlHTML(`${m.id}-${i}`)}</section>`).join("")}</div>
+    <div class="ixbar">${ixFilterHTML()}</div>
+    <div class="deep" data-deep="${m.id}">${d.sections.map((s, i) => `<section class="sec" id="d-${m.id}-${i}"><h2>${i + 1}. ${s.title}</h2>${deepBody(s, i)}${dsetHTML(m.id, i)}${secLvlHTML(`${m.id}-${i}`)}</section>`).join("")}</div>
+    <section class="sec"><h2>Alle oppgaver i ${m.id}</h2><p>Hele oppgavebanken for modulen, også spørsmål som ikke hører til et bestemt avsnitt.</p>${dsetHTML(m.id, "all", "Oppgavesett for hele modulen")}</section>
     <p><a href="#${m.id.toLowerCase()}" data-jump="s-test">Ta kunnskapstesten for ${m.id} →</a></p>`;
 }
 function deepRefresh(mid) {
@@ -574,6 +576,75 @@ document.addEventListener("click", e => {
     } else if (b.dataset.ia === "done") { S.inl[c.id] = Object.assign({ n: 0 }, S.inl[c.id], { ok: 1 }); save(); box.querySelector(".ixst").outerHTML = ixStatus(c); box.classList.add("solved"); b.remove(); deepRefresh(f.mid); }
   });
 });
+// ---- Oppgavesett per avsnitt (som STK2130): nivå, status sett/ikke sett, type, nummererte oppgaver i nedtrekk ----
+const RK = ["Ikke sett", "Feil sist", "Sett", "Mestret"];
+const ixLv = c => c.lv || (c.opts ? 1 : 2);
+function dsRefs(mid, sec) {
+  if (sec === "all") return refs(mid);
+  const sp = ((window.DEEPT || {})[mid] || [])[sec]; if (!sp) return [];
+  const gi = genInfo(mid);
+  return [...(sp.g || []).filter(g => gi[g]).map(g => ({ t: "g", m: mid, gi: g, lv: gi[g].lv })), ...(sp.u || []).filter(i => (UQ[mid] || [])[i]).map(i => ({ t: "u", m: mid, i, lv: uqLv(mid, i) }))];
+}
+const rkTxt = r => { const k = rankOf(r); return r.t === "g" && k === 2 ? "Sett" : r.t === "u" && k === 2 ? "Én gang riktig" : RK[k]; };
+const DSF = {};
+function dsCount(rs) { const k = rs.map(rankOf); return `${rs.length} oppgaver · ${k.filter(x => x === 0).length} ikke sett · ${k.filter(x => x === 1).length} feil sist · ${k.filter(x => x === 3).length} mestret`; }
+function dsetHTML(mid, sec, title) {
+  const rs = dsRefs(mid, sec); if (!rs.length) return "";
+  return `<details class="dset" data-ds="${mid}|${sec}"><summary><span>${title || "Oppgavesett til avsnittet"}</span><small data-dsc>${dsCount(rs)}</small></summary><div class="dsb"></div></details>`;
+}
+function dsDraw(w) {
+  const [mid, s] = w.dataset.ds.split("|"), sec = s === "all" ? "all" : +s, f = DSF[w.dataset.ds] = DSF[w.dataset.ds] || { lv: "", st: "", ty: "", n: 20 };
+  const all = dsRefs(mid, sec).map((r, k) => ({ r, k })), pre = sec === "all" ? "" : `${sec + 1}.`;
+  let xs = all.filter(({ r }) => (!f.lv || r.lv === +f.lv) && (!f.ty || r.t === f.ty) && (f.st === "" || (f.st === "02" ? rankOf(r) < 3 : rankOf(r) === +f.st)));
+  xs.sort((a, b) => rankOf(a.r) - rankOf(b.r) || a.k - b.k);
+  const shown = xs.slice(0, f.n), sel = (k, opts) => `<select data-dsf="${k}">${opts.map(([v, t]) => `<option value="${v}"${String(f[k]) === v ? " selected" : ""}>${t}</option>`).join("")}</select>`;
+  w.querySelector(".dsb").innerHTML = `<div class="filters">${sel("lv", [["", "Alle nivåer"], ["1", "Lett"], ["2", "Middels"], ["3", "Vanskelig"]])}${sel("st", [["", "Alle"], ["0", "Ikke sett"], ["1", "Feil sist"], ["02", "Ikke mestret"], ["3", "Mestret"]])}${sel("ty", [["", "Blandet"], ["u", "Forståelse"], ["g", "Regning"]].concat(sec === "all" ? [["c", "Begreper"]] : []))}${sel("n", [["10", "10 om gangen"], ["20", "20 om gangen"], ["50", "50 om gangen"], ["1000", "Alle"]])}</div>
+    <p class="small mute">${xs.length} passer valget. Ikke sett kommer først, så feil sist. Regneoppgavene får nye tall med «Ny variant».</p>
+    <div class="tcl">${shown.map(({ r, k }) => `<details class="tc" data-tk="${k}"><summary><span class="tcn">Oppgave ${pre}${k + 1}</span><span class="tag lv${r.lv}">${LV[r.lv]}</span><span class="tag${r.t === "g" ? " gen" : ""}">${r.t === "g" ? "Regning" : r.t === "c" ? "Begrep" : "Forståelse"}</span><em class="tcs r${rankOf(r)}">${rkTxt(r)}</em></summary><div class="tcb"></div></details>`).join("") || '<p class="mute">Ingen oppgaver passer. Velg et annet nivå eller en annen status.</p>'}</div>
+    ${xs.length > shown.length ? `<p><button type="button" class="btn sm" data-dsm>Vis flere (${xs.length - shown.length} igjen)</button></p>` : ""}`;
+}
+function tcRef(tc) { const w = tc.closest(".dset"), [mid, s] = w.dataset.ds.split("|"); return dsRefs(mid, s === "all" ? "all" : +s)[+tc.dataset.tk]; }
+function tcBuild(tc) {
+  const r = tcRef(tc), t = tc._t = build(r); tc._done = false;
+  const b = tc.querySelector(".tcb"); b.innerHTML = taskBody(t) + (r.t === "g" ? '<div class="filters"><button type="button" class="btn sm" data-tcv>Ny variant med nye tall</button></div>' : "");
+  renderMath(b);
+}
+function tcFinish(tc, ok) {
+  if (tc._done) return; tc._done = true; const t = tc._t; record(t.ref, ok);
+  const sol = tc.querySelector(".dsol"); sol.innerHTML = solHTML(t, ok); renderMath(sol);
+  const e = tc.querySelector(".tcs"); e.textContent = rkTxt(t.ref); e.className = `tcs r${rankOf(t.ref)}`;
+  const w = tc.closest(".dset"), [mid, s] = w.dataset.ds.split("|"); w.querySelector("[data-dsc]").textContent = dsCount(dsRefs(mid, s === "all" ? "all" : +s));
+}
+document.addEventListener("toggle", e => {
+  const d = e.target; if (!d.matches) return;
+  if (d.matches("details.dset") && d.open && !d.querySelector(".tcl")) dsDraw(d);
+  else if (d.matches("details.tc") && d.open && !d._t) tcBuild(d);
+}, true);
+document.addEventListener("change", e => {
+  const s = e.target.closest("[data-dsf]"); if (s) { const w = s.closest(".dset"); DSF[w.dataset.ds][s.dataset.dsf] = s.dataset.dsf === "n" ? +s.value : s.value; dsDraw(w); return; }
+  const x = e.target.closest("[data-xf]"); if (x) { F["x" + x.dataset.xf] = x.value; ixApply(); }
+});
+document.addEventListener("click", e => {
+  const m = e.target.closest("[data-dsm]"); if (m) { const w = m.closest(".dset"), f = DSF[w.dataset.ds]; f.n += f.n >= 50 ? 50 : f.n; keepPos(m, () => dsDraw(w)); return; }
+  const tc = e.target.closest("details.tc"); if (!tc || !tc._t || !e.target.closest(".tcb")) return;
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.hasAttribute("data-tcv")) { keepPos(b, () => tcBuild(tc)); return; }
+  if (tc._done) return;
+  if (b.dataset.dopt != null && tc._t.mc) keepPos(b, () => tcFinish(tc, answer(tc.querySelector(".tcb"), tc._t, b)));
+  else if (b.dataset.dact === "check") keepPos(b, () => tcFinish(tc, answer(tc.querySelector(".tcb"), tc._t, b)));
+});
+document.addEventListener("keydown", e => { if (e.key !== "Enter" || e.target.dataset.dfield == null) return; const tc = e.target.closest("details.tc"); if (!tc || tc._done) return; e.preventDefault(); keepPos(e.target, () => tcFinish(tc, answer(tc.querySelector(".tcb"), tc._t))); });
+// Filter for øvingsoppgavene i teksten
+function ixFilterHTML() {
+  const o = (k, opts) => `<select data-xf="${k}">${opts.map(([v, t]) => `<option value="${v}"${(F["x" + k] || "") === v ? " selected" : ""}>${t}</option>`).join("")}</select>`;
+  return `<span class="small mute">Vis øvingsoppgaver i teksten:</span>${o("lv", [["", "Alle nivåer"], ["1", "Lett"], ["2", "Middels"], ["3", "Vanskelig"]])}${o("st", [["", "Alle"], ["ny", "Ikke prøvd"], ["ikke", "Ikke løst"], ["lost", "Løst"]])}<span class="small mute" data-xn></span>`;
+}
+function ixApply() {
+  let n = 0, h = 0;
+  document.querySelectorAll("details.ix").forEach(d => { const f = deepFind(d.dataset.ix); if (!f) return; const s = inl(f.c.id), st = s.ok ? "lost" : "ikke", lv = F.xlv || "", sf = F.xst || "";
+    const show = (!lv || ixLv(f.c) === +lv) && (!sf || (sf === "lost" ? s.ok : sf === "ny" ? !s.n && !s.ok : !s.ok)); d.hidden = !show; n++; if (!show) h++; });
+  const e = document.querySelector("[data-xn]"); if (e) e.textContent = h ? `${n - h} av ${n} vises` : "";
+}
 PAGES.grundig = () => {
   const ms = deepMods();
   return `<h1>Grundig gjennomgang</h1>
@@ -891,7 +962,7 @@ function render() {
   Object.keys(F).forEach(k => { const s = v.querySelector(`[data-filter="${k}"]`); if (s) { if (s.type === "checkbox") s.checked = !!F[k]; else s.value = F[k]; } });
   fillLists();
   WIDGETS.mount(v);
-  mountDrills(v); mountSets(v);
+  mountDrills(v); mountSets(v); if (v.querySelector(".deep")) ixApply();
   renderMath(v);
   const left = days(todayStr(), PLAN.examDate);
   setSync(sync.status);

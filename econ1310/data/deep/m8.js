@@ -77,7 +77,7 @@ $$\boxed{\,\Delta Y = \frac{\Delta A - h\,\Delta B}{M + hk}\,},\qquad \Delta i =
 <div data-ov="m8-4a"></div>
 <div data-ov="m8-4b"></div>`,
 checks: [
-{ id: 'm8-4a', q: R`Med tallene over: husholdningene blir mer forsiktige, $\Delta z^C = -2{,}7$. Finn $\Delta Y$, $\Delta i$ og $\Delta\pi$.`, fields: [{ label: 'ΔY', ans: -1, tol: 0.01 }, { label: 'Δi', ans: -1.1, tol: 0.01 }, { label: 'Δπ', ans: -0.4, tol: 0.01 }], why: R`$\Delta Y = -2{,}7/2{,}7 = -1$. $\Delta i = 1{,}1\cdot(-1) = -1{,}1$. $\Delta\pi = 0{,}4\cdot(-1) = -0{,}4$. Kontroll: $0{,}5\cdot(-1) = -0{,}5$ og $-2{,}7 - 2\cdot(-1{,}1) = -0{,}5$ ✓.` },
+{ id: 'm8-4a', lv: 3, q: R`Med tallene over: husholdningene blir mer forsiktige, $\Delta z^C = -2{,}7$. Finn $\Delta Y$, $\Delta i$ og $\Delta\pi$.`, fields: [{ label: 'ΔY', ans: -1, tol: 0.01 }, { label: 'Δi', ans: -1.1, tol: 0.01 }, { label: 'Δπ', ans: -0.4, tol: 0.01 }], why: R`$\Delta Y = -2{,}7/2{,}7 = -1$. $\Delta i = 1{,}1\cdot(-1) = -1{,}1$. $\Delta\pi = 0{,}4\cdot(-1) = -0{,}4$. Kontroll: $0{,}5\cdot(-1) = -0{,}5$ og $-2{,}7 - 2\cdot(-1{,}1) = -0{,}5$ ✓.` },
 { id: 'm8-4b', q: R`Hvorfor kan vi løse IS og RR før vi ser på PK?`, opts: [R`Fordi PK ikke påvirker renta`, R`Fordi RR allerede har PK innsatt, så IS og RR inneholder bare $Y$ og $i$ som ukjente`, R`Fordi inflasjonen er eksogen`, R`Fordi PK er vannrett`], a: 1, why: R`RR er renteregelen med PK satt inn for $\pi$. Dermed er inflasjonens rolle allerede med i RR, og systemet IS–RR har to ukjente. PK brukes etterpå for å regne ut $\pi$ for den $Y$ vi fant.` }
 ] },
 
@@ -105,7 +105,7 @@ $$\Delta Y = -\frac{hd_1\Delta z^\pi}{M + hk},\qquad \Delta\pi = \Delta z^\pi + 
 <p>Med $d_2 = 0$ (streng inflasjonsstyring) faller BNP mer, men inflasjonen stiger mindre. Med høy $d_2$ (fleksibel styring) tillates mer inflasjon for å skåne produksjonen. Dette var kjernen i drøftingen i V25: en sentralbanksjef med inflasjon over målet og svak økonomi.</p>
 <div data-ov="m8-6b"></div>`,
 checks: [
-{ id: 'm8-6a', q: R`Samme kostnadssjokk ($\Delta z^\pi = 1$), men streng inflasjonsstyring: $d_2 = 0$. Finn $\Delta Y$ og $\Delta\pi$.`, fields: [{ label: 'ΔY', ans: -1.765, tol: 0.01 }, { label: 'Δπ', ans: 0.294, tol: 0.01 }], why: R`$k = 1{,}5\cdot 0{,}4 = 0{,}6$, $M + hk = 0{,}5 + 1{,}2 = 1{,}7$. $\Delta Y = -3/1{,}7 \approx -1{,}76$. $\Delta\pi = 1 - 0{,}4\cdot 1{,}76 \approx 0{,}29$. Sammenlignet med $d_2 = 0{,}5$ faller BNP mer ($-1{,}76$ mot $-1{,}11$), men inflasjonen stiger mindre ($0{,}29$ mot $0{,}56$).` },
+{ id: 'm8-6a', lv: 3, q: R`Samme kostnadssjokk ($\Delta z^\pi = 1$), men streng inflasjonsstyring: $d_2 = 0$. Finn $\Delta Y$ og $\Delta\pi$.`, fields: [{ label: 'ΔY', ans: -1.765, tol: 0.01 }, { label: 'Δπ', ans: 0.294, tol: 0.01 }], why: R`$k = 1{,}5\cdot 0{,}4 = 0{,}6$, $M + hk = 0{,}5 + 1{,}2 = 1{,}7$. $\Delta Y = -3/1{,}7 \approx -1{,}76$. $\Delta\pi = 1 - 0{,}4\cdot 1{,}76 \approx 0{,}29$. Sammenlignet med $d_2 = 0{,}5$ faller BNP mer ($-1{,}76$ mot $-1{,}11$), men inflasjonen stiger mindre ($0{,}29$ mot $0{,}56$).` },
 { id: 'm8-6b', q: R`Hvilken påstand om et midlertidig kostnadssjokk er mest i tråd med fleksibel inflasjonsstyring?`, opts: [R`Renta må heves så mye at inflasjonen er uendret`, R`Sentralbanken kan se gjennom noe av sjokket hvis forventningene er forankret, og dermed skåne produksjonen`, R`Renta bør settes ned for å motvirke fallet i BNP`, R`Kostnadssjokk påvirker ikke inflasjonen på sikt uansett hva banken gjør`], a: 1, why: R`Med forankrede forventninger forsvinner et midlertidig sjokk av seg selv. Å holde inflasjonen helt uendret ville kreve et stort fall i BNP. Er sjokket stort eller varig, må banken likevel reagere for å beskytte forventningene.` }
 ] },
 
@@ -122,7 +122,7 @@ $$\Delta Y = \frac{h(1 - d_1)\,\Delta\pi^e}{M + hk} .$$
 <div data-ov="m8-7b"></div>`,
 checks: [
 { id: 'm8-7a', q: R`Anta $d_1 = 0{,}8$ (resten som før, men $k = 0{,}8\cdot 0{,}4 + 0{,}5 = 0{,}82$). Forventningene øker med 1. Hva skjer med BNP?`, opts: [R`BNP øker, fordi realrenta faller`, R`BNP faller, fordi nominell rente øker`, R`BNP er uendret`, R`BNP faller, fordi PK skifter opp`], a: 0, why: R`Telleren er $h(1 - d_1)\Delta\pi^e = 2\cdot 0{,}2 = 0{,}4 > 0$. Nominell rente øker mindre enn forventningene, så realrenta faller og etterspørselen øker. Inflasjonen stiger da ytterligere: politikken er destabiliserende.` },
-{ id: 'm8-7b', q: R`Med $d_1 = 1{,}5$ og $\Delta\pi^e = 2$ (resten som i eksemplet): finn $\Delta Y$.`, fields: [{ label: 'ΔY', ans: -0.741, tol: 0.01 }], why: R`$\Delta Y = h(1 - d_1)\Delta\pi^e/(M + hk) = 2\cdot(-0{,}5)\cdot 2/2{,}7 = -2/2{,}7 \approx -0{,}74$.` }
+{ id: 'm8-7b', lv: 3, q: R`Med $d_1 = 1{,}5$ og $\Delta\pi^e = 2$ (resten som i eksemplet): finn $\Delta Y$.`, fields: [{ label: 'ΔY', ans: -0.741, tol: 0.01 }], why: R`$\Delta Y = h(1 - d_1)\Delta\pi^e/(M + hk) = 2\cdot(-0{,}5)\cdot 2/2{,}7 = -2/2{,}7 \approx -0{,}74$.` }
 ] },
 
 { title: 'Pengepolitiske skift: inflasjonsmål og z^i', html: R`
@@ -146,7 +146,7 @@ $$\Delta Y = \frac{\Delta G}{M + hk} < \frac{\Delta G}{M} .$$
 <p><b>For drøftingen:</b> finanspolitikken er svakere når sentralbanken motvirker den, men sterkere ved nullgrensen eller fast valutakurs, der renta ikke reagerer (vannrett RR). Det er argumentet for at finanspolitikken tar en større rolle i dype kriser.</p>
 <div data-ov="m8-9b"></div>`,
 checks: [
-{ id: 'm8-9a', q: R`$\Delta G = 5{,}4$ med tallene fra eksemplet. Finn $\Delta Y$ og endringen i privat etterspørsel $\Delta C + \Delta I$.`, fields: [{ label: 'ΔY', ans: 2.0, tol: 0.01 }, { label: 'ΔC + ΔI', ans: -3.4, tol: 0.01 }], why: R`$\Delta Y = 5{,}4/2{,}7 = 2$. $\Delta C + \Delta I = 2 - 5{,}4 = -3{,}4$. Renta øker med $1{,}1\cdot 2 = 2{,}2$ prosentpoeng, og det trekker privat etterspørsel ned.` },
+{ id: 'm8-9a', lv: 3, q: R`$\Delta G = 5{,}4$ med tallene fra eksemplet. Finn $\Delta Y$ og endringen i privat etterspørsel $\Delta C + \Delta I$.`, fields: [{ label: 'ΔY', ans: 2.0, tol: 0.01 }, { label: 'ΔC + ΔI', ans: -3.4, tol: 0.01 }], why: R`$\Delta Y = 5{,}4/2{,}7 = 2$. $\Delta C + \Delta I = 2 - 5{,}4 = -3{,}4$. Renta øker med $1{,}1\cdot 2 = 2{,}2$ prosentpoeng, og det trekker privat etterspørsel ned.` },
 { id: 'm8-9b', q: R`Når virker finanspolitikk sterkest i denne modellen?`, opts: [R`Når RR er bratt`, R`Når renta står fast, for eksempel ved nullgrensen`, R`Når $h$ er stor`, R`Når $d_1$ er stor`], a: 1, why: R`Med fast rente er $k = 0$ i praksis, og multiplikatoren blir $1/M$. En bratt RR, stor $h$ eller stor $d_1$ gir alle mer fortrengning.` }
 ] },
 

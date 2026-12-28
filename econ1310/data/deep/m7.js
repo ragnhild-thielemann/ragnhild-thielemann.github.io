@@ -60,7 +60,7 @@ $$\pi_t = \pi_{t-1} - b(u_t - u^n) + z^\pi_t \quad\Longleftrightarrow\quad \Delt
 <div data-ov="m7-5a"></div>
 <div data-ov="m7-5b"></div>`,
 checks: [
-{ id: 'm7-5a', q: R`Adaptive forventninger, $\pi_0 = 2$, $b = 0{,}5$, $u^n = 4$. Ledigheten holdes på 2 % i fire år. Finn inflasjonen i år 4.`, fields: [{ label: 'π₄ (%)', ans: 6, tol: 0.01 }], why: R`$\Delta\pi = -0{,}5\cdot(2 - 4) = 1$ prosentpoeng per år. Etter fire år: $2 + 4 = 6$ %.` },
+{ id: 'm7-5a', lv: 3, q: R`Adaptive forventninger, $\pi_0 = 2$, $b = 0{,}5$, $u^n = 4$. Ledigheten holdes på 2 % i fire år. Finn inflasjonen i år 4.`, fields: [{ label: 'π₄ (%)', ans: 6, tol: 0.01 }], why: R`$\Delta\pi = -0{,}5\cdot(2 - 4) = 1$ prosentpoeng per år. Etter fire år: $2 + 4 = 6$ %.` },
 { id: 'm7-5b', q: R`Hva er hovedforskjellen på statiske og adaptive forventninger for politikken?`, opts: [R`Med adaptive forventninger finnes ingen avveining, heller ikke på kort sikt`, R`Med adaptive forventninger finnes avveiningen bare på kort sikt; på lang sikt er ledigheten gitt av $u^n$`, R`Med statiske forventninger er kurven loddrett`, R`Det er ingen forskjell på lang sikt`], a: 1, why: R`Med adaptive forventninger kan ledigheten holdes under $u^n$ en stund, men da stiger inflasjonen år for år. Etter hvert må politikken strammes inn, og ledigheten går tilbake mot $u^n$.` }
 ] },
 
@@ -71,7 +71,7 @@ $$\sum_t \Delta\pi_t = -b\sum_t (u_t - u^n) = -4 \quad\Longrightarrow\quad \sum_
 <p><b>Troverdighet.</b> Hvis forventningene er <b>forankret</b> i inflasjonsmålet og faller av seg selv, skifter PK ned uten at ledigheten må opp like mye. Det er et hovedargument for et troverdig inflasjonsmål.</p>
 <div data-ov="m7-6a"></div>`,
 checks: [
-{ id: 'm7-6a', q: R`$b = 0{,}4$. Inflasjonen skal ned fra 5 % til 2 % med adaptive forventninger. Hvor mange prosentpoeng-år med ledighet over $u^n$ trengs? Og hvor høy må ledigheten være hvert år hvis det skal skje på tre år og $u^n = 4$?`, fields: [{ label: 'Prosentpoeng-år', ans: 7.5, tol: 0.01 }, { label: 'u hvert år (%)', ans: 6.5, tol: 0.01 }], why: R`$\sum(u - u^n) = 3/0{,}4 = 7{,}5$. Fordelt på tre år: $2{,}5$ per år, så $u = 4 + 2{,}5 = 6{,}5$ %.` }
+{ id: 'm7-6a', lv: 3, q: R`$b = 0{,}4$. Inflasjonen skal ned fra 5 % til 2 % med adaptive forventninger. Hvor mange prosentpoeng-år med ledighet over $u^n$ trengs? Og hvor høy må ledigheten være hvert år hvis det skal skje på tre år og $u^n = 4$?`, fields: [{ label: 'Prosentpoeng-år', ans: 7.5, tol: 0.01 }, { label: 'u hvert år (%)', ans: 6.5, tol: 0.01 }], why: R`$\sum(u - u^n) = 3/0{,}4 = 7{,}5$. Fordelt på tre år: $2{,}5$ per år, så $u = 4 + 2{,}5 = 6{,}5$ %.` }
 ] },
 
 { title: 'Mekanismer tilbake mot likevekt, asymmetri og hysterese', html: R`
@@ -94,7 +94,7 @@ $$\pi = \pi^e - b\Big(-\gamma\,\frac{Y - Y^n}{Y^n}\Big) + z^\pi = \pi^e + \under
 <p>Det er PK-kurven i IS–RR–PK, med $\beta = b\gamma > 0$. Positivt BNP-gap betyr ledighet under $u^n$ og høyere inflasjon. (Holden kap. 8 viser utregningen i detalj.)</p>
 <div data-ov="m7-8a"></div>`,
 checks: [
-{ id: 'm7-8a', q: R`$b = 0{,}5$, $\gamma = 0{,}4$, $u^n = 4$, $\pi^e = 2$, $z^\pi = 0$. BNP-gapet er 2 %. Finn $\beta$, ledigheten og inflasjonen.`, fields: [{ label: 'β', ans: 0.2, tol: 0.005 }, { label: 'u (%)', ans: 3.2, tol: 0.01 }, { label: 'π (%)', ans: 2.4, tol: 0.01 }], why: R`$\beta = 0{,}5\cdot 0{,}4 = 0{,}2$. $u = 4 - 0{,}4\cdot 2 = 3{,}2$ %. $\pi = 2 + 0{,}2\cdot 2 = 2{,}4$ %. Kontroll med ledighetsformen: $2 - 0{,}5(3{,}2 - 4) = 2{,}4$ ✓.` }
+{ id: 'm7-8a', lv: 3, q: R`$b = 0{,}5$, $\gamma = 0{,}4$, $u^n = 4$, $\pi^e = 2$, $z^\pi = 0$. BNP-gapet er 2 %. Finn $\beta$, ledigheten og inflasjonen.`, fields: [{ label: 'β', ans: 0.2, tol: 0.005 }, { label: 'u (%)', ans: 3.2, tol: 0.01 }, { label: 'π (%)', ans: 2.4, tol: 0.01 }], why: R`$\beta = 0{,}5\cdot 0{,}4 = 0{,}2$. $u = 4 - 0{,}4\cdot 2 = 3{,}2$ %. $\pi = 2 + 0{,}2\cdot 2 = 2{,}4$ %. Kontroll med ledighetsformen: $2 - 0{,}5(3{,}2 - 4) = 2{,}4$ ✓.` }
 ] },
 
 { title: 'PK på eksamen: skift og intuisjon', html: R`
