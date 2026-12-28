@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="nb"><head>
+<html lang="nb" data-rot=""><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Timeplan vår 2027 · Studielogg</title>
 <meta name="description" content="Studielogg fra bachelorprogrammet Matematikk: finans, forsikring og økonomi ved Universitetet i Oslo.">
 <link rel="stylesheet" href="assets/style.css?v=9">
+<link rel="stylesheet" href="assets/site.css?v=1">
 <style>
 .tp-opt{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin:6px 0;cursor:pointer;background:var(--panel)}
 .tp-opt input{margin-top:4px}.tp-opt>span:nth-child(2){flex:1}
@@ -22,17 +23,25 @@ tr.tp-bad td{background:var(--bad-soft)}
 #tpList table,#tpExams table{display:block;overflow-x:auto;max-width:100%}#tpList td{min-width:70px}
 </style>
 </head>
-<body>
-<header class="topbar">
-  <button class="menu-btn" id="menuBtn" aria-label="Meny">☰</button>
-  <a class="brand" href="index.html"><span class="brand-code">Studielogg</span><span class="brand-sub">Matematikk og økonomi · Universitetet i Oslo</span></a>
-  <div class="countdown" id="countdown"></div>
-</header>
-<div class="layout">
-  <nav class="sidebar" id="sidebar"><a href="index.html" class=""><span>1</span>Forside</a><a href="studier.html" class=""><span>2</span>Studier</a><a href="timeplan.html" class="sub active">Timeplan V27</a><a href="prosjekter.html" class=""><span>3</span>Prosjekter</a><a href="stortinget/" class="sub">Statsbudsjettet 2027</a><a href="stortinget/analyse.html" class="sub">Taler og stemmer</a><a href="stortinget/landskap.html" class="sub">PCA – landskapet</a><a href="stortinget/retorikk.html" class="sub">Retorikk vs. handling</a><div class="grp">Øvingssider</div><a href="mat1125.html" class="sub">MAT1125</a><a href="stk2100/" class="sub">STK2100</a><a href="econ1310/" class="sub">ECON1310</a><a href="econ2220/" class="sub">ECON2220</a><a href="stk2130/" class="sub">STK2130</a><div class="nav-sep"></div><a href="index.html#om" class=""><span>ⓘ</span>Om siden</a><div class="nav-foot">Fremdrift på øvingssidene lagres lokalt i nettleseren (localStorage).</div></nav>
-  <main class="content" id="app">
+<body class="under">
+<a class="hopp" href="#app">Hopp til innholdet</a>
+<header class="topp"><div class="ramme">
+  <a class="merke" href="index.html">Studielogg</a>
+  <nav class="meny" id="meny" aria-label="Hovedmeny">
+    <a href="studier.html">Studier</a>
+    <details><summary>Øvingssider</summary><div class="ned"><a href="mat1125.html">MAT1125<span>Videregående lineær algebra</span></a><a href="stk2100/">STK2100<span>Maskinlæring og statistiske metoder</span></a><a href="econ1310/">ECON1310<span>Makroøkonomi 1</span></a><a href="econ2220/">ECON2220<span>Mikroøkonomi 2</span></a><a href="stk2130/">STK2130<span>Stokastiske prosesser</span></a></div></details>
+    <a href="prosjekter.html">Prosjekter</a>
+    <a href="timeplan.html" aria-current="page">Timeplan</a>
+  </nav>
+  <button class="sokknapp" type="button">Søk <kbd>Ctrl K</kbd></button>
+  <button class="menyknapp" type="button" aria-expanded="false" aria-controls="meny">Meny</button>
+</div></header>
+<div class="bånd"><div class="ramme">
 <h1>Timeplan vår 2027</h1>
 <p class="lead">ECON2220, ECON1310, STK2100 og exphil. Hentet fra UiOs timeplansystem (TP) 19. desember 2026. Sjekk TP før semesterstart, fordi rom og tider kan endres.</p>
+</div></div>
+<main class="content" id="app">
+
 
 <div class="callout warn" id="tpWarn"></div>
 
@@ -61,15 +70,11 @@ tr.tp-bad td{background:var(--bad-soft)}
 <div class="card" style="margin:14px 0"><h3>Hele semesteret</h3><div id="tpList"></div></div>
 <p class="small muted">Kilde: <a href="https://tp.educloud.no/uio/timeplan/">tp.educloud.no</a> (emnetimeplaner for ECON2220, ECON1310, STK2100 og EXPHIL03, V27).</p>
   </main>
-</div>
-<script>
-(function(){ var b = document.getElementById('menuBtn'), sb = document.getElementById('sidebar'); try { if (localStorage.getItem('navc') === '1' && innerWidth > 900) document.body.classList.add('navc'); } catch (e) {} b.addEventListener('click', function(){ if (innerWidth > 900) { var c = document.body.classList.toggle('navc'); try { localStorage.setItem('navc', c ? '1' : '0'); } catch (e) {} } else sb.classList.toggle('open'); }); })();
-(function(){
-  var exams = [['MAT1125', new Date(2026, 11, 18)], ['Exphil', new Date(2027, 4, 4)], ['ECON2220', new Date(2027, 4, 18)], ['STK2100', new Date(2027, 4, 26)], ['ECON1310', new Date(2027, 4, 28)]], now = new Date(), next = null;
-  exams.forEach(function(e){ if (e[1] >= new Date(now.getFullYear(), now.getMonth(), now.getDate()) && (!next || e[1] < next[1])) next = e; });
-  if (next) { var d = Math.round((next[1] - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5); document.getElementById('countdown').innerHTML = 'Neste eksamen: ' + next[0] + ' · <b>' + (d === 0 ? 'i dag' : d + (d === 1 ? ' dag' : ' dager')) + '</b>'; }
-})();
-</script>
+<footer class="bunn"><div class="ramme">
+  <p>Laget av Ragnhild Thielemann i Oslo. Fremdriften på øvingssidene lagres bare i nettleseren du bruker, og ingen data sendes noe sted.</p>
+  <nav aria-label="Bunnmeny"><a href="index.html#om">Om siden</a><a href="index.html#endringer">Siste endringer</a><a href="https://github.com/ragnhild-thielemann">GitHub</a></nav>
+</div></footer>
+<script src="assets/site.js?v=1"></script>
 <script>
 (function(){
 var C={ECON2220:{n:'ECON2220',f:'Mikroøkonomi 2',c:'#1f5c73',url:'econ2220/'},ECON1310:{n:'ECON1310',f:'Makroøkonomi 1',c:'#b0466b',url:'econ1310/'},STK2100:{n:'STK2100',f:'Maskinlæring',c:'#2f7a4b',url:'stk2100/'},EXPHIL:{n:'Exphil',f:'Examen philosophicum',c:'#a2620f',url:''}};
