@@ -18,6 +18,7 @@
     ['Prosjekter', 'prosjekter.html', 'Studielogg'],
     ['Statsbudsjettet 2027: slik stemte Stortinget', 'stortinget/', 'Prosjekt'], ['Taler og stemmer i Stortinget', 'stortinget/analyse.html', 'Prosjekt'],
     ['PCA: det politiske landskapet', 'stortinget/landskap.html', 'Prosjekt'], ['Politisk retorikk vs. faktisk handling', 'stortinget/retorikk.html', 'Prosjekt'],
+    ['En kraftanalyse: europeiske og norske strømpriser', 'kraftanalyse.html', 'Prosjekt'],
     ['Videregående lineær algebra', 'mat1125.html', 'MAT1125'], ['Maskinlæring og statistiske metoder', 'stk2100/', 'STK2100'],
     ['Makroøkonomi 1', 'econ1310/', 'ECON1310'], ['Mikroøkonomi 2', 'econ2220/', 'ECON2220'], ['Modellering av stokastiske prosesser', 'stk2130/', 'STK2130'],
     ['Eksamensbank', 'stk2100/#/eksamen', 'STK2100'], ['Eksamensbank', 'econ1310/#eksamen', 'ECON1310'], ['Eksamensbank', 'econ2220/#eksamen', 'ECON2220'], ['Eksamenstrening', 'stk2130/#eksamen', 'STK2130'],
@@ -46,7 +47,7 @@
   let treff = [], valgt = 0;
   function vis() {
     const ord = felt.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
-    treff = (ord.length ? sider.filter(s => ord.every(o => (s[0] + ' ' + s[2]).toLowerCase().includes(o))) : sider.slice(0, 13)).slice(0, 30);
+    treff = (ord.length ? sider.filter(s => ord.every(o => (s[0] + ' ' + s[2]).toLowerCase().includes(o))) : sider.slice(0, 14)).slice(0, 30);
     valgt = 0;
     ul.innerHTML = treff.map((s, i) => `<li><a href="${rot + s[1]}"${i ? '' : ' class="valgt"'}>${esc(s[0])}<span>${s[2]}</span></a></li>`).join('');
     tom.hidden = treff.length > 0;

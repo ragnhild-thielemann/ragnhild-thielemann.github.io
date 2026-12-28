@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="nb" data-rot=""><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>En kraftanalyse · Studielogg</title>
+<meta name="description" content="Semesterprosjekt i ECON3170 høsten 2026 om sammenhengen mellom europeiske kraftpriser og norske strømpriser.">
+<link rel="stylesheet" href="assets/style.css?v=9">
+<link rel="stylesheet" href="assets/site.css?v=1">
+<style>
+td.num,th.num{text-align:right}
+.lese{max-width:780px}
+.under .content .lese>h2:first-child{margin-top:.3em}
+.lese table{max-width:560px}
+</style>
+</head>
+<body class="under">
+<a class="hopp" href="#app">Hopp til innholdet</a>
+<header class="topp"><div class="ramme">
+  <a class="merke" href="index.html">Studielogg</a>
+  <nav class="meny" id="meny" aria-label="Hovedmeny">
+    <a href="studier.html">Studier</a>
+    <details><summary>Øvingssider</summary><div class="ned"><a href="mat1125.html">MAT1125<span>Videregående lineær algebra</span></a><a href="stk2100/">STK2100<span>Maskinlæring og statistiske metoder</span></a><a href="econ1310/">ECON1310<span>Makroøkonomi 1</span></a><a href="econ2220/">ECON2220<span>Mikroøkonomi 2</span></a><a href="stk2130/">STK2130<span>Stokastiske prosesser</span></a></div></details>
+    <a href="prosjekter.html" aria-current="page">Prosjekter</a>
+    <a href="timeplan.html">Timeplan</a>
+  </nav>
+  <button class="sokknapp" type="button">Søk <kbd>Ctrl K</kbd></button>
+  <button class="menyknapp" type="button" aria-expanded="false" aria-controls="meny">Meny</button>
+</div></header>
+<div class="bånd"><div class="ramme">
+<p class="small"><a href="prosjekter.html">Prosjekter</a></p>
+<h1>En kraftanalyse</h1>
+<p class="lead">Hvordan henger norske strømpriser sammen med prisene i Europa? Semesterprosjekt i ECON3170 Data science for economists, høsten 2026.</p>
+</div></div>
+<main class="content" id="app">
+<div class="prose lese">
+
+<h2>Spørsmålet</h2>
+<p>Strømprisene steg kraftig i 2021 og 2022, men ikke like mye i hele landet. Prosjektet undersøker hvilke forhold som henger sammen med prisen i de norske prisområdene, særlig NO1, NO2 og NO3, og hvor godt en enkel modell treffer på nyere data.</p>
+
+<h2>Data og metode</h2>
+<p>Priser, forbruk og produksjon er hentet fra ENTSO-E, og magasinfylling fra NVE, for perioden 2020–2026. Dataene er samlet til én observasjon per time i hvert prisområde, rundt 57&nbsp;500 per område.</p>
+<p>Hvert område har sin egen lineære regresjonsmodell i R, med forbruk, magasinfylling og produksjon fra magasinkraftverk som forklaringsvariabler. I NO1 og NO2 inngår også europeisk pris, målt som gjennomsnittet av Nederland, Tyskland og de to danske prisområdene. Modellene er tilpasset de første 80 prosentene av perioden og testet på resten, fra mai 2025.</p>
+
+<h2>Resultater</h2>
+<p>Europeisk pris er den variabelen som henger sterkest sammen med prisen i NO1 og NO2. I NO3 treffer modellen dårligere enn om man bare hadde brukt gjennomsnittsprisen i testperioden, blant annet fordi prisene steg etter at treningsdataene sluttet.</p>
+<div class="tblwrap"><table>
+<thead><tr><th scope="col">Prisområde</th><th scope="col">Europeisk pris i modellen</th><th scope="col" class="num">R² på testdata</th></tr></thead>
+<tbody><tr><td>NO1, Østlandet</td><td>Ja</td><td class="num">0,53</td></tr><tr><td>NO2, Sørvestlandet</td><td>Ja</td><td class="num">0,60</td></tr><tr><td>NO3, Midt-Norge</td><td>Nei</td><td class="num">−0,27</td></tr><tr><td>NO4, Nord-Norge</td><td>Nei</td><td class="num">0,26</td></tr><tr><td>NO5, Vestlandet</td><td>Nei</td><td class="num">0,24</td></tr></tbody></table></div>
+
+<h2>Begrensninger</h2>
+<p>Analysen er utforskende og viser statistiske sammenhenger, ikke årsaker. Modellene har ulike variabler, så tallene for områdene kan ikke sammenlignes direkte. Nedbør og tilsig ble vurdert, men utelatt fordi målingene var vanskelige å knytte til riktig prisområde.</p>
+
+<p style="margin-top:2em"><a class="btn" href="https://github.com/ragnhild-thielemann/Termpaper_ECON3170_2026">Kode og rapport på GitHub</a></p>
+</div>
+  </main>
+<footer class="bunn"><div class="ramme">
+  <p>Laget av Ragnhild Thielemann i Oslo. Fremdriften på øvingssidene lagres bare i nettleseren du bruker, og ingen data sendes noe sted.</p>
+  <nav aria-label="Bunnmeny"><a href="index.html#om">Om siden</a><a href="index.html#endringer">Siste endringer</a><a href="https://github.com/ragnhild-thielemann">GitHub</a></nav>
+</div></footer>
+<script src="assets/site.js?v=1"></script>
+</body></html>
