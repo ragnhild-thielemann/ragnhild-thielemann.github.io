@@ -1,26 +1,35 @@
 <!DOCTYPE html>
-<html lang="nb"><head>
+<html lang="nb" data-rot="../"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PCA – det politiske landskapet · Studielogg</title>
 <meta name="description" content="Grundig analyse av prinsipalkomponentene i stemmegivningen på Stortinget 2011–2027: hva de måler, hvordan de endrer seg, robusthet, taler og hendelser.">
 <link rel="stylesheet" href="../assets/style.css?v=9">
+<link rel="stylesheet" href="../assets/site.css?v=1">
 
 <link rel="stylesheet" href="css/landskap.css?v=1">
 </head>
-<body>
-<header class="topbar">
-  <button class="menu-btn" id="menuBtn" aria-label="Meny">☰</button>
-  <a class="brand" href="../index.html"><span class="brand-code">Studielogg</span><span class="brand-sub">Matematikk og økonomi · Universitetet i Oslo</span></a>
-  <div class="countdown" id="countdown"></div>
-</header>
-<div class="layout">
-  <nav class="sidebar" id="sidebar"><a href="../index.html" class=""><span>1</span>Forside</a><a href="../studier.html" class=""><span>2</span>Studier</a><a href="../timeplan.html" class="sub">Timeplan V27</a><a href="../prosjekter.html" class=""><span>3</span>Prosjekter</a><a href="../stortinget/" class="sub">Statsbudsjettet 2027</a><a href="../stortinget/analyse.html" class="sub">Taler og stemmer</a><a href="../stortinget/landskap.html" class="sub active">PCA – landskapet</a><a href="../stortinget/retorikk.html" class="sub">Retorikk vs. handling</a><div class="grp">Øvingssider</div><a href="../mat1125.html" class="sub">MAT1125</a><a href="../stk2100/" class="sub">STK2100</a><a href="../econ1310/" class="sub">ECON1310</a><a href="../econ2220/" class="sub">ECON2220</a><a href="../stk2130/" class="sub">STK2130</a><div class="nav-sep"></div><a href="../index.html#om" class=""><span>ⓘ</span>Om siden</a><div class="nav-foot">Fremdrift på øvingssidene lagres lokalt i nettleseren (localStorage).</div></nav>
-  <main class="content" id="app">
-
-<p class="small"><a href="analyse.html">← Taler og stemmer</a> · <a href="../prosjekter.html">Prosjekter</a></p>
+<body class="under">
+<a class="hopp" href="#app">Hopp til innholdet</a>
+<header class="topp"><div class="ramme">
+  <a class="merke" href="../index.html">Studielogg</a>
+  <nav class="meny" id="meny" aria-label="Hovedmeny">
+    <a href="../studier.html">Studier</a>
+    <details><summary>Øvingssider</summary><div class="ned"><a href="../mat1125.html">MAT1125<span>Videregående lineær algebra</span></a><a href="../stk2100/">STK2100<span>Maskinlæring og statistiske metoder</span></a><a href="../econ1310/">ECON1310<span>Makroøkonomi 1</span></a><a href="../econ2220/">ECON2220<span>Mikroøkonomi 2</span></a><a href="../stk2130/">STK2130<span>Stokastiske prosesser</span></a></div></details>
+    <a href="../prosjekter.html" aria-current="page">Prosjekter</a>
+    <a href="../timeplan.html">Timeplan</a>
+  </nav>
+  <button class="sokknapp" type="button">Søk <kbd>Ctrl K</kbd></button>
+  <button class="menyknapp" type="button" aria-expanded="false" aria-controls="meny">Meny</button>
+</div></header>
+<div class="bånd"><div class="ramme">
 <h1>PCA – det politiske landskapet</h1>
 <p class="lead">Hva forteller prinsipalkomponentene om hvordan norsk politikk har endret seg siden 2011? Denne fanen bygger videre på det ideologiske kartet i <a href="analyse.html">Taler og stemmer</a>. Den undersøker hva hver komponent faktisk måler, hvorfor PC1 har svekket seg, hvilke saker og argumenter som ligger bak, og hvor robust resultatet er.</p>
+<nav class="søsken" aria-label="Stortinget-prosjektet"><a href="./">Statsbudsjettet 2027</a><a href="analyse.html">Taler og stemmer</a><a href="landskap.html" aria-current="page">PCA: landskapet</a><a href="retorikk.html">Retorikk vs. handling</a></nav>
+</div></div>
+<main class="content" id="app">
+
+
 <div id="status"></div>
 <div class="grid g4" id="nokkel"></div>
 
@@ -136,15 +145,11 @@
 </ul>
 <p>Data: <a href="https://data.stortinget.no/">data.stortinget.no</a> (direkte API-kall). Kode: <code>analyse/landskap.py</code>, <code>analyse/landskap_taler.py</code> og <code>docs/landskap.md</code> i prosjektrepoet, med full metode og den analytiske rapporten.</p></div>
   </main>
-</div>
+<footer class="bunn"><div class="ramme">
+  <p>Laget av Ragnhild Thielemann i Oslo. Fremdriften på øvingssidene lagres bare i nettleseren du bruker, og ingen data sendes noe sted.</p>
+  <nav aria-label="Bunnmeny"><a href="../index.html#om">Om siden</a><a href="../index.html#endringer">Siste endringer</a><a href="https://github.com/ragnhild-thielemann">GitHub</a></nav>
+</div></footer>
+<script src="../assets/site.js?v=1"></script>
 <script src="data/landskap.js"></script>
 <script src="js/landskap.js"></script>
-<script>
-(function(){ var b = document.getElementById('menuBtn'), sb = document.getElementById('sidebar'); try { if (localStorage.getItem('navc') === '1' && innerWidth > 900) document.body.classList.add('navc'); } catch (e) {} b.addEventListener('click', function(){ if (innerWidth > 900) { var c = document.body.classList.toggle('navc'); try { localStorage.setItem('navc', c ? '1' : '0'); } catch (e) {} } else sb.classList.toggle('open'); }); })();
-(function(){
-  var exams = [['MAT1125', new Date(2026, 11, 18)], ['STK2100', new Date(2027, 4, 26)]], now = new Date(), next = null;
-  exams.forEach(function(e){ if (e[1] >= new Date(now.getFullYear(), now.getMonth(), now.getDate()) && (!next || e[1] < next[1])) next = e; });
-  if (next) { var d = Math.round((next[1] - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5); document.getElementById('countdown').innerHTML = 'Neste eksamen: ' + next[0] + ' · <b>' + (d === 0 ? 'i dag' : d + (d === 1 ? ' dag' : ' dager')) + '</b>'; }
-})();
-</script>
 </body></html>
