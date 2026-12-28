@@ -190,3 +190,23 @@ input[type=search]{min-width:min(100%,260px)}
 .setbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 details.rev{margin:8px 0}
 .pset{margin:16px 0}
+
+/* kunnskapstest (STK2100-oppsett) */
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.btn{border:1px solid var(--line2);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer;min-height:0}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme: dark){.btn.primary{color:var(--bg)}}
+.btn.sm{padding:3px 9px;font-size:.82rem}
+.btn:disabled{opacity:.5;cursor:default}
+.quiz-q{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:12px 0;background:var(--panel)}
+.quiz-q .opt{display:block;width:100%;text-align:left;border:1px solid var(--line2);background:var(--panel);color:var(--ink);border-radius:8px;padding:8px 12px;margin:6px 0;font:inherit;font-size:.95rem;cursor:pointer;min-height:0}
+.quiz-q .opt:hover:not(:disabled){border-color:var(--accent)}
+.quiz-q .opt:disabled{cursor:default;opacity:1}
+.quiz-q .opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.quiz-q .opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.quiz-q .expl{font-size:.92rem;margin-top:6px;padding:8px 12px;border-radius:8px;background:var(--bg)}
+.quiz-q .expl p{margin:.4em 0}
+.quiz-q details.qzmore{background:transparent;border:0;padding:0;margin:.3em 0 0}
+.qz table{width:100%}
+.muted{color:var(--muted)}

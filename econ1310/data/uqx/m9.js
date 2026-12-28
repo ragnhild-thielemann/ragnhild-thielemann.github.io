@@ -16,8 +16,6 @@ UQX.M9 = [
 [1, "<p>Gjelden er et fast antall kroner. Når prisene stiger mer enn ventet, er hver krone verdt mindre, så den reelle verdien av gjelden faller.</p><p>Låntakeren tjener, långiveren taper.</p>"],
 [1, "<p>Bankinnskudd kan brukes direkte til å betale, for eksempel med kort. Aksjer må først selges for penger.</p><p>Det er betalingsmiddelfunksjonen som avgjør om noe regnes som penger.</p>"],
 [2, "<p>Skolærkostnader er kostnadene ved å holde lite kontanter når inflasjonen er høy, slik at man må gå oftere i banken («sliter ut skoene»).</p><p>I dag er de små, men begrepet illustrerer at inflasjon får folk til å bruke ressurser på å unngå tapet.</p>"],
-[2, "<p>Pengemengden er det publikum (husholdninger og bedrifter) har av kontanter og bankinnskudd. Reservene er bankenes innskudd i sentralbanken.</p><p>De to er på ulike nivåer i finanssystemet og beveger seg ikke nødvendigvis i takt.</p>"],
-[1, "<p>Penger gjør handel enklere, men inflasjon har kostnader: omfordeling, usikkerhet og dårligere prissignaler. Derfor er lav og stabil inflasjon et mål for pengepolitikken.</p><p>M8 viser hvordan renta brukes for å nå målet.</p>"],
 [1, "<p>Et betalingsmiddel er noe som generelt aksepteres i bytte mot varer og tjenester.</p><p>Det løser byttehandelens problem med at begge parter må ville ha det den andre tilbyr.</p>"],
 [1, "<p>I byttehandel må du finne noen som både har det du vil ha og vil ha det du har. Dette dobbelte sammenfallet av behov er sjeldent.</p><p>Penger løser problemet fordi alle aksepterer dem.</p>"],
 [1, "<p>Som regneenhet gjør penger at alle priser oppgis i samme enhet. Det gjør det enkelt å sammenligne verdier.</p><p>Uten felles regneenhet måtte vi holde styr på bytteforholdet mellom alle varer.</p>"],
@@ -101,5 +99,7 @@ UQX.M9 = [
 [1, "<p>Indeksering beskytter mot uventet inflasjon, slik at realverdien holdes. Det gir mindre omfordeling.</p><p>Det er nyttig for pensjonister og andre med faste inntekter.</p>"],
 [2, "<p>Når mange beløp justeres automatisk med inflasjonen, blir et prissjokk raskt videreført til lønninger og andre priser. Det kan gjøre inflasjonen tregere og selvforsterkende.</p><p>Det er en grunn til at mange land er forsiktige med utstrakt indeksering.</p>"],
 [1, "<p>Med lav og stabil inflasjon er det lettere å anslå framtidige priser og realrenter. Bedriftene kan planlegge investeringer med mindre usikkerhet.</p><p>Det er bra for vekst over tid.</p>"],
-[1, "<p>M9 forklarer hvorfor inflasjonen bør være lav og stabil. M8 viser hvordan sentralbanken bruker renta for å oppnå det.</p><p>Sammen gir de begrunnelsen for og gjennomføringen av inflasjonsmålstyring.</p>"]
+[1, "<p>M9 forklarer hvorfor inflasjonen bør være lav og stabil. M8 viser hvordan sentralbanken bruker renta for å oppnå det.</p><p>Sammen gir de begrunnelsen for og gjennomføringen av inflasjonsmålstyring.</p>"],
+[2, "<p>Pengemengden er det publikum (husholdninger og bedrifter) har av kontanter og bankinnskudd. Reservene er bankenes innskudd i sentralbanken.</p><p>De to er på ulike nivåer i finanssystemet og beveger seg ikke nødvendigvis i takt.</p>"],
+[1, "<p>Penger gjør handel enklere, men inflasjon har kostnader: omfordeling, usikkerhet og dårligere prissignaler. Derfor er lav og stabil inflasjon et mål for pengepolitikken.</p><p>M8 viser hvordan renta brukes for å nå målet.</p>"]
 ];
