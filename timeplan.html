@@ -38,7 +38,7 @@ tr.tp-bad td{background:var(--bad-soft)}
 </div></header>
 <div class="bånd"><div class="ramme">
 <h1>Timeplan vår 2027</h1>
-<p class="lead">ECON2220, ECON1310, STK2100 og exphil. Hentet fra UiOs timeplansystem (TP) 19. desember 2026. Sjekk TP før semesterstart, fordi rom og tider kan endres.</p>
+<p class="lead">ECON2220, ECON1310, STK2100, STK2130 og exphil. Hentet fra UiOs timeplansystem (TP) 19. desember 2026, STK2130 29. desember. Sjekk TP før semesterstart, fordi rom og tider kan endres.</p>
 </div></div>
 <main class="content" id="app">
 
@@ -68,7 +68,7 @@ tr.tp-bad td{background:var(--bad-soft)}
 </div>
 
 <div class="card" style="margin:14px 0"><h3>Hele semesteret</h3><div id="tpList"></div></div>
-<p class="small muted">Kilde: <a href="https://tp.educloud.no/uio/timeplan/">tp.educloud.no</a> (emnetimeplaner for ECON2220, ECON1310, STK2100 og EXPHIL03, V27).</p>
+<p class="small muted">Kilde: <a href="https://tp.educloud.no/uio/timeplan/">tp.educloud.no</a> (emnetimeplaner for ECON2220, ECON1310, STK2100, STK2130 og EXPHIL03, V27).</p>
   </main>
 <footer class="bunn"><div class="ramme">
   <p>Laget av Ragnhild Thielemann i Oslo. Fremdriften på øvingssidene lagres bare i nettleseren du bruker, og ingen data sendes noe sted.</p>
@@ -77,7 +77,7 @@ tr.tp-bad td{background:var(--bad-soft)}
 <script src="assets/site.js?v=1"></script>
 <script>
 (function(){
-var C={ECON2220:{n:'ECON2220',f:'Mikroøkonomi 2',c:'#1f5c73',url:'econ2220/'},ECON1310:{n:'ECON1310',f:'Makroøkonomi 1',c:'#b0466b',url:'econ1310/'},STK2100:{n:'STK2100',f:'Maskinlæring',c:'#2f7a4b',url:'stk2100/'},EXPHIL:{n:'Exphil',f:'Examen philosophicum',c:'#a2620f',url:''}};
+var C={ECON2220:{n:'ECON2220',f:'Mikroøkonomi 2',c:'#1f5c73',url:'econ2220/'},ECON1310:{n:'ECON1310',f:'Makroøkonomi 1',c:'#b0466b',url:'econ1310/'},STK2100:{n:'STK2100',f:'Maskinlæring',c:'#2f7a4b',url:'stk2100/'},STK2130:{n:'STK2130',f:'Stokastiske prosesser',c:'#6a4fa3',url:'stk2130/'},EXPHIL:{n:'Exphil',f:'Examen philosophicum',c:'#a2620f',url:''}};
 var ES='Eilert Sundts hus, Ragnar Frischs aud. 1',HH='Harriet Holters hus, seminarrom ',VB='Vilhelm Bjerknes\u2019 hus, aud. ',GM='Georg Morgenstiernes hus, seminarrom 204',SL='Sophus Lies auditorium';
 var ws=['01-20','01-27','02-03','02-10','02-17','02-24','03-03','03-10','03-17','03-31','04-07','04-14','04-21'];
 var A=[
@@ -97,9 +97,14 @@ var A=[
  {id:'e13-s3',c:'ECON1310',g:'ECON1310',t:'Seminar 3 (FPØ og UTV)',tm:'12:15-14:00',loc:HH+'124',d:['02-01','02-08','02-15','02-22','03-01','03-08','03-15','04-05','04-12'],x:[['03-30','14:15-16:00']]},
  {id:'e13-s4',c:'ECON1310',g:'ECON1310',t:'Seminar 4 (digitalt)',tm:'10:15-12:00',loc:HH+'017',d:['02-04','02-11','02-18','02-25','03-04','03-11','03-18','04-01','04-08','04-15']},
  {id:'ex-g',c:'EXPHIL',t:'Seminar, gruppe 218 MN (obligatorisk oppmøte)',fx:1,tm:'10:15-12:00',loc:GM,d:['01-21','02-04','02-18','03-04','03-18','04-08','04-22']},
- {id:'ex-f',c:'EXPHIL',t:'Forelesning (norsk)',fx:1,tm:'14:15-16:00',loc:SL,d:['01-18','01-19','01-25','01-26','02-01','02-02','02-08','02-09','02-15','02-16','03-01','03-02','03-08','03-09','03-15','03-16','04-05','04-06','04-12','04-13','04-26']}
+ {id:'ex-f',c:'EXPHIL',t:'Forelesning (norsk)',fx:1,tm:'14:15-16:00',loc:SL,d:['01-18','01-19','01-25','01-26','02-01','02-02','02-08','02-09','02-15','02-16','03-01','03-02','03-08','03-09','03-15','03-16','04-05','04-06','04-12','04-13','04-26']},
+ {id:'s21-o',c:'STK2130',t:'Forelesning/øvelser',fx:1,tm:'12:15-14:00',loc:VB+'1',d:['01-20','01-27','02-03','02-10','02-17','02-24','03-03','03-10','03-17','03-31','04-07','04-14','04-21','04-28','05-05','05-12','05-19','05-26']},
+ {id:'s21-t',c:'STK2130',t:'Forelesning/øvelser',fx:1,tm:'12:15-14:00',loc:VB+'5',d:['01-21','01-28','02-04','02-11','02-18','02-25','03-04','03-18','04-01','04-08','04-15','04-22','04-29','05-13','05-20','05-27']},
+ {id:'s21-t2',c:'STK2130',t:'Forelesning/øvelser (annet rom)',fx:1,tm:'12:15-14:00',loc:'Niels Henrik Abels hus, undervisningsrom 1120',d:['03-11']},
+ {id:'s21-f',c:'STK2130',t:'Øvelser',fx:1,tm:'12:15-14:00',loc:VB+'5',d:['01-22','01-29','02-05','02-12','02-19','02-26','03-05','03-12','03-19','04-02','04-09','04-16','04-23','04-30','05-07','05-14','05-21','05-28']},
+ {id:'s21-ob',c:'STK2130',t:'Obligatorisk oppgave',fx:1,tm:'14:15-14:30',loc:'',d:['04-08']}
 ];
-var EX=[['EXPHIL','05-04','09:30-12:00','Hjemmeeksamen og oppgave (Wiseflow)'],['ECON2220','05-18','15:00-18:00','Skriftlig eksamen, Silurveien 2, sal 4D'],['STK2100','05-26','15:00-19:00','Skriftlig eksamen, Silurveien 2'],['ECON1310','05-28','09:00-12:00','Skriftlig eksamen, Silurveien 2, sal 3C']];
+var EX=[['EXPHIL','05-04','09:30-12:00','Hjemmeeksamen og oppgave (Wiseflow)'],['ECON2220','05-18','15:00-18:00','Skriftlig eksamen, Silurveien 2, sal 4D'],['STK2100','05-26','15:00-19:00','Skriftlig eksamen, Silurveien 2'],['ECON1310','05-28','09:00-12:00','Skriftlig eksamen, Silurveien 2, sal 3C'],['STK2130','06-01','15:00-19:00','Skriftlig eksamen, Silurveien 2, sal 3B']];
 var $=function(s){return document.querySelector(s)},esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var sel={ECON2220:'',ECON1310:''};try{var s=JSON.parse(localStorage.getItem('tp27v')||'{}');if(s.ECON2220!==undefined)sel=s}catch(e){}
 var save=function(){try{localStorage.setItem('tp27v',JSON.stringify(sel))}catch(e){}};
@@ -111,7 +116,7 @@ var dt=function(md){return new Date(2027,+md.slice(0,2)-1,+md.slice(3))};
 var fmt=function(md){return dt(md).toLocaleDateString('nb-NO',{weekday:'short',day:'numeric',month:'short'})};
 function choices(){var h='';['ECON2220','ECON1310'].forEach(function(g){var base=events(true).filter(function(e){return !e.a.g||e.a.g!==g});h+='<div><b>'+g+'</b>';A.filter(function(a){return a.g===g}).forEach(function(a){var mine=events(false).filter(function(e){return e.a===a}),n=0;mine.forEach(function(e){base.forEach(function(f){if(overlap(e,f))n++})});var first=mine[0];h+='<label class="tp-opt"><input type="radio" name="g'+g+'" value="'+a.id+'"'+(sel[g]===a.id?' checked':'')+'> <span>'+esc(a.t)+'<br><span class="small muted">'+dt(first.d).toLocaleDateString('nb-NO',{weekday:'long'})+' '+a.tm.replace('-','–')+'</span></span> <span class="tp-n '+(n?'bad':'ok')+'">'+(n?n+' kollisjoner':'ingen kollisjoner')+'</span></label>'});h+='<label class="tp-opt"><input type="radio" name="g'+g+'" value=""'+(sel[g]===''?' checked':'')+'> <span class="muted">Ikke valgt ennå</span></label></div>'});$('#tpChoices').innerHTML=h;
  document.querySelectorAll('#tpChoices input').forEach(function(r){r.onchange=function(){sel[r.name.slice(1)]=r.value;save();all()}})}
-var weeks=[];for(var w=0;w<20;w++){var m=new Date(2027,0,11+7*w);weeks.push(m)}
+var weeks=[];for(var w=0;w<21;w++){var m=new Date(2027,0,11+7*w);weeks.push(m)}
 var wk=function(d){var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);var y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)};
 var cur=0;(function(){var now=new Date();for(var i=0;i<weeks.length;i++)if(now>=weeks[i])cur=i;if(now<weeks[0])cur=1})();
 function grid(){var mon=weeks[cur],mine=events(true),cf=conflicts(mine),bad=new Set();cf.forEach(function(p){bad.add(p[0]);bad.add(p[1])});
@@ -128,7 +133,8 @@ function confList(){var cf=conflicts(events(true));if(!cf.length){$('#tpConf').i
  var g={};cf.forEach(function(p){var k=C[p[0].a.c].n+' '+p[0].a.t+' ↔ '+C[p[1].a.c].n+' '+p[1].a.t;(g[k]=g[k]||[]).push(p[0].d)});
  $('#tpConf').innerHTML='<ul class="small" style="padding-left:18px;margin:0">'+Object.keys(g).map(function(k){return '<li><b>'+esc(k)+'</b><br>'+g[k].map(fmt).join(', ')+'</li>'}).join('')+'</ul>'}
 function warn(){var n=events(true).filter(function(e){return e.a.id==='ex-g'}).filter(function(e){return events(true).some(function(f){return f.a.id==='e22-f'&&overlap(e,f)})}).length;
- $('#tpWarn').innerHTML='<b>Kollisjon:</b> exphil-seminaret ditt (gruppe 218, torsdag 10.15–12.00) går samtidig med forelesningen i ECON2220 '+n+' torsdager ('+A[15].d.filter(function(d){return A[3].d.indexOf(d)>=0}).map(fmt).join(', ')+'). Seminaret har obligatorisk oppmøte. På disse dagene må du ta igjen forelesningen i ECON2220 på egen hånd (forelesningsnotater og <a href="econ2220/">øvingssiden</a>), eller bytte exphil-gruppe. Alternativet er å bytte exphil-gruppe, hvis det er mulig: gruppe 215 (MN, onsdag 14.15) kolliderer ikke med noen forelesninger, bare med ECON2220 seminar 2. Gruppe 113 (MN, onsdag 12.15) kolliderer med forelesningen i ECON1310.'}
+ var o=events(true).filter(function(e){return e.a.id==='s21-o'&&events(true).some(function(f){return f.a.id==='e13-f'&&overlap(e,f)})});
+ $('#tpWarn').innerHTML='<b>Kollisjon:</b> forelesningene i STK2130 og ECON1310 går samtidig onsdager 12.15–14.00, '+o.length+' ganger ('+fmt(o[0].d)+' til '+fmt(o[o.length-1].d)+').<br><b>Kollisjon:</b> exphil-seminaret ditt (gruppe 218, torsdag 10.15–12.00) går samtidig med forelesningen i ECON2220 '+n+' torsdager ('+A[15].d.filter(function(d){return A[3].d.indexOf(d)>=0}).map(fmt).join(', ')+'). Seminaret har obligatorisk oppmøte. På disse dagene må du ta igjen forelesningen i ECON2220 på egen hånd (forelesningsnotater og <a href="econ2220/">øvingssiden</a>), eller bytte exphil-gruppe. Alternativet er å bytte exphil-gruppe, hvis det er mulig: gruppe 215 (MN, onsdag 14.15) kolliderer ikke med noen forelesninger, bare med ECON2220 seminar 2. Gruppe 113 (MN, onsdag 12.15) kolliderer med forelesningen i ECON1310.'}
 function exams(){var now=new Date();$('#tpExams').innerHTML='<table><tbody>'+EX.map(function(e){var d=dt(e[1]),dd=Math.ceil((d-now)/864e5);return '<tr><td><b>'+C[e[0]].n+'</b></td><td>'+d.toLocaleDateString('nb-NO',{weekday:'short',day:'numeric',month:'long'})+'<br><span class="small muted">'+e[2].replace('-','–')+' · '+esc(e[3])+'</span></td><td class="small muted">'+(dd>0?dd+' dager':'')+'</td></tr>'}).join('')+'</tbody></table>'}
 function list(){var mine=events(true).sort(function(a,b){return (a.d+a.tm)<(b.d+b.tm)?-1:1}),bad=new Set();conflicts(mine).forEach(function(p){bad.add(p[0]);bad.add(p[1])});var h='',lastW='';
  mine.forEach(function(e){var w=wk(dt(e.d));if(w!==lastW){h+='<tr><th colspan="4">Uke '+w+'</th></tr>';lastW=w}h+='<tr'+(bad.has(e)?' class="tp-bad"':'')+'><td>'+fmt(e.d)+'</td><td>'+e.tm.replace('-','–')+'</td><td><span class="tp-dot" style="background:'+C[e.a.c].c+'"></span>'+C[e.a.c].n+' · '+esc(e.a.t)+'</td><td class="small muted">'+esc(e.a.loc)+'</td></tr>'});
