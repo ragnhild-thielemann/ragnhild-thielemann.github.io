@@ -18,6 +18,7 @@
     ['Prosjekter', 'prosjekter.html', 'Studielogg'],
     ['Statsbudsjettet 2027: slik stemte Stortinget', 'stortinget/', 'Prosjekt'], ['Taler og stemmer i Stortinget', 'stortinget/analyse.html', 'Prosjekt'],
     ['PCA: det politiske landskapet', 'stortinget/landskap.html', 'Prosjekt'], ['Politisk retorikk vs. faktisk handling', 'stortinget/retorikk.html', 'Prosjekt'],
+    ['Kraftinnsikt: strømpriser, Norgespris og kraftflyt', 'kraftinnsikt/', 'Prosjekt'],
     ['En kraftanalyse: europeiske og norske strømpriser', 'kraftanalyse.html', 'Prosjekt'],
     ['Videregående lineær algebra', 'mat1125.html', 'MAT1125'], ['Maskinlæring og statistiske metoder', 'stk2100/', 'STK2100'],
     ['Makroøkonomi 1', 'econ1310/', 'ECON1310'], ['Mikroøkonomi 2', 'econ2220/', 'ECON2220'], ['Modellering av stokastiske prosesser', 'stk2130/', 'STK2130'],
