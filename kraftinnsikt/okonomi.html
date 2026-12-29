@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="nb" data-rot="../"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Økonomi · Kraftinnsikt</title>
+<meta name="description" content="Flaskehalsinntekter fra utenlandskablene, hva kablene kostet og hvor pengene går.">
+<link rel="stylesheet" href="../assets/style.css?v=9">
+<link rel="stylesheet" href="../assets/site.css?v=1">
+<link rel="stylesheet" href="stil.css?v=2">
+</head>
+<body class="under">
+<a class="hopp" href="#app">Hopp til innholdet</a>
+<header class="topp"><div class="ramme">
+  <a class="merke" href="../index.html">Studielogg</a>
+  <nav class="meny" id="meny" aria-label="Hovedmeny">
+    <a href="../studier.html">Studier</a>
+    <details><summary>Øvingssider</summary><div class="ned"><a href="../mat1125.html">MAT1125<span>Videregående lineær algebra</span></a><a href="../stk2100/">STK2100<span>Maskinlæring og statistiske metoder</span></a><a href="../econ1310/">ECON1310<span>Makroøkonomi 1</span></a><a href="../econ2220/">ECON2220<span>Mikroøkonomi 2</span></a><a href="../stk2130/">STK2130<span>Stokastiske prosesser</span></a></div></details>
+    <a href="../prosjekter.html" aria-current="page">Prosjekter</a>
+    <a href="../timeplan.html">Timeplan</a>
+  </nav>
+  <button class="sokknapp" type="button">Søk <kbd>Ctrl K</kbd></button>
+  <button class="menyknapp" type="button" aria-expanded="false" aria-controls="meny">Meny</button>
+</div></header>
+<div class="bånd"><div class="ramme">
+<p class="small"><a href="../prosjekter.html">Prosjekter</a> / <a href="index.html">Kraftinnsikt</a></p>
+<h1>Økonomi og finansiering</h1>
+<nav class="fane" aria-label="Kraftinnsikt"><a href="index.html">Priser og Norgespris</a><a href="forbindelser.html">Utenlandsforbindelser</a><a href="okonomi.html" aria-current="page">Økonomi</a><a href="statistikk.html">Statistikk</a></nav>
+<p class="lead">Hva kostet utenlandskablene, hva tjener Statnett på dem, og hvor blir pengene av?</p>
+</div></div>
+<main class="content" id="app">
+
+<section id="inntekt">
+  <h2>Flaskehalsinntekter</h2>
+  <p class="inn">Når prisen er høyere på den ene siden av en forbindelse, kjøpes kraften billig og selges dyrt. Forskjellen kalles flaskehalsinntekt. Statnett får halvparten av inntekten på forbindelsene til utlandet, og hele inntekten mellom norske prisområder.</p>
+  <div class="tall" id="innTall"></div>
+  <div class="tegn"><span><i style="background:var(--st)"></i>Mellom norske prisområder</span><span><i style="background:var(--spot)"></i>Forbindelser til utlandet</span></div>
+  <div class="graf" id="innGraf"></div>
+  <h3>Per land</h3>
+  <div class="små" id="innLand"></div>
+  <details><summary>Vis tallene i en tabell</summary><div class="inner tblwrap" id="innTab"></div></details>
+  <p class="small muted">Millioner kroner i løpende kroner, Statnetts del. Kilde: <a id="innKilde">energiministerens svar til Stortinget i september 2026</a>.</p>
+</section>
+<section id="regnestykke">
+  <h2>Slik oppstår inntekten</h2>
+  <div class="card kalk">
+    <div class="felter">
+      <label class="felt bred"><span>Pris i Norge: <b id="pnT"></b></span><input type="range" id="pn" min="0" max="300" step="5" value="80"></label>
+      <label class="felt bred"><span>Pris i utlandet: <b id="puT"></b></span><input type="range" id="pu" min="0" max="300" step="5" value="120"></label>
+      <label class="felt bred"><span>Kraftflyt: <b id="mwT"></b></span><input type="range" id="mw" min="0" max="1400" step="50" value="1400"></label>
+    </div>
+    <p class="svar" id="regSvar" aria-live="polite"></p>
+    <p class="small muted">Tenkt eksempel uten overføringstap. Priser uten mva. Kraften går mot den høyeste prisen.</p>
+  </div>
+</section>
+<section id="kostnad">
+  <h2>Kostnad og inntekt for de to nyeste kablene</h2>
+  <p class="inn" id="kostTekst"></p>
+  <div class="tegn"><span><i style="background:var(--spot)"></i>Statnetts flaskehalsinntekt, samlet</span><span><i class="strek" style="background:var(--np)"></i>Statnetts del av investeringen</span></div>
+  <div class="to2" id="kostGraf"></div>
+  <div class="merknad"><b>Dette er ikke et lønnsomhetsregnskap.</b> Drift, overføringstap, renter og skatt er ikke trukket fra. Kablene påvirker også kraftprisen i Norge, og det slår ulikt ut for kraftprodusenter og strømkunder.</div>
+  <h3>Hva forbindelsene kostet</h3>
+  <div class="tblwrap"><table><thead><tr><th>Forbindelse</th><th>Kostnad</th><th>Hva tallet gjelder</th></tr></thead><tbody>
+  <tr><td>NordLink</td><td>1,7–1,8 mrd. euro</td><td><a href="https://statnett.no/en/about-statnett/news-and-press-releases/news-archive-2021/nordlink-in-operation2">Hele prosjektet, Statnetts anslag i 2021</a></td></tr>
+  <tr><td>North Sea Link</td><td>1,6 mrd. euro</td><td><a href="https://nationalgrid.com/national-grid-powers-worlds-longest-subsea-interconnector-between-uk-and-norway">Hele prosjektet, National Grid i 2021</a></td></tr>
+  <tr><td>Skagerrak 4</td><td>1,4–1,7 mrd. kr</td><td><a href="https://www.statnett.no/globalassets/om-statnett/investor-relations/quarterly-reports/statnett-interim-report-2014-q2.pdf">Statnetts del, forventet i 2014</a></td></tr>
+  <tr><td>NorNed</td><td>Om lag 600 mill. euro</td><td><a href="https://www.nsenergybusiness.com/projects/norned-interconnector/">Hele prosjektet, bransjemediet NS Energy</a></td></tr>
+  </tbody></table></div>
+  <p class="small muted">Endelig kostnad for Skagerrak 4 er ikke funnet. Beløpene er nominelle og fra ulike år.</p>
+</section>
+<section id="bruk">
+  <h2>Hvor blir pengene av?</h2>
+  <p class="inn">Statnett er et regulert monopol. Høyere flaskehalsinntekter gir derfor lavere nettleie over tid, ikke fritt overskudd. Fra 2006 til 2020 ga utenlandsforbindelsene til sammen om lag 3,7 milliarder kroner lavere nettleie, ifølge <a href="https://www.stortinget.no/no/Saker-og-publikasjoner/Sporsmal/Skriftlige-sporsmal-og-svar/Skriftlig-sporsmal/?qid=87818">olje- og energiministeren i 2022</a>.</p>
+  <h3>Kostnader inntektene dekket i 2024</h3>
+  <p class="inn" id="brukTekst"></p>
+  <div class="stolper" id="brukGraf"></div>
+  <h3>Utbetalt til nettselskaper i områder med høy pris</h3>
+  <p class="inn" id="utbTekst"></p>
+</section>
+<section id="pris">
+  <h2>Hva gjorde kablene med strømprisen?</h2>
+  <p class="inn">Det kan ikke måles direkte, fordi ingen vet hva prisen ville vært uten kablene. Statnett har beregnet det med en kraftmarkedsmodell. Resultatet var at NordLink og North Sea Link til sammen økte prisen i Sør-Norge med <b>5 til 15 euro per MWh</b> i snitt over 2021.</p>
+  <p class="inn">Det tilsvarer omtrent 5 til 15 øre/kWh uten mva. Tallet er et modellresultat, ikke en observasjon, og det gjelder et uvanlig år. <a href="https://www.statnett.no/contentassets/d9a3981dd2f64f0fa5cf11a1e8f2d8b7/prisvirkning-av-nordlink-og-nsl---metode-og-oppdatert-estimat-mars-2022.pdf">Les Statnetts notat fra mars 2022</a>.</p>
+</section>
+</main>
+<footer class="bunn"><div class="ramme">
+  <p>Laget av Ragnhild Thielemann i Oslo. Beløpene er hentet fra offentlige dokumenter. Det du velger her, lagres ikke.</p>
+  <nav aria-label="Bunnmeny"><a href="../index.html#om">Om siden</a><a href="../index.html#endringer">Siste endringer</a><a href="https://github.com/ragnhild-thielemann">GitHub</a></nav>
+</div></footer>
+<script src="../assets/site.js?v=1"></script>
+<script src="verktoy.js?v=1"></script>
+<script src="okonomi.js?v=1"></script>
+<script src="penger.js?v=1"></script>
+</body></html>

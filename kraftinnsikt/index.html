@@ -6,7 +6,7 @@
 <meta name="description" content="Strømprisen time for time, en kalkulator for Norgespris og kraftflyten mellom Norge og utlandet. Bygget på data fra ENTSO-E, Norges Bank og Hva koster strømmen.">
 <link rel="stylesheet" href="../assets/style.css?v=9">
 <link rel="stylesheet" href="../assets/site.css?v=1">
-<link rel="stylesheet" href="stil.css?v=1">
+<link rel="stylesheet" href="stil.css?v=2">
 </head>
 <body class="under">
 <a class="hopp" href="#app">Hopp til innholdet</a>
@@ -24,6 +24,7 @@
 <div class="bånd"><div class="ramme">
 <p class="small"><a href="../prosjekter.html">Prosjekter</a></p>
 <h1>Kraftinnsikt</h1>
+<nav class="fane" aria-label="Kraftinnsikt"><a href="index.html" aria-current="page">Priser og Norgespris</a><a href="forbindelser.html">Utenlandsforbindelser</a><a href="okonomi.html">Økonomi</a><a href="statistikk.html">Statistikk</a></nav>
 <p class="lead">Hva koster strømmen nå, lønner Norgespris seg, og hvor går kraften?</p>
 <div class="valg">
   <div class="felt"><span id="soneL">Prisområde</span><div class="knapper" id="soner" role="group" aria-labelledby="soneL"></div></div>
@@ -69,6 +70,7 @@
 <section id="flyt">
   <h2>Hvor går kraften?</h2>
   <p class="inn" id="flytTekst"></p>
+  <p class="inn"><a href="forbindelser.html">Se kart og kraftflyt time for time</a></p>
   <div class="tegn"><span><i style="background:var(--spot)"></i>Netto eksport</span><span><i style="background:var(--np)"></i>Netto import</span></div>
   <h3>Samlet for alle forbindelser</h3>
   <div class="graf" id="flytSum"></div>
@@ -116,6 +118,7 @@
   <nav aria-label="Bunnmeny"><a href="../index.html#om">Om siden</a><a href="../index.html#endringer">Siste endringer</a><a href="https://github.com/ragnhild-thielemann">GitHub</a></nav>
 </div></footer>
 <script src="../assets/site.js?v=1"></script>
-<script src="data.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="data.js?v=2"></script>
+<script src="verktoy.js?v=1"></script>
+<script src="app.js?v=2"></script>
 </body></html>

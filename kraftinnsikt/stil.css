@@ -51,8 +51,38 @@
 .små figcaption span{font-weight:400;color:var(--muted)}
 .to{display:grid;grid-template-columns:1.2fr 1fr;gap:10px 56px}.to li{margin:.35em 0}.to ul{padding-left:1.2em}
 .under .content table{width:100%;border-collapse:collapse;font-size:.92rem}
-.under .content td,.under .content th{text-align:right;padding:6px 10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.under .content td,.under .content th{text-align:right;padding:6px 10px;font-variant-numeric:normal;white-space:nowrap}
 .under .content td:first-child,.under .content th:first-child{text-align:left}
 .tblwrap{overflow-x:auto;max-height:440px}
 @media(max-width:860px){.to{grid-template-columns:1fr}.små{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.små{grid-template-columns:1fr}.kalk{padding:18px 16px}.tall{grid-template-columns:1fr 1fr;gap:14px 18px}.tall .stor{grid-column:1/-1}.tall b{font-size:1.7rem}.knapper button{padding:0 12px}}
+/* Faner og undersider */
+.fane{display:flex;flex-wrap:wrap;gap:4px 24px;margin:18px 0 22px}
+.bånd .fane a{color:var(--dis);text-decoration:none;padding:9px 0;border-bottom:2px solid transparent}
+.bånd .fane a:hover{color:var(--is)}.bånd .fane a[aria-current]{color:var(--is);border-color:var(--is);font-weight:600}
+.skjult{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.tidvalg{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:16px}
+.tidvalg .btn{min-height:42px;min-width:44px}.tidvalg .btn:disabled{opacity:.4;cursor:default}
+.tidvalg input[type=date]{font:inherit;min-height:42px;padding:0 12px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);color:var(--ink)}
+.tidvalg .bred{flex:1 1 240px;margin-left:14px}.tidvalg .bred[hidden]{display:none}.tidvalg input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--accent)}
+.kartdel{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,1fr);gap:28px;align-items:start}
+.kartboks svg{display:block;width:100%;height:auto;background:#dbe7ea;border-radius:8px}
+.kartboks .land{fill:#f3f1ea;stroke:#b9c6c8;stroke-width:.8}.kartboks .land.no{fill:#fff;stroke:#7a8f95}
+.kartboks .led{cursor:pointer}.kartboks .treff{fill:none;stroke:transparent;stroke-width:26}
+.kartboks text{font-family:var(--sans);pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.kartboks .sone{font-weight:600;fill:#10262c}.kartboks .landnavn{fill:#4d656b;stroke:#f3f1ea}
+.liste{display:flex;flex-direction:column}
+.liste button{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;text-align:left;font:inherit;padding:9px 10px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.liste button:hover{background:var(--panel)}.liste button[aria-pressed=true]{background:var(--panel);box-shadow:inset 3px 0 0 var(--ink)}
+.liste b{font-weight:600}.liste small{color:var(--muted);margin-left:8px;font-size:.86rem}.liste .mw{font-variant-numeric:tabular-nums;white-space:nowrap}
+.måler{grid-column:1/-1;height:5px;border-radius:3px;background:var(--line);overflow:hidden}.måler i{display:block;height:100%}
+.begrep{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 28px;margin:0 0 20px}.begrep dt{font-weight:600}.begrep dd{margin:4px 0 0}
+.to2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 32px}.to2 figure{margin:0}.to2 figcaption{font-weight:600;margin-bottom:4px}
+.merknad{margin:20px 0;padding:14px 18px;background:var(--panel);border:1px solid var(--line2);border-radius:6px;max-width:76ch}
+.stolper{display:grid;gap:10px;max-width:820px}.stolper div{display:grid;grid-template-columns:260px 1fr 110px;gap:14px;align-items:center}
+.stolper div>i{height:16px;background:none}.stolper i i{display:block;height:100%;border-radius:0 3px 3px 0}.stolper b{font-weight:600;white-space:nowrap}
+.valg.lys{margin:0 0 30px}.valg.lys .felt>span{color:var(--muted)}.valg.lys .seg button{min-height:44px;padding:0 16px}
+.varme td:not(:first-child){text-align:center}.under .content .varme th:not(:first-child){text-align:center}
+#kostnad td:nth-child(3),#kostnad th:nth-child(3){text-align:left;white-space:normal}
+@media(max-width:860px){.kartdel,.to2{grid-template-columns:1fr}.begrep{grid-template-columns:1fr}}
+@media(max-width:600px){.stolper div{grid-template-columns:1fr auto;gap:3px 12px}.stolper div>i{grid-column:1/-1;grid-row:2}.tidvalg .bred{margin-left:0;flex-basis:100%}}
