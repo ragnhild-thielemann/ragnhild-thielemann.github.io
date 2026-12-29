@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="nb" data-rot="../"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Statistikk · Kraftinnsikt</title>
+<meta name="description" content="Hvordan norske strømpriser følger Europa og magasinfyllingen, med regresjon, prognosetest og forbehold.">
+<link rel="stylesheet" href="../assets/style.css?v=9">
+<link rel="stylesheet" href="../assets/site.css?v=1">
+<link rel="stylesheet" href="stil.css?v=2">
+</head>
+<body class="under">
+<a class="hopp" href="#app">Hopp til innholdet</a>
+<header class="topp"><div class="ramme">
+  <a class="merke" href="../index.html">Studielogg</a>
+  <nav class="meny" id="meny" aria-label="Hovedmeny">
+    <a href="../studier.html">Studier</a>
+    <details><summary>Øvingssider</summary><div class="ned"><a href="../mat1125.html">MAT1125<span>Videregående lineær algebra</span></a><a href="../stk2100/">STK2100<span>Maskinlæring og statistiske metoder</span></a><a href="../econ1310/">ECON1310<span>Makroøkonomi 1</span></a><a href="../econ2220/">ECON2220<span>Mikroøkonomi 2</span></a><a href="../stk2130/">STK2130<span>Stokastiske prosesser</span></a></div></details>
+    <a href="../prosjekter.html" aria-current="page">Prosjekter</a>
+    <a href="../timeplan.html">Timeplan</a>
+  </nav>
+  <button class="sokknapp" type="button">Søk <kbd>Ctrl K</kbd></button>
+  <button class="menyknapp" type="button" aria-expanded="false" aria-controls="meny">Meny</button>
+</div></header>
+<div class="bånd"><div class="ramme">
+<p class="small"><a href="../prosjekter.html">Prosjekter</a> / <a href="index.html">Kraftinnsikt</a></p>
+<h1>Statistikk</h1>
+<nav class="fane" aria-label="Kraftinnsikt"><a href="index.html">Priser og Norgespris</a><a href="forbindelser.html">Utenlandsforbindelser</a><a href="okonomi.html">Økonomi</a><a href="statistikk.html" aria-current="page">Statistikk</a></nav>
+<p class="lead">Følger norske strømpriser Europa, og hva betyr vannet i magasinene?</p>
+</div></div>
+<main class="content" id="app">
+
+<div class="valg lys"><div class="felt"><span id="soneL">Prisområde</span><div class="seg" id="soner" role="group" aria-labelledby="soneL"></div></div></div>
+<section id="magasin">
+  <h2>Vannet i magasinene</h2>
+  <p class="inn" id="magTekst"></p>
+  <div class="tegn" id="magTegn"></div>
+  <div class="graf" id="magGraf"></div>
+</section>
+<section id="sam">
+  <h2>Beveger prisene seg i takt?</h2>
+  <p class="inn" id="samTekst"></p>
+  <div class="tblwrap varme" id="samTab"></div>
+  <p class="small muted">Korrelasjon mellom prisendringer fra døgn til døgn. 1 er helt i takt, 0 er ingen lineær sammenheng. Det faste ukemønsteret er trukket fra. «NO2, britisk auksjon» er den norske prisen i en egen auksjon for North Sea Link, siden britisk pris ikke finnes hos ENTSO-E.</p>
+  <h3>Kommer den ene før den andre?</h3>
+  <p class="inn" id="lagTekst"></p>
+  <div class="graf" id="lagGraf"></div>
+</section>
+<section id="reg">
+  <h2>Når tysk pris øker med 10 øre</h2>
+  <p class="inn" id="regTekst"></p>
+  <div class="graf" id="regGraf"></div>
+  <h3>Tysk pris og magasinfylling sammen</h3>
+  <p class="inn" id="nivTekst"></p>
+  <div class="tegn"><span><i class="strek" style="background:var(--spot)"></i>Faktisk ukepris</span><span><i class="strek" style="background:var(--np)"></i>Modellen</span></div>
+  <div class="graf" id="nivGraf"></div>
+  <details><summary>Vis koeffisienter og diagnostikk</summary><div class="inner tblwrap" id="nivTab"></div></details>
+</section>
+<section id="prog">
+  <h2>Kan morgendagens pris forutsies?</h2>
+  <p class="inn" id="progTekst"></p>
+  <div class="stolper" id="progGraf"></div>
+</section>
+<section id="forbehold">
+  <h2>Hva tallene ikke viser</h2>
+  <ul>
+    <li><b>Sammenheng er ikke årsak.</b> Norske og europeiske priser settes i samme auksjon og påvirkes av de samme tingene, som vær og gasspris.</li>
+    <li>Modellene mangler temperatur, nedbør, vind, gasspris og CO₂-pris. Virkningen av disse kan ligge skjult i de andre tallene.</li>
+    <li>Kraftmarkedet endret seg kraftig i perioden, med krise i 2022 og ny beregning av kapasitet i Norden fra oktober 2024. Én modell for hele perioden er en forenkling.</li>
+  </ul>
+  <details><summary>Metode</summary><div class="inner"><ul>
+    <li>Døgnpriser er snitt av timene i norsk tid, i euro. Døgn med manglende timer er utelatt.</li>
+    <li>Endringsmodellen forklarer døgnendringen i norsk pris med døgnendringen i tysk pris og ukedag.</li>
+    <li>Nivåmodellen forklarer ukesnittet med tysk pris, magasinfylling mot normalen ved forrige ukeslutt og måned.</li>
+    <li>Usikkerheten er 95 % konfidensintervall med Newey–West-standardfeil, som tåler at feil henger sammen over tid.</li>
+    <li>Prognosemodellen bruker prisen i går, for en uke siden og siste sju døgn, tysk pris i går, magasinfylling og ukedag. Den estimeres på nytt hver måned og ser aldri framover.</li>
+    <li>Normalen for magasinfylling er snittet for samme uke i 2001–2020.</li>
+  </ul></div></details>
+  <h3>Kilder</h3>
+  <ul><li><a href="https://transparency.entsoe.eu/">ENTSO-E Transparency Platform</a>: grunnlag for døgnpriser</li><li><a href="https://www.nve.no/energi/analyser-og-statistikk/magasinstatistikk/">NVE</a>: magasinfylling per uke</li></ul>
+  <p class="small muted" id="statDato"></p>
+</section>
+</main>
+<footer class="bunn"><div class="ramme">
+  <p>Laget av Ragnhild Thielemann i Oslo. Statistikken er beregnet på forhånd. Det du velger her, lagres ikke.</p>
+  <nav aria-label="Bunnmeny"><a href="../index.html#om">Om siden</a><a href="../index.html#endringer">Siste endringer</a><a href="https://github.com/ragnhild-thielemann">GitHub</a></nav>
+</div></footer>
+<script src="../assets/site.js?v=1"></script>
+<script src="verktoy.js?v=1"></script>
+<script src="statistikk.js?v=1"></script>
+<script src="magasin.js?v=1"></script>
+<script src="stat.js?v=1"></script>
+</body></html>

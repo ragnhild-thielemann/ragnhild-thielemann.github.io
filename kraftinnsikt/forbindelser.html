@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="nb" data-rot="../"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Utenlandsforbindelser · Kraftinnsikt</title>
+<meta name="description" content="Kart over kraftflyten mellom Norge og utlandet, time for time siden 2020, og hvor mye av kapasiteten som brukes.">
+<link rel="stylesheet" href="../assets/style.css?v=9">
+<link rel="stylesheet" href="../assets/site.css?v=1">
+<link rel="stylesheet" href="stil.css?v=2">
+</head>
+<body class="under">
+<a class="hopp" href="#app">Hopp til innholdet</a>
+<header class="topp"><div class="ramme">
+  <a class="merke" href="../index.html">Studielogg</a>
+  <nav class="meny" id="meny" aria-label="Hovedmeny">
+    <a href="../studier.html">Studier</a>
+    <details><summary>Øvingssider</summary><div class="ned"><a href="../mat1125.html">MAT1125<span>Videregående lineær algebra</span></a><a href="../stk2100/">STK2100<span>Maskinlæring og statistiske metoder</span></a><a href="../econ1310/">ECON1310<span>Makroøkonomi 1</span></a><a href="../econ2220/">ECON2220<span>Mikroøkonomi 2</span></a><a href="../stk2130/">STK2130<span>Stokastiske prosesser</span></a></div></details>
+    <a href="../prosjekter.html" aria-current="page">Prosjekter</a>
+    <a href="../timeplan.html">Timeplan</a>
+  </nav>
+  <button class="sokknapp" type="button">Søk <kbd>Ctrl K</kbd></button>
+  <button class="menyknapp" type="button" aria-expanded="false" aria-controls="meny">Meny</button>
+</div></header>
+<div class="bånd"><div class="ramme">
+<p class="small"><a href="../prosjekter.html">Prosjekter</a> / <a href="index.html">Kraftinnsikt</a></p>
+<h1>Utenlandsforbindelser</h1>
+<nav class="fane" aria-label="Kraftinnsikt"><a href="index.html">Priser og Norgespris</a><a href="forbindelser.html" aria-current="page">Utenlandsforbindelser</a><a href="okonomi.html">Økonomi</a><a href="statistikk.html">Statistikk</a></nav>
+<p class="lead">Ni forbindelser knytter Norge til seks land. Se hvor kraften gikk, time for time siden 2020.</p>
+</div></div>
+<main class="content" id="app">
+
+<section id="kart">
+  <div class="hode"><h2 id="kartH">Kraftflyt</h2><div class="seg" id="modus" role="group" aria-label="Tidsoppløsning"><button type="button" data-m="time" class="on" aria-pressed="true">Time</button><button type="button" data-m="dogn" aria-pressed="false">Døgn</button><button type="button" data-m="maaned" aria-pressed="false">Måned</button><button type="button" data-m="aar" aria-pressed="false">År</button></div></div>
+  <div class="tidvalg">
+    <button class="btn" type="button" id="bak" aria-label="Forrige periode">←</button>
+    <label class="felt"><span class="skjult">Dato</span><input type="date" id="datoI"></label>
+    <button class="btn" type="button" id="fram" aria-label="Neste periode">→</button>
+    <label class="felt bred" id="timeF"><span>Klokkeslett: <b id="timeT"></b></span><input type="range" id="timeI" min="0" max="23" value="12"></label>
+  </div>
+  <div class="tegn"><span><i style="background:var(--spot)"></i>Eksport fra Norge</span><span><i style="background:var(--np)"></i>Import til Norge</span><span id="sumT"></span></div>
+  <div class="kartdel">
+    <div class="kartboks" id="kartet"></div>
+    <div class="liste" id="liste" role="group" aria-label="Velg forbindelse"></div>
+  </div>
+  <p class="small muted">Tallene er målt fysisk flyt fra ENTSO-E, netto per grense. Tykkere strek betyr mer kraft. Kabeltraseene på kartet er forenklet.</p>
+</section>
+<section id="detalj" aria-live="polite">
+  <h2 id="detH"></h2>
+  <p class="inn" id="detF"></p>
+  <div class="tall" id="detT"></div>
+  <div class="graf" id="detG"></div>
+</section>
+<section id="kapasitet">
+  <h2>Hvor mye kan kablene bære?</h2>
+  <p class="inn">Kapasitet kan bety tre ulike ting, og de blandes ofte sammen.</p>
+  <dl class="begrep">
+    <div><dt>Maksimal handelskapasitet</dt><dd>Det forbindelsen kan tilby markedet når alt fungerer.</dd></div>
+    <div><dt>Tilgjengelig kapasitet</dt><dd>Det som faktisk ble tilbudt den aktuelle timen. Feil, vedlikehold og flaskehalser på land gjør den ofte lavere.</dd></div>
+    <div><dt>Målt flyt</dt><dd>Det som gikk gjennom forbindelsen.</dd></div>
+  </dl>
+  <div class="tblwrap" id="kapTab"></div>
+  <p class="small muted" id="kapNote"></p>
+</section>
+<section id="kilder"><h2>Kilder</h2><ul>
+<li><a href="https://transparency.entsoe.eu/">ENTSO-E Transparency Platform</a>: målt fysisk flyt (CC BY 4.0). Tallene er summert til netto flyt.</li>
+<li><a href="https://www.nordpoolgroup.com/globalassets/download-center/tso/max-ntc.pdf">Regional Group Nordic</a>: maksimal handelskapasitet fra 1. januar 2024</li>
+<li><a href="https://www.naturalearthdata.com/">Natural Earth</a>: kartgrunnlag</li>
+<li>Eiere og byggeår: <a href="https://statnett.no/en/about-statnett/news-and-press-releases/news-archive-2021/nordlink-in-operation2">Statnett</a>, <a href="https://www.ofgem.gov.uk/policy/north-sea-link-nsl-first-end-period-assessment">Ofgem</a>, <a href="https://snl.no/NorNed-kabelen">Store norske leksikon</a> og <a href="https://www.hitachienergy.com/content/case-studies/ja/skagerrak">Hitachi Energy</a></li>
+</ul></section>
+</main>
+<footer class="bunn"><div class="ramme">
+  <p>Laget av Ragnhild Thielemann i Oslo. Målt flyt er hentet fra ENTSO-E. Det du velger her, lagres ikke.</p>
+  <nav aria-label="Bunnmeny"><a href="../index.html#om">Om siden</a><a href="../index.html#endringer">Siste endringer</a><a href="https://github.com/ragnhild-thielemann">GitHub</a></nav>
+</div></footer>
+<script src="../assets/site.js?v=1"></script>
+<script src="verktoy.js?v=1"></script>
+<script src="data.js?v=2"></script>
+<script src="kart.js?v=1"></script>
+<script src="forbindelser.js?v=1"></script>
+<script src="flytkart.js?v=1"></script>
+</body></html>
