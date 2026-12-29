@@ -64,7 +64,7 @@ tr.tp-bad td{background:var(--bad-soft)}
 
 <div class="grid g2">
   <div class="card"><h3>Kollisjoner med valgene dine</h3><div id="tpConf"></div></div>
-  <div class="card"><h3>Eksamener</h3><div id="tpExams"></div><p style="margin:12px 0 0"><button class="btn primary sm" id="tpIcs">Last ned som kalender (.ics)</button></p><p class="small muted" style="margin:6px 0 0">Kalenderfilen inneholder valgene dine og kan importeres i Google Kalender, Outlook eller Apple Kalender.</p></div>
+  <div class="card"><h3>Frister og eksamener</h3><div id="tpExams"></div><p style="margin:12px 0 0"><button class="btn primary sm" id="tpIcs">Last ned som kalender (.ics)</button></p><p class="small muted" style="margin:6px 0 0">Kalenderfilen inneholder valgene dine og kan importeres i Google Kalender, Outlook eller Apple Kalender.</p></div>
 </div>
 
 <div class="card" style="margin:14px 0"><h3>Hele semesteret</h3><div id="tpList"></div></div>
@@ -102,6 +102,7 @@ var A=[
  {id:'fys-p',c:'FYS1030',t:'Oppstart av prosjektarbeid',fx:1,tm:'12:15-14:00',loc:'Fysikkbygningen, Tellefsens tårn',d:['03-16']}
 ];
 var EX=[['FYS1030','05-03','12:15-16:00','Obligatorisk fremføring/eksamen, Kjemibygningen, aud. 2'],['EXPHIL','05-04','09:30-12:00','Hjemmeeksamen og oppgave (Wiseflow)'],['FYS1030','05-04','12:15-16:00','Obligatorisk fremføring/eksamen, Kjemibygningen, aud. 2'],['STK2100','05-26','15:00-19:00','Skriftlig eksamen, Silurveien 2'],['ECON1310','05-28','09:00-12:00','Skriftlig eksamen, Silurveien 2, sal 3C'],['STK2130','06-01','15:00-19:00','Skriftlig eksamen, Silurveien 2, sal 3B']];
+var FR=[['FYS1030','02-01','Frist: obligatorisk quiz i Canvas']];
 var $=function(s){return document.querySelector(s)},esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var sel={ECON1310:''};try{var s=JSON.parse(localStorage.getItem('tp27v')||'{}');if(s.ECON1310!==undefined)sel={ECON1310:s.ECON1310}}catch(e){}
 var save=function(){try{localStorage.setItem('tp27v',JSON.stringify(sel))}catch(e){}};
@@ -124,6 +125,7 @@ function grid(){var mon=weeks[cur],mine=events(true),cf=conflicts(mine),bad=new 
   mine.filter(function(e){return e.d===md}).concat(ex.map(function(e){return{a:{c:e[0],t:'EKSAMEN',loc:e[3]},d:md,tm:e[2],ex:1}})).forEach(function(e){var t=e.tm.split('-').map(mins),top=(t[0]-H0*60)/60*ph,ht=(t[1]-t[0])/60*ph,col=C[e.a.c].c;
    var same=mine.filter(function(f){return f!==e&&overlap(e,f)});var idx=same.filter(function(f){return mine.indexOf(f)<mine.indexOf(e)}).length,nn=same.length+1;
    h+='<button class="tp-ev'+(bad.has(e)?' conf':'')+(e.ex?' exam':'')+'" style="top:'+top+'px;height:'+ht+'px;left:'+(idx*100/nn)+'%;width:'+(100/nn)+'%;--c:'+col+'" data-i="'+esc(C[e.a.c].n+' · '+e.a.t+' · '+fmt(md)+' '+e.tm.replace('-','–')+' · '+(e.a.loc||''))+'"><b>'+C[e.a.c].n+'</b> '+esc(e.a.t)+'<br><span>'+e.tm.replace('-','–')+'</span></button>'});
+  FR.filter(function(f){return f[1]===md}).forEach(function(f){h+='<button class="tp-ev exam" style="top:0;height:'+(ph-4)+'px;left:0;width:100%;--c:'+C[f[0]].c+'" data-i="'+esc(C[f[0]].n+' · '+f[2]+' · '+fmt(md))+'"><b>'+C[f[0]].n+'</b> '+esc(f[2])+'</button>'});
   h+='</div></div>'}
  $('#tpGrid').innerHTML=h;document.querySelectorAll('.tp-ev').forEach(function(b){b.onclick=function(){$('#tpDetail').innerHTML='<p style="margin:8px 0 0">'+b.dataset.i+'</p>'}})}
 function confList(){var cf=conflicts(events(true));if(!cf.length){$('#tpConf').innerHTML='<p class="small">Ingen kollisjoner.</p>';return}
@@ -132,13 +134,13 @@ function confList(){var cf=conflicts(events(true));if(!cf.length){$('#tpConf').i
 function warn(){var mine=events(true),par=function(x,y){return mine.filter(function(e){return e.a.id===x&&mine.some(function(f){return f.a.id===y&&overlap(e,f)})})};
  var o=par('s21-o','e13-f'),f=par('fys-s','ex-f');
  $('#tpWarn').innerHTML='<b>Kollisjon:</b> forelesningene i STK2130 og ECON1310 går samtidig onsdager 12.15–14.00, '+o.length+' ganger ('+fmt(o[0].d)+' til '+fmt(o[o.length-1].d)+').<br><b>Delvis kollisjon:</b> seminaret i FYS1030 varer til 15.00, mens exphil-forelesningen begynner 14.15 ('+f.map(function(e){return fmt(e.d)}).join(', ')+').<br><b>Tett dag:</b> tirsdag 4. mai slutter exphil-eksamen 12.00, og den obligatoriske fremføringen i FYS1030 begynner 12.15.'}
-function exams(){var now=new Date();$('#tpExams').innerHTML='<table><tbody>'+EX.map(function(e){var d=dt(e[1]),dd=Math.ceil((d-now)/864e5);return '<tr><td><b>'+C[e[0]].n+'</b></td><td>'+d.toLocaleDateString('nb-NO',{weekday:'short',day:'numeric',month:'long'})+'<br><span class="small muted">'+e[2].replace('-','–')+' · '+esc(e[3])+'</span></td><td class="small muted">'+(dd>0?dd+' dager':'')+'</td></tr>'}).join('')+'</tbody></table>'}
+function exams(){var now=new Date();$('#tpExams').innerHTML='<table><tbody>'+FR.map(function(f){var d=dt(f[1]),dd=Math.ceil((d-now)/864e5);return '<tr><td><b>'+C[f[0]].n+'</b></td><td>'+d.toLocaleDateString('nb-NO',{weekday:'short',day:'numeric',month:'long'})+'<br><span class="small muted">'+esc(f[2])+'</span></td><td class="small muted">'+(dd>0?dd+' dager':'')+'</td></tr>'}).join('')+EX.map(function(e){var d=dt(e[1]),dd=Math.ceil((d-now)/864e5);return '<tr><td><b>'+C[e[0]].n+'</b></td><td>'+d.toLocaleDateString('nb-NO',{weekday:'short',day:'numeric',month:'long'})+'<br><span class="small muted">'+e[2].replace('-','–')+' · '+esc(e[3])+'</span></td><td class="small muted">'+(dd>0?dd+' dager':'')+'</td></tr>'}).join('')+'</tbody></table>'}
 function list(){var mine=events(true).sort(function(a,b){return (a.d+a.tm)<(b.d+b.tm)?-1:1}),bad=new Set();conflicts(mine).forEach(function(p){bad.add(p[0]);bad.add(p[1])});var h='',lastW='';
  mine.forEach(function(e){var w=wk(dt(e.d));if(w!==lastW){h+='<tr><th colspan="4">Uke '+w+'</th></tr>';lastW=w}h+='<tr'+(bad.has(e)?' class="tp-bad"':'')+'><td>'+fmt(e.d)+'</td><td>'+e.tm.replace('-','–')+'</td><td><span class="tp-dot" style="background:'+C[e.a.c].c+'"></span>'+C[e.a.c].n+' · '+esc(e.a.t)+'</td><td class="small muted">'+esc(e.a.loc)+'</td></tr>'});
  $('#tpList').innerHTML='<details><summary>Vis alle '+mine.length+' timer</summary><div class="inner" style="overflow-x:auto"><table class="small"><tbody>'+h+'</tbody></table></div></details>'}
 function ics(){var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Studielogg//Timeplan V27//NO','CALSCALE:GREGORIAN'],p=function(x){return String(x).padStart(2,'0')};
  var add=function(md,tm,sum,loc,uid){var t=tm.split('-');L.push('BEGIN:VEVENT','UID:'+uid+'@studielogg','DTSTAMP:20261219T080000Z','DTSTART;TZID=Europe/Oslo:2027'+md.replace('-','')+'T'+t[0].replace(':','')+'00','DTEND;TZID=Europe/Oslo:2027'+md.replace('-','')+'T'+t[1].replace(':','')+'00','SUMMARY:'+sum.replace(/,/g,'\\,'),'LOCATION:'+String(loc||'').replace(/,/g,'\\,'),'END:VEVENT')};
- events(true).forEach(function(e,i){add(e.d,e.tm,C[e.a.c].n+' '+e.a.t,e.a.loc,e.a.id+'-'+e.d+'-'+i)});EX.forEach(function(e,i){add(e[1],e[2],C[e[0]].n+' eksamen',e[3],'ex'+i)});L.push('END:VCALENDAR');
+ events(true).forEach(function(e,i){add(e.d,e.tm,C[e.a.c].n+' '+e.a.t,e.a.loc,e.a.id+'-'+e.d+'-'+i)});EX.forEach(function(e,i){add(e[1],e[2],C[e[0]].n+' eksamen',e[3],'ex'+i)});FR.forEach(function(f,i){var n=dt(f[1]);n.setDate(n.getDate()+1);L.push('BEGIN:VEVENT','UID:frist'+i+'@studielogg','DTSTAMP:20261229T080000Z','DTSTART;VALUE=DATE:2027'+f[1].replace('-',''),'DTEND;VALUE=DATE:2027'+p(n.getMonth()+1)+p(n.getDate()),'SUMMARY:'+C[f[0]].n+' '+f[2],'END:VEVENT')});L.push('END:VCALENDAR');
  var b=new Blob([L.join('\r\n')],{type:'text/calendar'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='timeplan-v27.ics';document.body.appendChild(a);a.click();a.remove()}
 $('#tpLegend').innerHTML=Object.keys(C).map(function(k){return '<span><i style="background:'+C[k].c+'"></i>'+C[k].n+' '+C[k].f+'</span>'}).join('');
 $('#tpWeekSel').innerHTML=weeks.map(function(m,i){return '<option value="'+i+'">Uke '+wk(m)+'</option>'}).join('');
