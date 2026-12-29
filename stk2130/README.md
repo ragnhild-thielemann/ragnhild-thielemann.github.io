@@ -26,6 +26,7 @@ Fremdrift lagres i nettleserens localStorage.
 - `js/innhold/eksempler.js`: to eksempler til hvert fagavsnitt, i tillegg til dem i teksten. Formatet står øverst i filen. Tallene kontrollregnes i `test/eksempelsjekk.js`.
 
 ## Oppgavebank og quiz
+- `js/innhold/vanskelige.js`: ti vanskelige oppgaver per modul i seks typer. Formatet står øverst i filen, og fasitene kontrollregnes i `test/vanskeligsjekk.js`. Filteret for oppgavetype ligger i `TYPE` i `js/bank.js`.
 - `js/bank.js`: oppgavebanken og oppgavefanen i modulene (åpne oppgaver, filterknapper, avkryssing av steg), quizen og eksamensquizen.
 - `js/innhold/quiz2.js`: 112 vanskelige spørsmål og 84 eksamensspørsmål. Nye spørsmål legges sist i listen, siden plassen er id-en.
 - `js/innhold/quiztema.js`: tema for hvert quizspørsmål, brukt av knappen «3 nye spørsmål om det samme». Nytt spørsmål sist i en liste krever ny bokstav sist i samme felt. `QNY` lager nye tall når temaet er brukt opp.
