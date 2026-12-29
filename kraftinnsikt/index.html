@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="nb" data-rot="../"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kraftinnsikt · Studielogg</title>
+<meta name="description" content="Strømprisen time for time, en kalkulator for Norgespris og kraftflyten mellom Norge og utlandet. Bygget på data fra ENTSO-E, Norges Bank og Hva koster strømmen.">
+<link rel="stylesheet" href="../assets/style.css?v=9">
+<link rel="stylesheet" href="../assets/site.css?v=1">
+<link rel="stylesheet" href="stil.css?v=1">
+</head>
+<body class="under">
+<a class="hopp" href="#app">Hopp til innholdet</a>
+<header class="topp"><div class="ramme">
+  <a class="merke" href="../index.html">Studielogg</a>
+  <nav class="meny" id="meny" aria-label="Hovedmeny">
+    <a href="../studier.html">Studier</a>
+    <details><summary>Øvingssider</summary><div class="ned"><a href="../mat1125.html">MAT1125<span>Videregående lineær algebra</span></a><a href="../stk2100/">STK2100<span>Maskinlæring og statistiske metoder</span></a><a href="../econ1310/">ECON1310<span>Makroøkonomi 1</span></a><a href="../econ2220/">ECON2220<span>Mikroøkonomi 2</span></a><a href="../stk2130/">STK2130<span>Stokastiske prosesser</span></a></div></details>
+    <a href="../prosjekter.html" aria-current="page">Prosjekter</a>
+    <a href="../timeplan.html">Timeplan</a>
+  </nav>
+  <button class="sokknapp" type="button">Søk <kbd>Ctrl K</kbd></button>
+  <button class="menyknapp" type="button" aria-expanded="false" aria-controls="meny">Meny</button>
+</div></header>
+<div class="bånd"><div class="ramme">
+<p class="small"><a href="../prosjekter.html">Prosjekter</a></p>
+<h1>Kraftinnsikt</h1>
+<p class="lead">Hva koster strømmen nå, lønner Norgespris seg, og hvor går kraften?</p>
+<div class="valg">
+  <div class="felt"><span id="soneL">Prisområde</span><div class="knapper" id="soner" role="group" aria-labelledby="soneL"></div></div>
+  <label class="bryter"><input type="checkbox" id="mva" checked><i></i>Priser med mva.</label>
+</div>
+<p class="small" id="mvanote" aria-live="polite"></p>
+<nav class="søsken" aria-label="På denne siden"><a href="#idag">Prisen nå</a><a href="#norgespris">Norgespris</a><a href="#historikk">Siden 2021</a><a href="#flyt">Kraftflyt</a><a href="#metode">Metode og kilder</a></nav>
+</div></div>
+<main class="content" id="app">
+
+<section id="idag">
+  <div class="hode"><h2 id="idagH">Prisen nå</h2><div class="seg" id="dager" role="group" aria-label="Dag"><button type="button" data-d="0" class="on" aria-pressed="true">I dag</button><button type="button" data-d="1" aria-pressed="false">I morgen</button></div></div>
+  <div class="tall" id="idagTall" aria-live="polite"></div>
+  <div class="graf" id="idagGraf"></div>
+  <p class="small muted">Dagens og morgendagens priser hentes fra <a href="https://www.hvakosterstrommen.no/">Hva koster strømmen.no</a> når du åpner siden. Prisene for i morgen kommer tidligst kl. 13.</p>
+</section>
+
+<section id="norgespris">
+  <h2>Lønte Norgespris seg?</h2>
+  <p class="inn">Kalkulatoren sammenligner Norgespris med spotpris og strømstøtte, og gjelder bare selve kraftprisen. Nettleie, elavgift og påslag kommer i tillegg.</p>
+  <div class="card kalk">
+    <div class="felter">
+      <div class="felt"><span id="boligL">Boligtype</span><div class="seg" id="bolig" role="group" aria-labelledby="boligL"><button type="button" data-b="bolig" class="on" aria-pressed="true">Bolig</button><button type="button" data-b="fritidsbolig" aria-pressed="false">Fritidsbolig</button></div></div>
+      <label class="felt">Periode<select id="periode"></select></label>
+      <label class="felt bred"><span>Forbruk per måned: <b id="kwhT"></b></span><input type="range" id="kwh" min="100" max="5000" step="100" value="1300"></label>
+    </div>
+    <p class="svar" id="svar" aria-live="polite"></p>
+    <div class="tall" id="kalkTall"></div>
+    <div class="tegn" id="kalkTegn"></div>
+    <div class="graf" id="kalkGraf"></div>
+    <p class="small muted" id="kalkNote"></p>
+  </div>
+</section>
+
+<section id="historikk">
+  <h2>Måned for måned siden desember 2021</h2>
+  <p class="inn" id="histTekst"></p>
+  <div class="tegn" id="histTegn"></div>
+  <div class="graf" id="histGraf"></div>
+  <details><summary>Vis tallene i en tabell</summary><div class="inner tblwrap" id="histTab"></div></details>
+</section>
+
+<section id="flyt">
+  <h2>Hvor går kraften?</h2>
+  <p class="inn" id="flytTekst"></p>
+  <div class="tegn"><span><i style="background:var(--spot)"></i>Netto eksport</span><span><i style="background:var(--np)"></i>Netto import</span></div>
+  <h3>Samlet for alle forbindelser</h3>
+  <div class="graf" id="flytSum"></div>
+  <h3>Per land</h3>
+  <div class="små" id="flytLand"></div>
+  <details><summary>Vis årstallene i en tabell</summary><div class="inner tblwrap" id="flytTab"></div></details>
+</section>
+
+<section id="metode">
+  <h2>Metode og kilder</h2>
+  <div class="to">
+  <div>
+    <h3>Slik er det regnet ut</h3>
+    <ul>
+      <li>Spotprisen er day-ahead-prisen i prisområdet, regnet om fra euro med Norges Banks kurs. Den kan avvike litt fra prisen kraftbørsen oppgir i kroner.</li>
+      <li>Norgespris og strømstøtte er regnet ut time for time og summert per måned, med likt forbruk alle timer.</li>
+      <li>Før september 2023 fulgte strømstøtten månedens snittpris. Det er tatt hensyn til.</li>
+      <li>Norgespris fantes ikke før 1. oktober 2025. Tidligere måneder viser hva 40 øre/kWh uten mva. ville gitt.</li>
+      <li>Kraftflyten er målt fysisk flyt. Den kan avvike fra det som ble handlet i markedet.</li>
+    </ul>
+    <h3>Begrensninger</h3>
+    <ul>
+      <li>De fleste bruker mer strøm om vinteren enn om sommeren, så ditt eget resultat vil avvike.</li>
+      <li>Tallene beskriver det som har skjedd. De sier ikke hva som lønner seg framover, og de viser ikke hva som er årsaken til prisene.</li>
+    </ul>
+  </div>
+  <div>
+    <h3>Kontroll</h3>
+    <p>Prisene i NO2 stemmer med en uavhengig serie i 27&nbsp;047 av 27&nbsp;048 timer fra desember 2021 til desember 2024. Netto eksport for 2025 ble 22,5&nbsp;TWh, mens SSB oppgir 22,8&nbsp;TWh.</p>
+    <h3>Kilder</h3>
+    <ul>
+      <li><a href="https://transparency.entsoe.eu/">ENTSO-E Transparency Platform</a>: fysisk flyt (CC BY 4.0) og grunnlaget for månedstallene</li>
+      <li><a href="https://www.hvakosterstrommen.no/strompris-api">Hva koster strømmen.no</a>: strømpriser for i dag og i morgen</li>
+      <li><a href="https://www.norges-bank.no/">Norges Bank</a>: valutakurs</li>
+      <li><a href="https://www.regjeringen.no/no/tema/energi/strom/regjeringens-stromtiltak/id2900232/">Regjeringen</a>: satser for Norgespris og strømstøtte</li>
+      <li><a href="https://www.ssb.no/elektrisitet">SSB</a>: kontrolltall for eksport og import</li>
+    </ul>
+    <p class="small muted" id="oppdatert"></p>
+  </div>
+  </div>
+</section>
+</main>
+<footer class="bunn"><div class="ramme">
+  <p>Laget av Ragnhild Thielemann i Oslo. Denne siden henter strømpriser direkte fra hvakosterstrommen.no. Det du velger her, lagres ikke.</p>
+  <nav aria-label="Bunnmeny"><a href="../index.html#om">Om siden</a><a href="../index.html#endringer">Siste endringer</a><a href="https://github.com/ragnhild-thielemann">GitHub</a></nav>
+</div></footer>
+<script src="../assets/site.js?v=1"></script>
+<script src="data.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body></html>
