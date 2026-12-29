@@ -86,3 +86,16 @@
 #kostnad td:nth-child(3),#kostnad th:nth-child(3){text-align:left;white-space:normal}
 @media(max-width:860px){.kartdel,.to2{grid-template-columns:1fr}.begrep{grid-template-columns:1fr}}
 @media(max-width:600px){.stolper div{grid-template-columns:1fr auto;gap:3px 12px}.stolper div>i{grid-column:1/-1;grid-row:2}.tidvalg .bred{margin-left:0;flex-basis:100%}}
+/* Prisen måned for måned */
+.spill{display:flex;gap:18px;align-items:center;margin-bottom:14px}.spill .btn{min-width:104px;min-height:44px}.spill input{flex:1;height:40px;margin:0;accent-color:var(--accent)}
+.spdel{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(240px,1fr);gap:28px;align-items:start}
+.spstor{margin:0 0 10px;display:flex;flex-direction:column}.spstor span{color:var(--muted)}.spstor b{font-family:var(--tittel);font-weight:500;font-size:3.2rem;line-height:1.1}.spstor small{font-family:var(--sans);font-size:.95rem;color:var(--muted);margin-left:8px}
+#spGraf svg{cursor:pointer}
+.spkart svg{display:block;width:100%;max-width:400px;height:auto;margin:auto}.spkart .no{fill:#e6ecea;stroke:#b9c6c8;stroke-width:1}
+.spkart g{cursor:pointer}.spkart circle{stroke:#fff;stroke-width:2.5;transition:r .35s,fill .35s}.spkart .valgt circle{stroke:#10262c;stroke-width:4}.spkart g:focus{outline:none}.spkart g:focus-visible circle{stroke:var(--np);stroke-width:5}
+.spkart text{font-family:var(--sans);text-anchor:middle;fill:#10262c}.spkart .p{font-size:19px;font-weight:650;paint-order:stroke;stroke:rgba(255,255,255,.75);stroke-width:3px}.spkart .n{font-size:15px;paint-order:stroke;stroke:#fff;stroke-width:4px}
+.sting{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 28px;margin-bottom:14px}.sting b{display:block;font-family:var(--tittel);font-weight:500;font-size:1.7rem}.sting>div>i{display:block;height:7px;border-radius:4px;background:var(--line);overflow:hidden}.sting i i{display:block;height:100%;transition:width .35s,background .35s}
+@media(prefers-reduced-motion:reduce){.spkart circle,.sting i i{transition:none}}
+@media(max-width:860px){.spdel{grid-template-columns:1fr}.sting{grid-template-columns:1fr 1fr}.spkart svg{max-width:300px}}
+#strom .felt{margin-bottom:18px}
+#strom input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--accent)}

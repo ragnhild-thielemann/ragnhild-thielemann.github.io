@@ -20,6 +20,7 @@
     ['PCA: det politiske landskapet', 'stortinget/landskap.html', 'Prosjekt'], ['Politisk retorikk vs. faktisk handling', 'stortinget/retorikk.html', 'Prosjekt'],
     ['Kraftinnsikt: strømpriser, Norgespris og kraftflyt', 'kraftinnsikt/', 'Prosjekt'],
     ['Kraftinnsikt: utenlandsforbindelser på kart', 'kraftinnsikt/forbindelser.html', 'Prosjekt'],
+    ['Kraftinnsikt: høye strømpriser, kraftselskaper, nettleie og datasentre', 'kraftinnsikt/hoye-priser.html', 'Prosjekt'],
     ['Kraftinnsikt: økonomi og flaskehalsinntekter', 'kraftinnsikt/okonomi.html', 'Prosjekt'],
     ['Kraftinnsikt: statistikk over strømpriser', 'kraftinnsikt/statistikk.html', 'Prosjekt'],
     ['En kraftanalyse: europeiske og norske strømpriser', 'kraftanalyse.html', 'Prosjekt'],
