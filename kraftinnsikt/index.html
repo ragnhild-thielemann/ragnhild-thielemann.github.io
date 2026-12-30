@@ -6,7 +6,7 @@
 <meta name="description" content="Strømprisen time for time, en kalkulator for Norgespris og kraftflyten mellom Norge og utlandet. Bygget på data fra ENTSO-E, Norges Bank og Hva koster strømmen.">
 <link rel="stylesheet" href="../assets/style.css?v=9">
 <link rel="stylesheet" href="../assets/site.css?v=1">
-<link rel="stylesheet" href="stil.css?v=2">
+<link rel="stylesheet" href="stil.css?v=3">
 </head>
 <body class="under">
 <a class="hopp" href="#app">Hopp til innholdet</a>
@@ -24,8 +24,9 @@
 <div class="bånd"><div class="ramme">
 <p class="small"><a href="../prosjekter.html">Prosjekter</a></p>
 <h1>Kraftinnsikt</h1>
-<nav class="fane" aria-label="Kraftinnsikt"><a href="index.html" aria-current="page">Priser og Norgespris</a><a href="forbindelser.html">Utenlandsforbindelser</a><a href="okonomi.html">Økonomi</a><a href="statistikk.html">Statistikk</a></nav>
+<nav class="fane" aria-label="Kraftinnsikt"><a href="index.html" aria-current="page">Priser og Norgespris</a><a href="forbindelser.html">Utenlandsforbindelser</a><a href="hoye-priser.html">Høye priser</a><a href="okonomi.html">Økonomi</a><a href="statistikk.html">Statistikk</a></nav>
 <p class="lead">Hva koster strømmen nå, lønner Norgespris seg, og hvor går kraften?</p>
+<p class="opphav">Kraftinnsikt er en videreutvikling av semesteroppgaven min i ECON3170, <a href="../kraftanalyse.html">En kraftanalyse</a>. <a href="https://github.com/ragnhild-thielemann/Termpaper_ECON3170_2026">Se kode og rapport på GitHub</a>.</p>
 <div class="valg">
   <div class="felt"><span id="soneL">Prisområde</span><div class="knapper" id="soner" role="group" aria-labelledby="soneL"></div></div>
   <label class="bryter"><input type="checkbox" id="mva" checked><i></i>Priser med mva.</label>
@@ -40,6 +41,19 @@
   <div class="tall" id="idagTall" aria-live="polite"></div>
   <div class="graf" id="idagGraf"></div>
   <p class="small muted">Dagens og morgendagens priser hentes fra <a href="https://www.hvakosterstrommen.no/">Hva koster strømmen.no</a> når du åpner siden. Prisene for i morgen kommer tidligst kl. 13.</p>
+</section>
+
+<section id="spiller">
+  <div class="hode"><h2>Slik har prisen svingt</h2><div class="seg" id="spK" role="group" aria-label="Pris"><button type="button" data-k="spot" class="on" aria-pressed="true">Spotpris</button><button type="button" data-k="spot_med_stotte" aria-pressed="false">Med strømstøtte</button></div></div>
+  <p class="inn">Trykk på «Spill av», eller dra i linjen. Velg et område ved å trykke på kartet.</p>
+  <div class="spill"><button class="btn primary" type="button" id="spB">Spill av</button><input type="range" id="spI" min="0" value="0" aria-label="Måned"></div>
+  <div class="spdel">
+    <div><p class="spstor"><span id="spM"></span><b id="spP"></b></p><div class="graf" id="spGraf"></div></div>
+    <div class="spkart" id="spKart"></div>
+  </div>
+  <h3>Hva kostet strømmen til dette?</h3>
+  <div class="sting" id="spTing"></div>
+  <p class="small muted">Prisene er månedssnitt med mva., men uten nettleie, elavgift og påslag. Nord-Norge har ikke mva. på strøm. Eksemplene bruker 4, 24, 1 og 18 kWh. Det er runde anslag, og ditt eget forbruk kan avvike.</p>
 </section>
 
 <section id="norgespris">
@@ -120,5 +134,7 @@
 <script src="../assets/site.js?v=1"></script>
 <script src="data.js?v=2"></script>
 <script src="verktoy.js?v=1"></script>
+<script src="kart.js?v=1"></script>
 <script src="app.js?v=2"></script>
+<script src="spiller.js?v=1"></script>
 </body></html>

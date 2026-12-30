@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="nb" data-rot="../"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Høye strømpriser · Kraftinnsikt</title>
+<meta name="description" content="Hva høye strømpriser gjør med norsk økonomi: husholdninger, bedrifter, staten, kraftselskapene, nettleien og datasentrene.">
+<link rel="stylesheet" href="../assets/style.css?v=9">
+<link rel="stylesheet" href="../assets/site.css?v=1">
+<link rel="stylesheet" href="stil.css?v=3">
+</head>
+<body class="under">
+<a class="hopp" href="#app">Hopp til innholdet</a>
+<header class="topp"><div class="ramme">
+  <a class="merke" href="../index.html">Studielogg</a>
+  <nav class="meny" id="meny" aria-label="Hovedmeny">
+    <a href="../studier.html">Studier</a>
+    <details><summary>Øvingssider</summary><div class="ned"><a href="../mat1125.html">MAT1125<span>Videregående lineær algebra</span></a><a href="../stk2100/">STK2100<span>Maskinlæring og statistiske metoder</span></a><a href="../econ1310/">ECON1310<span>Makroøkonomi 1</span></a><a href="../econ2220/">ECON2220<span>Mikroøkonomi 2</span></a><a href="../stk2130/">STK2130<span>Stokastiske prosesser</span></a></div></details>
+    <a href="../prosjekter.html">Prosjekter</a>
+    <a href="../timeplan.html">Timeplan</a>
+  </nav>
+  <button class="sokknapp" type="button">Søk <kbd>Ctrl K</kbd></button>
+  <button class="menyknapp" type="button" aria-expanded="false" aria-controls="meny">Meny</button>
+</div></header>
+<div class="bånd"><div class="ramme">
+<p class="small"><a href="../prosjekter.html">Prosjekter</a> / <a href="index.html">Kraftinnsikt</a></p>
+<h1>Høye strømpriser</h1>
+<nav class="fane" aria-label="Kraftinnsikt"><a href="index.html">Priser og Norgespris</a><a href="forbindelser.html">Utenlandsforbindelser</a><a href="hoye-priser.html" aria-current="page">Høye priser</a><a href="okonomi.html">Økonomi</a><a href="statistikk.html">Statistikk</a></nav>
+<p class="lead">Hvem betaler, hvem tjener, og hva skjer videre med nettleien og datasentrene?</p>
+</div></div>
+<main class="content" id="app">
+<section id="strom">
+  <h2>Hvor blir det av pengene når prisen stiger?</h2>
+  <p class="inn">Norge lager mer strøm enn vi bruker. Høyere priser flytter derfor mest penger mellom folk her i landet, fra dem som bruker strøm til dem som eier kraftverkene.</p>
+  <div class="card kalk">
+    <label class="felt bred"><span>Prisen stiger med <b id="dpT"></b></span><input type="range" id="dp" min="5" max="100" step="5" value="30"></label>
+    <p class="svar" id="dpS" aria-live="polite"></p>
+    <div class="graf" id="stromG"></div>
+    <p class="inn" id="dpF"></p>
+    <p class="small muted">Regneeksempel med produksjon, forbruk og netto eksport fra 2025. Det er regnet som om all strøm selges til spotpris og ingen bruker mindre når prisen stiger. I virkeligheten har mye industri faste avtaler, og staten tar regningen for husholdninger med Norgespris. Skattedelen er snittet for næringen i 2021–2025.</p>
+  </div>
+</section>
+<section id="hus">
+  <h2>Husholdningene</h2>
+  <p class="inn">I 2022 kostet strømmen 248 øre/kWh i snitt, mer enn dobbelt så mye som i 2019. Strømstøtten kuttet regningen til 157 øre.</p>
+  <div class="tegn"><span><i style="background:var(--spot)"></i>Kraftpris</span><span><i style="background:#d9a441"></i>Nettleie</span><span><i style="background:#7a8f95"></i>Avgifter</span><span><i class="strek" style="background:#10262c"></i>Pris etter strømstøtte</span></div>
+  <div class="graf" id="husG"></div>
+  <p class="small muted">Snitt for landet. Støtten for 2025 er ikke oppgitt i tabellen. Kilde: <a href="https://www.ssb.no/statbank/table/11011">SSB, tabell 11011</a>.</p>
+  <h3>De med lavest inntekt merker det mest</h3>
+  <p class="inn">For tidelen med lavest inntekt gikk 11 % av budsjettet til strøm vinteren 2021–2022 uten støtte, mot 3,2 % vinteren før. For tidelen med høyest inntekt var andelen 2,5 %, og 1,8 % etter støtte. <a href="https://www.ssb.no/energi-og-industri/energi/artikler/slik-har-hoye-strompriser-pavirket-husholdningenes-okonomi">Se analysen fra SSB</a>.</p>
+</section>
+<section id="bed">
+  <h2>Bedriftene</h2>
+  <p class="inn">SSB regnet i 2022 ut hvor mye strømkostnaden økte, målt mot omsetningen. De fleste ble moderat rammet. 91 % av omsetningen i Sør-Norge lå i bedrifter der økningen var under 2 %.</p>
+  <div class="stolper" id="naerG"></div>
+  <p class="small muted">Økt strømkostnad i prosent av omsetningen, 2019 mot januar–juli 2022. Tallene er fra Sør-Norge der ikke annet står. SSB mener tallet for Nord-Norge trolig er for høyt og tallet for kraftkrevende industri i sør for lavt. Kilde: <a href="https://www.ssb.no/energi-og-industri/energi/artikler/moderate-stromsjokk-for-de-fleste-i-naeringslivet">SSB</a>.</p>
+</section>
+<section id="stat">
+  <h2>Staten og kommunene</h2>
+  <p class="inn">Staten har fått inn langt mer fra kraftsektoren enn den har betalt ut i støtte til husholdningene. Pengene kommer fra skatt og utbytte, og en del av dem kommer året etter at prisen var høy.</p>
+  <div class="tegn"><span><i style="background:var(--st)"></i>Statens inntekter fra kraft</span><span><i style="background:var(--np)"></i>Støtte til husholdningene</span></div>
+  <div class="graf" id="statG"></div>
+  <p class="small muted">Støtten for 2025 er budsjettert strømstøtte pluss utbetalt Norgespris. For 2026 venter staten 21,5 milliarder i støtte. Kilder: <a href="https://www.tu.no/nyhetsstudio/statens-stroeminntekter-faller/130716">finansministerens svar til Stortinget, gjengitt i TU</a>, og <a href="https://www.regjeringen.no/no/tema/energi/strom/id2900232/">regjeringen</a>.</p>
+  <p class="inn">Kommuner og fylker fikk inn 13,8 milliarder i 2021, 19,5 i 2022 og 24,3 i 2023, ifølge <a href="https://stortinget.no/globalassets/pdf/dokumentserien/2024-2025/dok15-202425-0468-vedlegg.pdf">Finansdepartementet</a>.</p>
+</section>
+<section id="sel">
+  <h2>Hvem tjente på de høye prisene?</h2>
+  <p class="inn">Kraftselskapene hadde sitt beste år i 2022. Over halvparten av overskuddet gikk til skatt, og mesteparten av resten havnet i selskaper som eies av staten, fylker og kommuner.</p>
+  <div class="tall" id="selT"></div>
+  <div class="tegn"><span><i style="background:#c9d2d3"></i>Skatt</span><span><i style="background:var(--np)"></i>Private</span><span><i style="background:#7cc4b8"></i>Kommuner og fylker</span><span><i style="background:var(--spot)"></i>Staten</span></div>
+  <div class="graf" id="selG"></div>
+  <p class="small muted">Overskudd før skatt i hele elektrisitetsnæringen, også nettselskapene. De tre andre feltene er overskudd etter skatt, fordelt på hvem som eier. Kilde: <a href="https://www.ssb.no/statbank/table/13429">SSB, tabell 13429</a>.</p>
+  <h3>Fem store kraftkonsern</h3>
+  <div class="små" id="konG"></div>
+  <p class="small muted">Resultat etter skatt. Selskapene måler litt ulikt: Å Energi er oppgitt som underliggende resultat, Lyse driver også med bredbånd og telefoni, og Statkraft har virksomhet i mange land. Statkraft og kommunene eier deler av Eviny og Å Energi, så tallene kan ikke legges sammen. Strek betyr at tallet ikke er funnet. Kilder: årsrapporter og pressemeldinger fra <a href="https://www.statkraft.com/IR/financial-key-figures/">Statkraft</a>, <a href="https://kommunikasjon.ntb.no/pressemelding/18846860/solid-arsresultat-for-hafslund-i-2025?lang=no">Hafslund</a>, <a href="https://live.euronext.com/sites/default/files/company_press_releases/attachments_oslo/2026/03/25/669268_B%C3%B8rsmelding%20Lyse%20%C3%85rsrapport%202025.pdf">Lyse</a>, <a href="https://live.euronext.com/sites/default/files/company_press_releases/attachments_oslo/2026/03/25/669251_Eviny%20-%20%C3%85rsrapport%202025.pdf">Eviny</a> og <a href="https://kommunikasjon.ntb.no/pressemelding/18817509/a-energi-leverer-solid-resultat-for-2025?publisherId=17848371">Å Energi</a>. Statkraft i 2025 er fra <a href="https://www.tu.no/nyhetsstudio/108158">TU</a>.</p>
+  <div class="merknad"><b>Skatten tok det meste av rekordåret.</b> Hafslund hadde 18,9 milliarder kroner i overskudd før skatt i 2022. 14,5 milliarder gikk til skatt, og 4,3 milliarder ble igjen.</div>
+</section>
+<section id="nett">
+  <h2>Nettleien</h2>
+  <p class="inn">Nettleien betaler for strømnettet, ikke for selve strømmen. Siden 2019 har den økt om lag like mye som andre priser, eller noe mer, avhengig av hvilken statistikk man bruker. Den ventes å stige klart mer framover, fordi nettet skal bygges ut.</p>
+  <div class="tall" id="nettT"></div>
+  <div class="tegn"><span><i class="strek" style="background:var(--spot)"></i>Nettleie</span><span><i class="strek" style="background:var(--np)"></i>Omregnet til 2025-kroner</span></div>
+  <div class="graf" id="nettG"></div>
+  <p class="small muted">Husholdninger, snitt for landet uten avgifter. SSBs kvartalstall ligger lavere, med 36,3 øre i 2025. Med dem er økningen siden 2019 om lag 21 %, altså litt mindre enn prisveksten. Kilder: SSB, tabell <a href="https://www.ssb.no/statbank/table/11011">11011</a>, <a href="https://www.ssb.no/statbank/table/09387">09387</a> og <a href="https://www.ssb.no/statbank/table/14701">14701</a>.</p>
+  <h3>Hva skjer fram mot 2034?</h3>
+  <p class="inn">Reguleringsmyndigheten for energi (RME) venter at nettleien øker fra 37 til 54 øre/kWh i faste priser. Et hus som bruker 20 000 kWh, må da betale om lag 3 400 kroner mer i året. Den viktigste grunnen er investeringer i nettet. Økningen blir størst i Midt-Norge (56 %) og minst på Vestlandet (38 %).</p>
+  <p class="inn">Høye strømpriser virker begge veier. De gjør krafttapet i nettet dyrere, men høyere flaskehalsinntekter trekker nettleien ned. <a href="https://publikasjoner.nve.no/rme_rapport/2026/rme_rapport2026_11.pdf">Les rapporten fra desember 2026</a> eller se <a href="okonomi.html#bruk">hvor flaskehalsinntektene går</a>.</p>
+</section>
+<section id="data">
+  <h2>Datasentrene</h2>
+  <p class="inn">Datasentrene brukte nesten fire ganger så mye strøm i 2025 som i 2022. Det var likevel bare 2,3 % av forbruket i Norge. NVE anslår 8 TWh i 2030.</p>
+  <div class="graf" id="dataG"></div>
+  <p class="small muted">Kilder: Elhub for 2022–2025, <a href="https://www.tu.no/nyhetsstudio/132452">gjengitt i TU</a>, og <a href="https://www.nve.no/media/20262/metodenotat-framskriving-datasentre-2026.pdf">NVE</a> for 2030.</p>
+  <h3>Køen er mye større enn dagens forbruk</h3>
+  <div class="stolper" id="koG"></div>
+  <p class="small muted">Full bredde er 25 000 MW, litt under det høyeste forbruket som er målt i hele Norge. Mange av planene blir trolig aldri bygget. Kilde: <a href="https://kommunikasjon.ntb.no/pressemelding/19134643/midlertidige-tiltak-for-fortsatt-forsvarlig-systemdrift">Statnett, 9. november 2026</a>.</p>
+  <h3>Hva får Norge igjen?</h3>
+  <div class="tall"><div><span>Verdiskaping i 2025</span><b>3,2<small>mrd. kr</small></b></div><div><span>Årsverk i datasentrene</span><b>600</b></div><div><span>Verdiskaping med utenlandske eiere</span><b>94<small>%</small></b></div><div><span>Aktive datasentre</span><b>87</b></div></div>
+  <p class="inn">Regner man med leverandørene, er verdiskapingen 4,3 milliarder kroner. Med både kunder og leverandører er sysselsettingen om lag 1 800 årsverk. Mot 2035 ser rapporten for seg et forbruk på 17–37 TWh og 4 000–9 300 årsverk. <a href="https://www.regjeringen.no/id3186921/">Se rapporten fra Menon</a>.</p>
+  <h3>Gjør datasentre strømmen dyrere?</h3>
+  <p class="inn">Mer forbruk kan løfte prisen når det ikke bygges like mye ny kraft. Jeg har ikke funnet et sikkert tall på hvor mye. NVE venter at kraftoverskuddet i et normalår faller fra om lag 15 TWh i dag til 4 TWh i 2030, og oppgir datasentre som en viktig årsak. Statnett har stanset nye reservasjoner til datasentre fram til senest 1. august 2027, og regjeringen vil innføre krav om konsesjon.</p>
+</section>
+<section id="forbehold">
+  <h2>Hva tallene ikke viser</h2>
+  <ul>
+    <li>Pengestrømmen øverst er et regneeksempel. Den tar ikke med at bedrifter kan sette opp prisene, legge ned eller bruke mindre strøm.</li>
+    <li>Overskudd i kraftselskapene kommer ikke bare av høye priser. Mye vann, handel og salg av virksomhet teller også.</li>
+    <li>I tørre år kan Norge importere mer enn vi eksporterer. Da går en del av pengene ut av landet i stedet.</li>
+    <li>Beløpene er i løpende kroner når ikke annet står.</li>
+  </ul>
+  <p class="small muted">Tallene er hentet 29. desember 2026 og oppdateres ikke automatisk.</p>
+</section>
+</main>
+<footer class="bunn"><div class="ramme">
+  <p>Laget av Ragnhild Thielemann i Oslo. Tallene er hentet fra offentlige kilder. Det du velger her, lagres ikke.</p>
+  <nav aria-label="Bunnmeny"><a href="../index.html#om">Om siden</a><a href="../index.html#endringer">Siste endringer</a><a href="https://github.com/ragnhild-thielemann">GitHub</a></nav>
+</div></footer>
+<script src="../assets/site.js?v=1"></script>
+<script src="verktoy.js?v=1"></script>
+<script src="samfunn.js?v=1"></script>
+<script src="hoyepriser.js?v=1"></script>
+</body></html>
