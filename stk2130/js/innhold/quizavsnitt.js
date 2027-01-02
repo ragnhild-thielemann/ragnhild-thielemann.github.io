@@ -35,6 +35,14 @@ Mange forsøk, sjeldne suksesser. Hva er forventet antall?
 12 ¦ 4 ¦ 16 ¦ $\tfrac3{16}$
 $\frac{1-p}{p^2}=\frac{3/4}{1/16}=12$.
 Variansen er $\frac{1-p}{p^2}$.
+*$X$ er antall forsøk til første suksess, med $p=\frac14$. Hva er $\mathbb P(X>3)$?
+$\tfrac{27}{64}$ ¦ $\tfrac{37}{64}$ ¦ $\tfrac9{64}$ ¦ $\tfrac34$
+De tre første må mislykkes: $\left(\frac34\right)^3$.
+Hva må skje i de tre første forsøkene?
+*$X$ er Poissonfordelt med $\mathbb P(X=0)=0{,}05$. Omtrent hva er $\mathbb EX$?
+3 ¦ 20 ¦ 0,95 ¦ 1
+$e^{-\lambda}=0{,}05$ gir $\lambda=-\ln0{,}05\approx3$.
+Skriv $\mathbb P(X=0)$ ved hjelp av $\lambda$.
 @1.2
 Hva er en stokastisk prosess?
 En samling stokastiske variabler, én for hvert tidspunkt ¦ En stokastisk variabel med kjent fordeling ¦ En funksjon uten tilfeldighet ¦ En følge av uavhengige variabler
@@ -308,6 +316,10 @@ Regn ut $1-p_{12}-p_{21}$.
 3 ¦ 1 ¦ 2 ¦ 9
 $p_{11}^{(n)}=A+B\lambda_2^n+C\lambda_3^n$. Bruk $n=0,1,2$.
 Hvert ledd hører til én egenverdi.
+En kjede med to tilstander har $p_{12}=0{,}2$ og $p_{21}=0{,}3$. Hvor stor andel av tiden er den i 1 på lang sikt?
+0,6 ¦ 0,4 ¦ 0,5 ¦ 0,2
+$\frac{p_{21}}{p_{12}+p_{21}}=\frac{0{,}3}{0{,}5}$.
+Strømmen fra 1 til 2 er lik strømmen tilbake.
 @2.5
 Hvilken test avgjør om $(Y_n)$ er en Markovkjede?
 Om mer historie endrer fordelingen til neste verdi når du kjenner nåværende ¦ Om $Y_{n+1}$ og $Y_n$ er uavhengige ¦ Om $Y_n$ konvergerer ¦ Om $Y_n$ har endelig mange verdier
@@ -555,6 +567,10 @@ Vet du ved tid $n$ om den er nådd?
 De er uavhengige og likt fordelte ¦ De er like lange ¦ De blir stadig lengre ¦ De er avhengige
 Ved hvert besøk starter kjeden på nytt fra $i$. Derfor er besøkene en fornyelsesprosess.
 Bruk den sterke Markovegenskapen ved hvert besøk.
+Fra 1 går kjeden til 2 med 0,3 og blir ellers i 1. Tilstand 2 er absorberende. Hva er tilstand 1?
+Transient ¦ Rekurrent ¦ Absorberende ¦ Nullrekurrent
+Før eller siden går kjeden til 2 og kommer aldri tilbake.
+Kan kjeden forlate 1 for godt?
 @4.2
 $f_i=1$. Hvor mange ganger besøkes $i$ når kjeden starter der?
 Uendelig mange, med sannsynlighet 1 ¦ Én gang ¦ Endelig mange ¦ I snitt to ganger
@@ -805,6 +821,10 @@ $\frac{0{,}3}{0{,}1+0{,}3}$.
 Som $0{,}6^n$ ¦ Som $0{,}4^n$ ¦ Som $\tfrac1n$ ¦ Den er 0 etter ett steg
 Kjeden må ha blitt i alle $n$ steg.
 Hva må ha skjedd for at kjeden fortsatt er i 1?
+Fra 1 ender kjeden i den absorberende tilstanden $a$ med 0,3 og i $b$ med 0,7. Hva går $p^{(n)}_{1a}$ mot?
+0,3 ¦ 0 ¦ 1 ¦ 0,5
+Grensen er sannsynligheten for å bli fanget i $a$.
+Hvor er kjeden etter svært lang tid?
 @6.4
 Hva sier ergodeteoremet om andelen tid i $i$ for en irredusibel kjede?
 Den går mot $\frac1{m_i}$ med sannsynlighet 1 ¦ Den går mot 1 ¦ Den er alltid lik $\pi_i$ etter endelig tid ¦ Den konvergerer bare når kjeden er aperiodisk
@@ -830,6 +850,10 @@ Finn først hvor ofte overgangen skjer.
 $\pi_1\approx0{,}312$ og $m_1\approx3{,}2$ ¦ $p_{11}\approx0{,}312$ ¦ $f_1\approx0{,}312$ ¦ $m_1\approx0{,}312$
 Andelen tid er et anslag på $\pi_1$, og returtiden er den inverse.
 Hvilken størrelse er andelen tid i det lange løp?
+*$\pi=(0{,}25,\ 0{,}75)$. Du får 8 kr for hvert steg i 1 og betaler 2 kr for hvert steg i 2. Omtrent hva har du etter 1000 steg?
+500 kr ¦ 3000 kr ¦ 250 kr ¦ 6000 kr
+Snittet er $0{,}25\cdot8-0{,}75\cdot2=0{,}5$ kr per steg.
+Finn snittet per steg først.
 @7.1
 Hva er overgangssannsynligheten $\hat p_{ij}$ i kjeden spilt baklengs i likevekt?
 $\frac{\pi_jp_{ji}}{\pi_i}$ ¦ $p_{ji}$ ¦ $\frac{\pi_ip_{ij}}{\pi_j}$ ¦ $\frac1{p_{ij}}$
@@ -1204,6 +1228,10 @@ Skriv ut den betingede sannsynligheten.
 $\tfrac14$ ¦ $\tfrac12$ ¦ $\tfrac34$ ¦ $\tfrac18$
 For to uavhengige uniforme er $\mathbb P(|U-V|>\frac12)=\left(\frac12\right)^2$.
 Tegn kvadratet $[0,1]^2$, og finn området der avstanden er over $\frac12$.
+Det kom 6 kunder på 3 timer i en Poissonprosess. Hvor mange av dem kom i den første timen i snitt?
+2 ¦ 6 ¦ 3 ¦ Det kommer an på raten
+Hver av dem kom i den første timen med sannsynlighet $\frac13$.
+Gitt antallet er tidspunktene uniforme.
 @10.6
 $\lambda(t)=3t^2$. Forventet antall hendelser på $[0,2]$?
 8 ¦ 12 ¦ 24 ¦ 6
@@ -1254,6 +1282,10 @@ En rate ganget med et lite tidsrom gir omtrent en sannsynlighet.
 Alle elementene deles på 60 ¦ Alle elementene ganges med 60 ¦ Ingenting ¦ Bare diagonalen endres
 Rate per minutt er $\frac1{60}$ av rate per time. Likevekten er den samme.
 Hvor mange hendelser skjer per minutt når det er 60 per time?
+*Rad 1 i $Q$ er $(-6,\ 2,\ 4)$. Hva er sannsynligheten for at kjeden har vært i 1 hele tiden fram til $t=\frac16$?
+$e^{-1}$ ¦ $e^{-6}$ ¦ $\tfrac16$ ¦ $1-e^{-1}$
+Oppholdstiden er eksponentialfordelt med rate 6, og $6\cdot\frac16=1$.
+Hva forteller diagonalelementet?
 @11.2
 Hva er de tre måtene å beskrive samme prosess på?
 Opphold og hoppkjede, konkurrerende klokker, og små tidssteg ¦ Egenverdier, sporet og determinanten ¦ Likevekt, periode og klasser ¦ Poisson, binomisk og geometrisk
@@ -1354,6 +1386,14 @@ Legg sammen oppholdene.
 Treffsannsynlighetene er like, og tiden i 2 halveres ¦ Begge deler endres ¦ Ingen av delene endres ¦ Treffsannsynlighetene dobles
 Hoppkjeden er uendret.
 Hva bestemmes av hoppkjeden, og hva av oppholdene?
+Fra 1 kan kjeden bare gå til målet, og det skjer med rate 4. Hva er forventet tid dit?
+$\tfrac14$ ¦ 4 ¦ 1 ¦ $e^{-4}$
+Tiden er eksponentialfordelt med rate 4, og snittet er $\frac14$.
+Hva er snittet i en eksponentialfordeling?
+Kjeden går fra 1 til 2 med rate 2 og fra 2 til målet med rate 5. Hva er forventet tid fra 1 til målet?
+0,7 ¦ 7 ¦ $\tfrac17$ ¦ 0,1
+$\frac12+\frac15=0{,}7$.
+Legg sammen oppholdstidene, ikke ratene.
 @11.6
 Hva må $\Lambda$ minst være i uniformisering?
 Den største raten ut av noen tilstand ¦ Den minste raten ut ¦ Summen av alle rater ¦ 1
@@ -1503,6 +1543,14 @@ Hva må *ikke* ha skjedd?
 Geometrisk ¦ Poisson ¦ Binomisk ¦ Uniform
 $\mathbb P(X_t=n)=p(1-p)^{n-1}$ med $p=e^{-\lambda t}$.
 Hvilken fordeling har en rekke som krymper med samme faktor for hver $n$?
+*Fire individer dør uavhengig med rate 1 hver, og ingen blir født. Omtrent hva er forventet tid til alle er døde?
+2,08 ¦ 4 ¦ 0,25 ¦ 1
+$\frac14+\frac13+\frac12+1=2{,}08$.
+Hva er raten når det er $k$ igjen?
+*Tre individer dør uavhengig med rate 1 hver, og ingen blir født. Hva er forventet antall ved tid $t$?
+$3e^{-t}$ ¦ $e^{-3t}$ ¦ $3e^{-3t}$ ¦ $3-t$
+Hvert individ lever fortsatt med sannsynlighet $e^{-t}$.
+Se på ett individ om gangen.
 @13.1
 Mellomtidene har snitt 4. Omtrent hvor mange fornyelser er det på 200 tidsenheter?
 50 ¦ 200 ¦ 800 ¦ 4
@@ -1628,6 +1676,14 @@ Skriv alt som tilvekster over disjunkte intervaller.
 6 ¦ 4 ¦ 2 ¦ 8
 $1+3+2\cdot1$, eller $2B_1+(B_3-B_1)$ med varians $4+2$.
 Husk kovariansen.
+*Hva er $\mathbb P(B_9-B_5>2)$?
+0,159 ¦ 0,309 ¦ 0,252 ¦ 0,023
+Tilveksten er $N(0,4)$, så standardavviket er 2, og svaret er $1-\Phi(1)$.
+Hvor langt er tidsintervallet?
+*For hvilken $c>0$ er $cB_{4t}$ en standard Brownsk bevegelse?
+$\tfrac12$ ¦ $\tfrac14$ ¦ 2 ¦ 4
+Variansen er $c^2\cdot4t$, og den skal være $t$.
+Sett variansen lik $t$.
 @14.3
 Hva er $\operatorname{Cov}(B_2,B_8)$?
 2 ¦ 8 ¦ 16 ¦ 4
@@ -1703,4 +1759,298 @@ Sett eksponenten i forventningen lik 0.
 uavhengige og normalfordelte ¦ like ¦ avhengige ¦ uniforme
 De er tilvekster av $\mu t+\sigma B_t$.
 Hva blir logaritmen av kursen?
+@1.7
+*$X$ og $Y$ er ukorrelerte. Hva følger alltid?
+$\mathbb E[XY]=\mathbb EX\cdot\mathbb EY$ ¦ $X$ og $Y$ er uavhengige ¦ $\mathbb E[X\mid Y]=\mathbb EX$ ¦ $\mathbb P(X\le x,\,Y\le y)$ er et produkt
+Kovarians 0 betyr nettopp dette. De tre andre krever mer, for eksempel uavhengighet.
+Skriv opp definisjonen av kovarians.
+*$X$ er 1 eller 3 med sannsynlighet $\frac12$ hver. Hva er $\mathbb E\!\left[\frac1X\right]$?
+$\tfrac23$ ¦ $\tfrac12$ ¦ 2 ¦ $\tfrac34$
+$\frac12\cdot1+\frac12\cdot\frac13=\frac23$. $\frac1{\mathbb EX}=\frac12$ er noe annet.
+Regn ut $\frac1x$ for hver verdi før du tar snittet.
+*$\mathbb P(A\mid B)=0{,}9$, $\mathbb P(A)=0{,}5$ og $\mathbb P(B)=0{,}1$. Hva er $\mathbb P(B\mid A)$?
+0,18 ¦ 0,9 ¦ 0,45 ¦ 0,09
+Bayes gir $\frac{0{,}9\cdot0{,}1}{0{,}5}=0{,}18$.
+Betingingen kan ikke snus uten Bayes.
+*$S$ er summen av $N$ uavhengige ledd med $\mathbb EX=3$ og $\operatorname{Var}X=2$. $\mathbb EN=10$ og $\operatorname{Var}N=4$. Hva er $\operatorname{Var}S$?
+56 ¦ 20 ¦ 32 ¦ 36
+$\mathbb EN\operatorname{Var}X+\operatorname{Var}N(\mathbb EX)^2=20+36=56$.
+Usikkerheten i antall ledd må også være med.
+*En lyspære har eksponentialfordelt levetid med snitt 1000 timer og har lyst i 600. Hvor lenge lyser den til i snitt?
+1000 timer ¦ 400 timer ¦ 1600 timer ¦ 600 timer
+Eksponentialfordelingen er uten minne, så pæren er like god som ny.
+Hva betyr det at fordelingen er uten minne?
+@2.6
+*Hva gjelder alltid for $X_0$ og $X_2$ i en Markovkjede?
+De er uavhengige gitt $X_1$ ¦ De er uavhengige ¦ De har samme fordeling ¦ De er avhengige gitt $X_1$
+Markovegenskapen gjelder når du kjenner nåtiden. Uten den kan $X_0$ si noe om $X_2$.
+Hva må du kjenne for at fortiden skal bli unødvendig?
+*En $3\times3$-matrise har bare tall mellom 0 og 1. Alle kolonnene summerer til 1, men den første raden summerer til 1,1. Kan den være en overgangsmatrise?
+Nei, for radene må summere til 1 ¦ Ja, for kolonnene summerer til 1 ¦ Ja, for tallene er mellom 0 og 1 ¦ Nei, for kolonnene må summere til 3
+Rad $i$ er fordelingen til neste tilstand fra $i$. Kolonnesummene kan være hva som helst.
+Hva betyr en rad?
+*$P=\begin{pmatrix}0{,}9&0{,}1\\0{,}4&0{,}6\end{pmatrix}$. Hva er $\mathbb P(X_2=2\mid X_0=1)$?
+0,15 ¦ 0,01 ¦ 0,2 ¦ 0,06
+$0{,}9\cdot0{,}1+0{,}1\cdot0{,}6=0{,}15$. Du kan ikke kvadrere elementet alene.
+Legg sammen over tilstanden etter ett steg.
+*Kjeden er tidshomogen med $p^{(2)}_{11}=0{,}3$. Hva er $\mathbb P(X_7=1\mid X_5=1,\ X_4=2)$?
+0,3 ¦ 0,09 ¦ 0,6 ¦ Det går ikke an å si
+$X_4$ har ingen betydning når $X_5$ er kjent, og det er to steg fra 5 til 7.
+Hvilken opplysning kan du stryke?
+*$p^{(3)}_{ij}>0$. Hva vet du da om $p^{(4)}_{ij}$?
+Ingenting sikkert ¦ Den er også positiv ¦ Den er 0 ¦ Den er mindre enn $p^{(3)}_{ij}$
+I en kjede med periode 2 er den 0. Har kjeden en sløyfe i $i$, er den positiv.
+Tenk på en kjede som bytter tilstand i hvert steg.
+@3.6
+*Kjeden treffer $A$ med sannsynlighet 1. Må forventet treffetid være endelig?
+Nei, den symmetriske gangen på $\mathbb Z$ er et moteksempel ¦ Ja, alltid ¦ Ja, hvis kjeden er irredusibel ¦ Nei, men bare hvis kjeden er periodisk
+Den symmetriske gangen treffer nabotilstanden sikkert, men det tar uendelig lang tid i snitt.
+Tenk på en nullrekurrent kjede.
+*Ligningene for $h_i$ har flere ikke-negative løsninger. Hvilken er treffsannsynligheten?
+Den minste ¦ Den største ¦ Den som summerer til 1 ¦ Den med like verdier
+Treffsannsynlighetene er den minste ikke-negative løsningen.
+Det samme prinsippet brukes for utdøing.
+*Kjeden når målet med sannsynlighet 0,9 og blir ellers fanget i en annen tilstand. Hva er forventet treffetid?
+Uendelig ¦ $\tfrac1{0{,}9}$ ¦ 9 ¦ 10
+Med sannsynlighet 0,1 er treffetiden uendelig, og da er forventningen det også.
+Hva er treffetiden når kjeden aldri kommer fram?
+*$\mathbb E_1[T_2]=5$ og $\mathbb E_2[T_3]=4$. Hva vet du om $\mathbb E_1[T_3]$?
+Den er høyst 9 ¦ Den er nøyaktig 9 ¦ Den er minst 9 ¦ Den er 20
+Å gå via 2 tar 9 i snitt, men kjeden kan nå 3 før den har vært i 2.
+Må kjeden innom 2?
+*Du har 10 kr og motspilleren 90. Dere spiller rettferdig om 1 kr per runde. Hvor mange runder går det i snitt før noen er blakk?
+900 ¦ 100 ¦ 90 ¦ 10
+Formelen er $i(N-i)=10\cdot90=900$. De fleste spill er mye kortere, men noen få er svært lange.
+Bruk formelen for varighet når $p=\frac12$.
+@4.5
+*$f_i=1$, men forventet returtid til $i$ er uendelig. Hva er tilstanden?
+Nullrekurrent ¦ Transient ¦ Positivt rekurrent ¦ Absorberende
+Kjeden kommer sikkert tilbake, så den er rekurrent. Uendelig forventet returtid gjør den nullrekurrent.
+Skill mellom om den kommer tilbake, og hvor lang tid det tar.
+*Kan kjeden komme tilbake til en transient tilstand?
+Ja, men bare endelig mange ganger ¦ Nei, aldri ¦ Ja, uendelig mange ganger ¦ Bare hvis den har en sløyfe
+Transient betyr at $f_i<1$. Antall besøk er geometrisk fordelt og dermed endelig.
+Hva sier $f_i<1$ om antall besøk?
+*Du vet bare at $p^{(n)}_{ii}\to0$. Hva kan du si om tilstand $i$?
+Den kan være transient eller nullrekurrent ¦ Den er transient ¦ Den er nullrekurrent ¦ Den er periodisk
+Begge typene har denne grensen. Summen av $p^{(n)}_{ii}$ skiller dem.
+Går leddene mot null for den symmetriske gangen på $\mathbb Z$?
+*Hvilken type tilstand finnes ikke i en endelig kjede?
+Nullrekurrent ¦ Transient ¦ Positivt rekurrent ¦ Absorberende
+I en endelig kjede er alle rekurrente tilstander positivt rekurrente, for returtiden har endelig forventning.
+Hvilken type krever uendelig forventet returtid?
+*En gange på $\mathbb Z$ går opp med 0,51 og ned med 0,49. Hva er sannsynligheten for å komme tilbake til start?
+0,98 ¦ 1 ¦ 0 ¦ 0,51
+Den er $1-|p-q|=1-0{,}02$. Gangen er transient, men den kommer likevel ofte tilbake.
+Fra 1 er sannsynligheten for å nå 0 lik $\frac qp$.
+@5.5
+*En endelig kjede har to lukkede klasser. Hvor mange invariante fordelinger har den?
+Uendelig mange ¦ Nøyaktig to ¦ Nøyaktig én ¦ Ingen
+Hver klasse har sin egen, og alle vektede snitt av dem er også invariante.
+Hva skjer når du blander to invariante fordelinger?
+*En kjede bytter mellom tilstand 1 og 2 i hvert steg. $\pi=\left(\frac12,\frac12\right)$. Hva er $\mathbb P(X_{101}=1\mid X_0=1)$?
+0 ¦ $\tfrac12$ ¦ 1 ¦ $\tfrac1{101}$
+Etter et odde antall steg er kjeden i 2. At $\pi$ finnes, betyr ikke at $P^n$ konvergerer.
+Hvor er kjeden etter ett steg? Etter tre?
+*En irredusibel kjede på $\mathbb Z$ har $x_i=1$ for alle $i$ som løsning av $xP=x$. Hva følger?
+Kjeden har ingen invariant fordeling ¦ Kjeden er positivt rekurrent ¦ $\pi_i=1$ for alle $i$ ¦ Kjeden er periodisk
+Summen er uendelig, så løsningen kan ikke normaliseres. En positivt rekurrent kjede hadde bare hatt løsninger med endelig sum.
+Kan du dele på summen?
+*Kjeden starter i $\pi$. Hva er likt for alle $n$?
+Fordelingen til $X_n$ ¦ Verdien av $X_n$ ¦ Banen ¦ Fordelingen til $X_n$ gitt $X_0$
+Kjeden fortsetter å flytte seg. Det er sannsynlighetene som står stille.
+Hva betyr $\pi P=\pi$ for $X_1$?
+*Kan en transient tilstand ha $\pi_i>0$ i en invariant fordeling?
+Nei, aldri ¦ Ja, hvis kjeden er endelig ¦ Ja, hvis kjeden er reduserbar ¦ Ja, hvis $f_i>\frac12$
+$p^{(n)}_{ji}\to0$ for en transient $i$, og $\pi_i=\sum_j\pi_jp^{(n)}_{ji}$ for alle $n$.
+Hvor stor andel av tiden brukes i en transient tilstand?
+@6.5
+*En endelig, irredusibel kjede har periode 2. Hva konvergerer?
+Andelen av tiden i hver tilstand, men ikke $P^n$ ¦ $P^n$, men ikke andelen av tiden ¦ Begge ¦ Ingen av dem
+Ergodeteoremet krever ikke aperiodisitet. Det gjør konvergens av $P^n$.
+Prøv med en kjede som bytter mellom to tilstander.
+*Hvilken av disse betingelsene trenger du ikke i ergodeteoremet?
+At kjeden er aperiodisk ¦ At kjeden er irredusibel ¦ At kjeden er positivt rekurrent ¦ At snittet av $|f|$ under $\pi$ er endelig
+Tidssnitt jevner ut svingningene, så perioden er uten betydning.
+Hvilken betingelse handler bare om $P^n$?
+*Kjeden kan komme tilbake til $i$ på 6, 10 og 15 steg. Hva er perioden til $i$?
+1 ¦ 2 ¦ 5 ¦ 6
+Største felles divisor for alle tre er 1, selv om hvert par har en større felles divisor.
+Finn største felles divisor for alle tallene samlet.
+*En kjede med to tilstander har $\lambda_2=-0{,}9$. Hva skjer med $P^n$?
+Den konvergerer langsomt og svinger om grensen ¦ Den konvergerer ikke ¦ Den konvergerer raskt uten å svinge ¦ Den går mot nullmatrisen
+Avviket er en konstant ganger $(-0{,}9)^n$. Det skifter fortegn og krymper med 10 % per steg.
+Se på $(-0{,}9)^n$.
+*$P^n$ går mot en matrise der radene er ulike. Hva forteller det?
+Grensen avhenger av hvor kjeden starter ¦ Kjeden er irredusibel ¦ Kjeden er periodisk ¦ Du har regnet feil
+Rad $i$ er fordelingen på lang sikt fra $i$. Ulike rader betyr flere lukkede klasser.
+Hva betyr én rad i grensen?
+@7.4
+*En kjede går $1\to2\to3\to1$ med 0,7 i hvert steg og motsatt vei med 0,3. Hva gjelder?
+$\pi$ er uniform, men kjeden er ikke reversibel ¦ $\pi$ er uniform, og kjeden er reversibel ¦ Kjeden har ingen $\pi$ ¦ $\pi$ er ikke uniform
+Kolonnene summerer til 1, så $\pi$ er uniform. Men $0{,}7^3\ne0{,}3^3$, så du ser hvilken vei filmen går.
+Finn $\pi$ først, og bruk så Kolmogorovs kriterium.
+*Hvilken type irredusibel kjede er alltid reversibel?
+En med to tilstander ¦ En med tre tilstander ¦ En som er aperiodisk ¦ En som er endelig
+Med to tilstander er balansen mellom dem det samme som detaljert balanse.
+Hvor mange par må du sjekke?
+*Forslaget i Metropolis-algoritmen blir avvist. Hva gjør du?
+Blir stående og teller tilstanden én gang til ¦ Trekker nye forslag til ett blir godtatt ¦ Hopper over steget i snittet ¦ Starter kjeden på nytt
+Avvisningene er en del av kjeden. Teller du dem ikke, blir fordelingen feil.
+Hva er $X_{n+1}$ etter en avvisning?
+*En gange går langs tilfeldige kanter i en graf med 10 kanter. En node har grad 4. Hva er $\pi$ der?
+0,2 ¦ 0,4 ¦ 0,25 ¦ 0,1
+Gradene summerer til to ganger antall kanter, altså 20, og $\frac4{20}=0{,}2$.
+Hver kant teller i to noder.
+*Kjeden er i detaljert balanse med $\pi_1=0{,}5$, $\pi_2=0{,}25$ og $p_{12}=0{,}2$. Hva er $p_{21}$?
+0,4 ¦ 0,2 ¦ 0,1 ¦ 0,05
+$0{,}5\cdot0{,}2=0{,}25\,p_{21}$. Reversibel betyr ikke at $p_{12}=p_{21}$.
+Sett like strømmer hver vei.
+@8.4
+*En forgreningsprosess har $m=1$ og $p_1<1$. Hva gjelder?
+Den dør sikkert ut, men $\mathbb EX_n=1$ for alle $n$ ¦ Den dør sikkert ut, og $\mathbb EX_n\to0$ ¦ Den kan overleve, for $\mathbb EX_n=1$ ¦ Den har alltid størrelse 1
+De få som overlever lenge, er store nok til å holde forventningen på 1.
+Skill mellom forventet størrelse og sannsynligheten for å leve.
+*$G(s)=s$ har løsningene 0,4 og 1. Prosessen starter med 3 individer. Hva er sannsynligheten for utdøing?
+0,064 ¦ 0,4 ¦ 1 ¦ 0,784
+Den minste løsningen er riktig, og alle de tre linjene må dø ut: $0{,}4^3$.
+Velg rot først, og tenk så på tre uavhengige linjer.
+*$p_0=p_2=\frac12$. Hva er sannsynligheten for utdøing?
+1 ¦ $\tfrac12$ ¦ $\tfrac14$ ¦ 0
+$m=1$, og $\frac12+\frac12s^2=s$ har bare roten 1.
+Regn ut $m$.
+*$p_0=0$ og $m>1$. Hva er sannsynligheten for utdøing?
+0 ¦ 1 ¦ $\tfrac1m$ ¦ Det kommer an på $m$
+Alle får minst ett barn, så populasjonen kan aldri bli mindre.
+Kan noen få null barn?
+*$q=0{,}6$ og $p_0>0$. Hva vet du om $\mathbb P(X_5=0)$ når prosessen starter med ett individ?
+Den er positiv og mindre enn 0,6 ¦ Den er 0,6 ¦ Den er større enn 0,6 ¦ Den er $0{,}6^5$
+$\mathbb P(X_n=0)$ vokser med $n$ og nærmer seg $q$ nedenfra.
+Er det mulig å dø ut etter generasjon 5?
+@9.4
+*Er lageret 1 eller mindre ved stengetid, fylles det opp til 3 før neste dag. I kveld er det 1, og i morgen vil kundene ha 2. Hva er lageret i morgen kveld?
+1 ¦ 0 ¦ 2 ¦ 3
+Det fylles opp til 3 først, og $3-2=1$.
+Ta med påfyllingen før du trekker fra.
+*Lageret er 2 om morgenen. Etterspørselen er 0, 1, 2 eller 3 med $\frac14$ hver. Hva er forventet salg?
+1,25 ¦ 1,5 ¦ 2 ¦ 0,75
+Du kan ikke selge mer enn 2, så snittet er $\frac{0+1+2+2}4$.
+Hva selger du når etterspørselen er 3?
+*Etterspørselen er 0 eller 4 med $\frac12$ hver, og du har 2 på lager. Hva er forventet salg?
+1 ¦ 2 ¦ 4 ¦ 0
+Salget er 0 eller 2. Setter du inn snittetterspørselen 2, får du 2, og det er feil.
+Regn ut salget for hver etterspørsel før du tar snittet.
+*Plan A gir 20 i salg og koster 5 i lager per uke. Plan B gir 24 i salg og koster 10. Hvilken er best?
+A, med 15 mot 14 ¦ B, for den selger mest ¦ B, med 34 mot 25 ¦ De er like gode
+Det er salg minus alle kostnader som teller, ikke salget alene.
+Regn ut nettoen for hver.
+*Hvorfor betyr ikke startlageret noe for snittkostnaden på lang sikt når kjeden er endelig og irredusibel?
+Virkningen av starten deles på et stadig større antall perioder ¦ Lageret er konstant ¦ Kjeden går alltid tilbake til start i hver periode ¦ Kostnaden er lik i alle tilstander
+Ergodeteoremet gir samme snitt fra alle starttilstander.
+Hva skjer med kostnaden fra de første ukene når du deler på $n$?
+@10.7
+*Busser kommer som en Poissonprosess med 10 minutter mellom i snitt. Du kommer til et tilfeldig tidspunkt, lenge etter start. Hvor langt er intervallet du kommer i, i snitt?
+20 minutter ¦ 10 minutter ¦ 5 minutter ¦ 15 minutter
+Det er 10 minutter i snitt til neste og 10 siden forrige. Lange intervaller treffes oftere.
+Legg sammen tiden bakover og tiden framover.
+*$N(2)=3$ i en Poissonprosess. Hva er sannsynligheten for at alle tre kom i den første halvdelen?
+$\tfrac18$ ¦ $\tfrac38$ ¦ $\tfrac12$ ¦ Det kommer an på raten
+Gitt antallet er tidspunktene uavhengige og uniforme, så raten faller bort: $\left(\frac12\right)^3$.
+Hvordan er tidspunktene fordelt når antallet er kjent?
+*$N_1$ og $N_2$ er uavhengige Poissonprosesser med rate 5 og 2. Hva er $N_1(t)-N_2(t)$?
+Ikke Poissonfordelt, for den kan bli negativ ¦ Poissonfordelt med parameter $3t$ ¦ Poissonfordelt med parameter $7t$ ¦ Poissonfordelt med parameter $2{,}5t$
+Summen er Poissonfordelt, men differansen er det ikke.
+Hvilke verdier kan differansen ha?
+*Kunder kommer som en Poissonprosess, og hver av dem er kvinne med $\frac12$, uavhengig av alt annet. Det kom 30 kvinner i dag. Hva sier det om antall menn?
+Ingenting, for antallene er uavhengige ¦ Det er nok omtrent 30 ¦ Det er nok færre enn vanlig ¦ Det er nok flere enn vanlig
+Uttynning gir to uavhengige Poissonprosesser. Kjente du totalen, hadde de vært avhengige.
+Hva sier teoremet om uttynning om de to prosessene?
+*Kunder kommer med rate 4 per time. Det har ikke kommet noen på 20 minutter. Hva er sannsynligheten for at det går minst 15 minutter til?
+$e^{-1}$ ¦ $e^{-7/3}$ ¦ $e^{-4}$ ¦ $1-e^{-1}$
+Ventetiden er uten minne, og $4\cdot\frac14=1$.
+Har de 20 minuttene noe å si?
+@11.7
+*Fra 1 går kjeden til 2 med rate 2 og til 3 med rate 3. Gitt at den går til 3, hvor lenge var den i 1 i snitt?
+$\tfrac15$ ¦ $\tfrac13$ ¦ $\tfrac12$ ¦ 5
+Oppholdstiden har rate $2+3=5$ og er uavhengig av hvor kjeden hopper.
+Er oppholdstiden avhengig av hvor hoppet går?
+*Hoppkjeden har invariant fordeling $\left(\frac12,\frac12\right)$, og $q_1=1$ og $q_2=3$. Hvor stor andel av tiden er kjeden i 1?
+$\tfrac34$ ¦ $\tfrac12$ ¦ $\tfrac14$ ¦ $\tfrac13$
+Like mange besøk, men de varer 1 og $\frac13$ i snitt: $\frac1{1+\frac13}=\frac34$.
+Vei besøkene med hvor lenge de varer.
+*$q_{12}=5$. Omtrent hva er $p_{12}(0{,}01)$?
+0,05 ¦ 5 ¦ 0,5 ¦ 0,01
+For små $t$ er $p_{ij}(t)\approx q_{ij}t$. En rate er ikke en sannsynlighet og kan være større enn 1.
+Gang raten med tiden.
+*Hoppkjeden til en endelig, irredusibel kjede i kontinuerlig tid har periode 2. Hva skjer med $P(t)$?
+Den konvergerer likevel ¦ Den svinger uten å konvergere ¦ Den er 0 annenhver gang ¦ Den går mot nullmatrisen
+Oppholdstidene er tilfeldige, så $p_{ij}(t)>0$ for alle $t>0$. Periodisitet finnes ikke i kontinuerlig tid.
+Kan du vite hvor mange hopp som har skjedd ved tid $t$?
+*$q_1=4$ og $q_{12}=3$. Hva er sannsynligheten for at neste hopp fra 1 går til 2?
+$\tfrac34$ ¦ 3 ¦ $\tfrac37$ ¦ $1-e^{-3}$
+Del raten på den samlede raten ut: $\frac{q_{12}}{q_1}$.
+Hvor stor del av raten ut går til 2?
+@12.5
+*Belastningen i en M/M/1-kø øker fra 0,9 til 0,95. Hva skjer med $L$?
+Den går fra 9 til 19 ¦ Den går fra 9 til 9,5 ¦ Den går fra 9 til 10 ¦ Den øker med 5 %
+$L=\frac\rho{1-\rho}$ vokser svært raskt når $\rho$ nærmer seg 1.
+Regn ut $\frac\rho{1-\rho}$ for begge.
+*Hva gir kortest snittid i systemet: én betjener med rate $2\mu$, eller to med rate $\mu$ hver og felles kø?
+Én med rate $2\mu$ ¦ To med rate $\mu$ ¦ Det er likt ¦ Det kommer an på om $\lambda>\mu$
+Når det bare er én kunde inne, jobber systemet med to betjenere på halv fart.
+Hva skjer når det er nøyaktig én kunde i systemet?
+*M/M/1 med $\lambda=4$ og $\mu=6$ per time. Hvor lenge står en kunde i kø i snitt, uten betjeningen?
+20 minutter ¦ 30 minutter ¦ 10 minutter ¦ 15 minutter
+$W=\frac1{6-4}$ time er 30 minutter, og betjeningen tar 10.
+Finn hele tiden i systemet først.
+*Hva gjelder for en M/M/1-kø med $\lambda=\mu$?
+Den har ingen likevekt, men tømmes likevel igjen og igjen ¦ Den er stabil med $L=1$ ¦ Den tømmes aldri igjen ¦ Den er stabil, men treg
+Kjeden er nullrekurrent. Den kommer sikkert tilbake til 0, men det tar uendelig lang tid i snitt.
+Hvilken tilfeldig gange ligner dette på?
+*I en ren fødselsprosess får hvert individ barn med rate 1. Den starter med ett individ, og ved tid $t$ er forventet antall 4. Hva er sannsynligheten for at det fortsatt bare er ett?
+$\tfrac14$ ¦ 0 ¦ $\tfrac12$ ¦ $e^{-4}$
+Forventningen er $e^t=4$, og det første individet har ikke fått barn med sannsynlighet $e^{-t}=\frac14$.
+Finn $e^t$ fra forventningen.
+@13.4
+*Levetidene er 1 eller 3 med $\frac12$ hver. Du kommer til et tilfeldig tidspunkt, lenge etter start. Hvor langt er intervallet du treffer, i snitt?
+2,5 ¦ 2 ¦ 3 ¦ 1,5
+$\frac{\mathbb E[X^2]}{\mathbb EX}=\frac{5}{2}$.
+Lange intervaller dekker mer av tiden.
+*Levetidene er 1 eller 3 med $\frac12$ hver. Hvor stor andel av tiden ligger i lange intervaller?
+$\tfrac34$ ¦ $\tfrac12$ ¦ $\tfrac14$ ¦ $\tfrac23$
+I et snitt på to intervaller er 3 av 4 tidsenheter i det lange.
+Tenk på ett kort og ett langt intervall etter hverandre.
+*En syklus varer 1 eller 3 timer med $\frac12$ hver og gir alltid 6 kr. Hva er inntekten per time på lang sikt?
+3 kr ¦ 4 kr ¦ 6 kr ¦ 2 kr
+$\frac{\mathbb ER}{\mathbb EX}=\frac62=3$. Snittet av $\frac61$ og $\frac63$ er 4, og det er feil størrelse.
+Del forventning på forventning.
+*For hvilke levetider er $m(t)=\frac t\mu$ for alle $t$?
+Eksponentialfordelte ¦ Alle med endelig $\mu$ ¦ Uniforme ¦ Faste
+For andre levetider gjelder det bare i grensen, som $\frac{m(t)}t\to\frac1\mu$.
+Hvilken fornyelsesprosess har konstant rate?
+*Levetidene har snitt 10. Du kommer til et tilfeldig tidspunkt, lenge etter start. Hvilken fordeling gir kortest snittid til neste fornyelse?
+Faste på 10 ¦ Eksponentialfordelte ¦ Uniforme på $[0,20]$ ¦ Det er likt for alle
+Snittet er $\frac{\mathbb E[X^2]}{2\mu}$, som er minst når variansen er 0. Da er det 5.
+Hvilken rolle spiller variansen?
+@14.6
+*Hva er $\mathbb P(B_{16}>4)$?
+0,159 ¦ 0,401 ¦ 0,023 ¦ 0,317
+Standardavviket er $\sqrt{16}=4$, så svaret er $1-\Phi(1)$. Deler du på 16, får du 0,401, og det er feil.
+Del på standardavviket, ikke variansen.
+*Hva er $\operatorname{Var}(B_2+B_3)$?
+9 ¦ 5 ¦ 1 ¦ 13
+$2+3+2\operatorname{Cov}(B_2,B_3)=5+4$. De er ikke uavhengige.
+Ta med kovariansen.
+*Hva er standardavviket til $\frac{B_{t+h}-B_t}h$?
+$\tfrac1{\sqrt h}$ ¦ 1 ¦ $\sqrt h$ ¦ $h$
+Tilveksten har standardavvik $\sqrt h$. Brøken blåser opp når $h\to0$, og derfor er banene ikke deriverbare.
+Finn standardavviket til telleren først.
+*Hva er $\mathbb P\!\left(\max_{s\le1}B_s>1\right)$?
+0,317 ¦ 0,159 ¦ 0,841 ¦ 0,079
+Refleksjonsprinsippet gir $2\,\mathbb P(B_1>1)=2\cdot0{,}159$.
+Banen kan ha vært over 1 og gått ned igjen.
+*Hva er $\mathbb E\!\left[e^{B_t}\right]$?
+$e^{t/2}$ ¦ 1 ¦ $e^t$ ¦ 0
+Dette er $\mathbb E[e^Z]$ med $Z\sim N(0,t)$. Svaret er ikke $e^{\mathbb E[B_t]}=1$.
+Bruk den momentgenererende funksjonen til normalfordelingen.
 `.split(/^@/m).slice(1).forEach(x => { const l = x.trim().split('\n'), a = QAVSNITT[l[0]] = []; for (let i = 1; i < l.length; i += 4) a.push({ vansk: l[i][0] === '*', t: l[i].replace(/^\*/, ''), a: l[i + 1].split(' ¦ '), w: l[i + 2], hint: l[i + 3] }); });
