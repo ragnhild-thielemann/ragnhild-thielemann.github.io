@@ -1,9 +1,15 @@
 /* Vanskelige oppgaver, ti per modul: B bevis (2), F finn feilen (2), K konstruer (1), M modellering (1), R sammensatt regning (3), E forklar (1).
    Format: @modul type nivå tittel, oppgavetekst, «? ledetekst = tall» for hvert svar, «! hint», linjen --, så løsningen med ett steg per avsnitt.
    Nye oppgaver legges sist i modulen, siden plassen er id-en. */
-(function () {
-const NAVN = { B: 'bevis', F: 'feil', K: 'konstruer', M: 'modell', R: 'sammensatt', E: 'forklar' }, nr = {}, tall = s => { const [a, b] = s.split('/').map(Number); return b ? a / b : a; };
-String.raw`
+/* Leser oppgaver i formatet over. Nøkkelen etter @ er en modul eller et avsnitt (3.2). pre: første del av id-en. */
+window.LESOPPG = (tekst, pre) => { const NAVN = { B: 'bevis', F: 'feil', K: 'konstruer', M: 'modell', R: 'sammensatt', E: 'forklar', T: 'tolk', S: 'sammenlign', U: 'usant' }, nr = {}, tall = s => { const [a, b] = s.split('/').map(Number); return b ? a / b : a; };
+tekst.split(/^@/m).slice(1).forEach(x => {
+  const i = x.indexOf('\n'), [, k, t, niva, tittel] = x.slice(0, i).match(/^(\S+) (\S) (\d) (.+)$/), [hode, los] = x.slice(i + 1).split(/^--$/m), l = hode.trim().split('\n'), steg = los.trim().split(/\n\n+/), sek = /\d/.test(k) ? k : undefined;
+  const svar = l.filter(y => y.startsWith('? ')).map(y => { const k = y.lastIndexOf(' = '); return { l: y.slice(2, k), v: tall(y.slice(k + 3)) }; });
+  nr[k] = (nr[k] || 0) + 1;
+  OPPG.push({ id: `${pre}:${k}:${nr[k]}`, type: NAVN[t], niva: +niva, sek, kap: [sek ? Object.keys(QTEMA)[k.split('.')[0] - 1] : k], tittel, tekst: l.filter(y => !/^[?!] /.test(y)).join('\n'), svar: svar.length ? svar : undefined, hint: l.filter(y => y.startsWith('! ')).map(y => y.slice(2)), los: los.trim(), steg, hvorfor: '' });
+}); };
+LESOPPG(String.raw`
 @grunnlag B 3 Bevis formelen for total varians
 Vis at $\operatorname{Var}(X)=\mathbb E[\operatorname{Var}(X\mid Y)]+\operatorname{Var}(\mathbb E[X\mid Y])$ når $\mathbb E[X^2]<\infty$. Bruk bare total forventning og definisjonen av varians.
 ! Skriv $\operatorname{Var}(X\mid Y)=\mathbb E[X^2\mid Y]-(\mathbb E[X\mid Y])^2$.
@@ -1936,10 +1942,4 @@ Forklar hvorfor banene til Brownsk bevegelse er kontinuerlige, men ikke har noen
 **En glatt funksjon** har endringer av størrelse $h$. Kvadratsummen er da omtrent $n\cdot\left(\frac Cn\right)^2\to0$.
 
 **Følge.** Vanlige regneregler for derivasjon svikter. Det er derfor leddet $\frac{\sigma^2}2$ dukker opp i forventningen til $e^{\sigma B_t}$.
-`.split(/^@/m).slice(1).forEach(x => {
-  const i = x.indexOf('\n'), [, mod, t, niva, tittel] = x.slice(0, i).match(/^(\S+) (\S) (\d) (.+)$/), [hode, los] = x.slice(i + 1).split(/^--$/m), l = hode.trim().split('\n'), steg = los.trim().split(/\n\n+/);
-  const svar = l.filter(y => y.startsWith('? ')).map(y => { const k = y.lastIndexOf(' = '); return { l: y.slice(2, k), v: tall(y.slice(k + 3)) }; });
-  nr[mod] = (nr[mod] || 0) + 1;
-  OPPG.push({ id: `v:${mod}:${nr[mod]}`, type: NAVN[t], niva: +niva, kap: [mod], tittel, tekst: l.filter(y => !/^[?!] /.test(y)).join('\n'), svar: svar.length ? svar : undefined, hint: l.filter(y => y.startsWith('! ')).map(y => y.slice(2)), los: los.trim(), steg, hvorfor: '' });
-});
-})();
+`, 'v');
